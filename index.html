@@ -166,7 +166,7 @@ const DEFAULT_TRACKS={
  r2:[],r3:[],r4:[],r5:[],r6:[]
 };
 
-const normNumOrNull=v=>v===""||v==null||!Number.isFinite(+v)?null:Math.max(0,Math.round(+v*10)/10);
+const normNumOrNull=v=>{if(v===""||v==null)return null;const n=+String(v).replace(",",".");return Number.isFinite(n)?Math.max(0,Math.round(n*10)/10):null};
 function normTracks(raw){
  const out={};
  R.forEach(r=>{
@@ -435,6 +435,7 @@ async function spFetchDevices(){
 }
 
 // --- Afspeel-engine ---
+let playGen=0;
 function cancelFade(){P.fadeId++;aud.volume=1}
 function fadeOutLocal(ms=550){
  const id=++P.fadeId;
@@ -451,11 +452,53 @@ function fadeOutLocal(ms=550){
  });
 }
 
+async function spPlayAt(uri,startSec){
+ const gen=++playGen;
+ const ms=Math.round(startSec*1000);
+ const qPlay=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+ const qSeek=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+ await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:ms});
+ if(gen!==playGen)return;
+ P.playing=true;
+ P.wallStart=Date.now();
+ P.posStart=startSec;
+ P.dur=Math.max(240,(P.stopAt||startSec)+45);
+ syncPlayerUI();
+
+ (async()=>{
+  const waits=[350,500];
+  for(let i=0;i<waits.length;i++){
+   await new Promise(r=>setTimeout(r,waits[i]));
+   if(gen!==playGen||!P.playing)return;
+   try{
+    const st=await spApi("/me/player");
+    if(gen!==playGen||!P.playing)return;
+    if(st?.item?.duration_ms)P.dur=st.item.duration_ms/1000;
+    const isTarget=!st?.item?.uri||st.item.uri===uri||st.item.linked_from?.uri===uri;
+    if(!isTarget&&i===0)continue;
+    const curMs=st?.progress_ms??0;
+    if(ms>0&&Math.abs(curMs-ms)>2000){
+     await spApi(`/me/player/seek?position_ms=${ms}${qSeek}`,"PUT");
+     if(gen!==playGen||!P.playing)return;
+     P.posStart=startSec;
+     P.wallStart=Date.now();
+    }else if(st?.progress_ms!=null){
+     P.posStart=curMs/1000;
+     P.wallStart=Date.now();
+    }
+    updateTickUI();
+    return;
+   }catch(e){return}
+  }
+ })();
+}
+
 async function startTrack(roundNr,id,asChorus=false){
  const list=roundTracks(roundNr);
  const idx=list.findIndex(x=>x.id===id);
  if(idx<0)return;
  const t=list[idx];
+ playGen++;
  setPMsg("");
  cancelFade();
  P.track={...t,round:roundNr,nr:idx+1};
@@ -481,13 +524,7 @@ async function startTrack(roundNr,id,asChorus=false){
   const uri=normUri(t.uri);
   if(!uri){setPMsg("Geen Spotify-link ingevuld bij dit nummer.");P.playing=false;syncPlayerUI();syncTrackHighlight();return}
   try{
-   const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
-   await spApi("/me/player/play"+q,"PUT",{uris:[uri],position_ms:Math.round(startSec*1000)});
-   P.playing=true;
-   P.wallStart=Date.now();
-   P.posStart=startSec;
-   P.dur=Math.max(240,(P.stopAt||startSec)+45);
-   syncPlayerUI();
+   await spPlayAt(uri,startSec);
   }catch(e){P.playing=false;setPMsg(e.message);syncPlayerUI()}
  }
  syncTrackHighlight();
@@ -495,6 +532,7 @@ async function startTrack(roundNr,id,asChorus=false){
 
 async function stopNow(withFade=true){
  if(!P.track)return;
+ playGen++;
  P.playing=false;
  if(P.engine==="local"){
   if(withFade&&!aud.paused)await fadeOutLocal(550);
@@ -518,16 +556,14 @@ async function togglePlay(){
  }else{
   const uri=normUri(P.track.uri);
   try{
-   const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
-   await spApi("/me/player/play"+q,"PUT",{uris:[uri],position_ms:Math.round(P.pos*1000)});
-   P.playing=true;P.wallStart=Date.now();P.posStart=P.pos;
-   syncPlayerUI();
+   await spPlayAt(uri,P.pos);
   }catch(e){setPMsg(e.message)}
  }
 }
 
 async function seekTo(sec){
  if(!P.track)return;
+ playGen++;
  sec=Math.max(0,Math.min(P.dur||300,sec));
  P.pos=sec;
  if(P.stopAt!=null&&sec>=P.stopAt)P.stopAt=null;

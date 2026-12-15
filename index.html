@@ -435,7 +435,7 @@ async function spFetchDevices(){
 }
 
 // --- Afspeel-engine ---
-let playGen=0;
+let playGen=0,spSavedVol=null;
 function cancelFade(){P.fadeId++;aud.volume=1}
 function fadeOutLocal(ms=550){
  const id=++P.fadeId;
@@ -451,46 +451,107 @@ function fadeOutLocal(ms=550){
   requestAnimationFrame(step);
  });
 }
+async function spSetVol(pct,qParam){
+ try{await spApi(`/me/player/volume?volume_percent=${Math.max(0,Math.min(100,Math.round(pct)))}${qParam}`,"PUT");return true}
+ catch(e){return false}
+}
+async function spRestoreVol(qParam){
+ if(spSavedVol==null)return;
+ const v=spSavedVol;spSavedVol=null;
+ await spSetVol(v,qParam);
+}
 
 async function spPlayAt(uri,startSec){
  const gen=++playGen;
  const ms=Math.round(startSec*1000);
  const qPlay=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
- const qSeek=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
- await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:ms});
- if(gen!==playGen)return;
- P.playing=true;
- P.wallStart=Date.now();
- P.posStart=startSec;
- P.dur=Math.max(240,(P.stopAt||startSec)+45);
- syncPlayerUI();
+ const qParam=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
 
- (async()=>{
-  const waits=[350,500];
-  for(let i=0;i<waits.length;i++){
-   await new Promise(r=>setTimeout(r,waits[i]));
+ if(ms===0){
+  if(spSavedVol!=null)await spRestoreVol(qParam);
+  if(gen!==playGen)return;
+  await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:0});
+  if(gen!==playGen)return;
+  P.playing=true;P.wallStart=Date.now();P.posStart=0;
+  P.dur=Math.max(240,(P.stopAt||0)+45);
+  syncPlayerUI();
+  setTimeout(async()=>{
    if(gen!==playGen||!P.playing)return;
    try{
     const st=await spApi("/me/player");
     if(gen!==playGen||!P.playing)return;
     if(st?.item?.duration_ms)P.dur=st.item.duration_ms/1000;
-    const isTarget=!st?.item?.uri||st.item.uri===uri||st.item.linked_from?.uri===uri;
-    if(!isTarget&&i===0)continue;
-    const curMs=st?.progress_ms??0;
-    if(ms>0&&Math.abs(curMs-ms)>2000){
-     await spApi(`/me/player/seek?position_ms=${ms}${qSeek}`,"PUT");
-     if(gen!==playGen||!P.playing)return;
-     P.posStart=startSec;
-     P.wallStart=Date.now();
-    }else if(st?.progress_ms!=null){
-     P.posStart=curMs/1000;
-     P.wallStart=Date.now();
-    }
+    if(st?.progress_ms!=null){P.posStart=st.progress_ms/1000;P.wallStart=Date.now()}
     updateTickUI();
-    return;
-   }catch(e){return}
+   }catch(e){}
+  },450);
+  return;
+ }
+
+ // Starttijd > 0: eerst stilzetten -> laden -> springen -> volume terugzetten
+ setPMsg("Fragment klaarzetten...");
+ let muted=spSavedVol!=null;
+ if(!muted){
+  let vol=null,canVol=true;
+  try{
+   const st=await spApi("/me/player");
+   if(gen!==playGen)return;
+   if(st?.device){
+    if(st.device.supports_volume===false)canVol=false;
+    if(typeof st.device.volume_percent==="number")vol=st.device.volume_percent;
+   }
+  }catch(e){}
+  if(vol==null){
+   const dev=P.spDevices.find(d=>d.id===P.spDeviceId);
+   if(dev?.supports_volume===false)canVol=false;
+   if(typeof dev?.volume_percent==="number")vol=dev.volume_percent;
   }
- })();
+  if(canVol&&vol>0){
+   spSavedVol=vol;
+   muted=await spSetVol(0,qParam);
+   if(!muted)spSavedVol=null;
+   else await new Promise(r=>setTimeout(r,120));
+  }
+ }
+ if(gen!==playGen)return;
+
+ try{
+  await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:ms});
+  if(gen!==playGen)return;
+  P.playing=true;P.wallStart=Date.now();P.posStart=startSec;
+  P.dur=Math.max(240,(P.stopAt||startSec)+45);
+  syncPlayerUI();
+
+  const waits=[220,320];
+  for(let i=0;i<waits.length;i++){
+   await new Promise(r=>setTimeout(r,waits[i]));
+   if(gen!==playGen||!P.playing)return;
+   const st=await spApi("/me/player").catch(()=>null);
+   if(gen!==playGen||!P.playing)return;
+   if(st?.item?.duration_ms)P.dur=st.item.duration_ms/1000;
+   const isTarget=!st?.item?.uri||st.item.uri===uri||st.item.linked_from?.uri===uri;
+   if(!isTarget&&i===0)continue;
+   const curMs=st?.progress_ms??0;
+   if(Math.abs(curMs-ms)>1200){
+    await spApi(`/me/player/seek?position_ms=${ms}${qParam}`,"PUT");
+    if(gen!==playGen||!P.playing)return;
+    await new Promise(r=>setTimeout(r,180));
+    if(gen!==playGen||!P.playing)return;
+    P.posStart=startSec;P.wallStart=Date.now();
+   }else if(st?.progress_ms!=null){
+    P.posStart=curMs/1000;P.wallStart=Date.now();
+   }
+   break;
+  }
+  if(gen===playGen){
+   if(muted)await spRestoreVol(qParam);
+   setPMsg("");
+   updateTickUI();
+  }
+ }catch(e){
+  if(gen===playGen&&muted)await spRestoreVol(qParam);
+  throw e;
+ }
 }
 
 async function startTrack(roundNr,id,asChorus=false){
@@ -540,12 +601,13 @@ async function stopNow(withFade=true){
  }else{
   try{
    const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+   const qParam=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
    await spApi("/me/player/pause"+q,"PUT");
+   await spRestoreVol(qParam);
   }catch(e){setPMsg(e.message)}
  }
  syncPlayerUI();
 }
-
 async function togglePlay(){
  if(!P.track)return;
  if(P.playing){await stopNow(false);return}

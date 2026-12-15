@@ -22,6 +22,11 @@ input[type=number]{width:74px}
 .mut{color:var(--mut);font-size:.9rem}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
 td.n,th.n{text-align:center}.tot{font-weight:700;font-size:1.15rem}.lead td{background:rgba(200,16,46,.12)}.wrap{overflow-x:auto}
 .big .tot,.big td,.big th{font-size:1.5rem;padding:10px}
+.chip{display:inline-block;padding:9px 13px;margin:4px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:1rem}
+.chip.sel{background:var(--acc);color:#fff;border-color:var(--acc)}.chip.pl{cursor:pointer;touch-action:auto}
+.st{display:inline-flex;align-items:center;gap:10px}.st button{width:48px;height:48px;font-size:1.5rem;padding:0;border-radius:12px}.st b{min-width:1.6em;text-align:center;font-size:1.3rem}
+.sgs{display:flex;gap:6px;flex-wrap:wrap}.sg{min-width:48px;height:46px;padding:0 12px}.sg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ghost{position:fixed;pointer-events:none;z-index:99;opacity:.9;margin:0}.pal{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
 </style>
 </head>
 <body>
@@ -37,7 +42,7 @@ td.n,th.n{text-align:center}.tot{font-weight:700;font-size:1.15rem}.lead td{back
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:15},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
+const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{}},cur=1,showTeams=false;
 try{const x=localStorage.getItem("t2k_board");if(x)S=JSON.parse(x)}catch(e){}
 if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
@@ -48,8 +53,8 @@ const num=(x,max)=>Math.max(0,Math.min(max,+x||0));
 function pts(i,r){
  if(r===1)return num(g(i,"1a"),10)+num(g(i,"1t"),10);
  if(r===2){let s=num(g(i,"2b"),12);for(let k=0;k<4;k++)s+=+g(i,"2o"+k);return s}
- if(r===3)return num(g(i,"3"),20);
- if(r===4)return +g(i,"4");
+ if(r===3)return num(g(i,"3a"),10)+num(g(i,"3b"),10);
+ if(r===4)return 3*num(g(i,"4a"),4)+6*num(g(i,"4b"),4)+9*num(g(i,"4c"),4)+15*num(g(i,"4d"),4);
  if(r===5)return 2*(num(g(i,"5a"),6)+num(g(i,"5t"),6));
  if(r===6)return 4*num(g(i,"6"),10);
 }
@@ -67,24 +72,56 @@ function teamsUI(){
  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.a){const i=+b.dataset.del;S.teams.splice(i,1);const nv={};Object.keys(S.v).forEach(k=>{k=+k;if(k<i)nv[k]=S.v[k];else if(k>i)nv[k-1]=S.v[k]});S.v=nv;save();teamsUI();board();round()}else{b.dataset.a=1;b.textContent="Zeker weten?"}});
  $("#add").onclick=()=>{S.teams.push("Team "+(S.teams.length+1));save();teamsUI();board();round()};
 }
+const T=[["4d","Winnaar",15],["4c","2e plek",9],["4b","3e plek",6],["4a","4e plek",3]];
+let pick=null,sup=false,shared=false;
+const used=k=>S.teams.reduce((a,_,i)=>a+num(g(i,k),4),0);
+const pal=()=>{const av=T.filter(([k])=>shared||!used(k));return `<div class="pal">${av.map(([k,n,p])=>`<span class="chip ${pick===k?"sel":""}" data-chip="${k}">${n} (${p})</span>`).join("")||'<span class="mut">Alle blokken zijn verdeeld ✓</span>'}<div><button class="chip ${shared?"sel":""}" data-share="1" style="cursor:pointer;touch-action:auto;font-size:.9rem">Gedeelde plek: ${shared?"aan (blokken blijven staan)":"uit"}</button></div></div>`};
+function assign(i,k){pick=null;set(i,k,Math.min(4,num(g(i,k),4)+1));round()}
+function bind4(){
+ const el=$("#round");
+ el.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{shared=!shared;pick=null;round()});
+ el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.rm.split(":");set(+i,k,Math.max(0,num(g(+i,k),4)-1));round()});
+ el.querySelectorAll("[data-drop]").forEach(d=>d.onclick=e=>{if(pick&&!e.target.closest("[data-rm]")){assign(+d.dataset.drop,pick)}});
+ el.querySelectorAll("[data-chip]").forEach(c=>{
+  c.onclick=()=>{if(sup)return;pick=pick===c.dataset.chip?null:c.dataset.chip;round()};
+  c.onpointerdown=e=>{
+   const x0=e.clientX,y0=e.clientY;let ghost=null,hot=null;
+   const mv=ev=>{
+    if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){ghost=c.cloneNode(true);ghost.className="chip sel ghost";document.body.appendChild(ghost)}
+    if(ghost){ghost.style.left=(ev.clientX-30)+"px";ghost.style.top=(ev.clientY-20)+"px";
+     const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-drop]");
+     if(hot&&hot!==t)hot.style.outline="";hot=t;if(t)t.style.outline="3px solid var(--acc)"}};
+   const up=ev=>{
+    window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);
+    if(ghost){ghost.remove();sup=true;setTimeout(()=>sup=false,50);
+     const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-drop]");
+     if(hot)hot.style.outline="";if(t){pick=null;assign(+t.dataset.drop,c.dataset.chip)}}};
+   window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)}
+ });
+}
+const stp=(i,k,mx)=>`<span class="st"><button data-st="${i}:${k}:-1:${mx}">−</button><b>${num(g(i,k),mx)}</b><button data-st="${i}:${k}:1:${mx}">+</button></span>`;
+const sg=(i,k,opts)=>`<div class="sgs">${opts.map(([v,l])=>`<button class="sg ${+g(i,k)===v?"on":""}" data-sg="${i}:${k}:${v}">${l}</button>`).join("")}</div>`;
 const sel=(i,k,opts)=>`<select data-i="${i}" data-k="${k}">${opts.map(([v,l])=>`<option value="${v}" ${+g(i,k)===v?"selected":""}>${l}</option>`).join("")}</select>`;
 const ni=(i,k,max)=>`<input type="number" inputmode="numeric" min="0" max="${max}" data-i="${i}" data-k="${k}" data-max="${max}" value="${g(i,k,"")}">`;
 function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
- const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef het totaalcijfer voor dit team (max 20).",4:"Eindplek in de afvalronde. Gedeelde plekken in de top 4: kies bij beide teams dezelfde plek.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
+ const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal).",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Een geplaatst blok verdwijnt bovenaan. Gedeelde plek? Zet \"Gedeelde plek\" aan, dan blijven de blokken staan. Tik op een geplaatst blok bij een team om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
+ if(cur===4)h+=pal();
  S.teams.forEach((t,i)=>{
-  h+=`<div class="card"><div class="row"><b class="g">${esc(t)}</b><span class="tot" data-p="${i}">${pts(i,cur)}</span><span class="mut">pt</span></div>`;
-  if(cur===1)h+=`<div class="row"><span>Artiesten</span>${ni(i,"1a",10)}<span>Titels</span>${ni(i,"1t",10)}</div>`;
-  if(cur===2){for(let k=0;k<4;k++)h+=`<div class="row"><span>Setje ${k+1}</span>${sel(i,"2o"+k,[[0,"Fout (0)"],[1,"Eén goed (1)"],[3,"Volledig goed (3)"]])}</div>`;h+=`<div class="row"><span>Bonus goede nummers</span>${ni(i,"2b",12)}</div>`}
-  if(cur===3)h+=`<div class="row"><span>Punten (max 20)</span>${ni(i,"3",20)}</div>`;
-  if(cur===4)h+=`<div class="row">${sel(i,"4",[[0,"Buiten top 4 (0)"],[3,"4e plek (3)"],[6,"3e plek (6)"],[9,"2e plek (9)"],[15,"Winnaar (15)"]])}</div>`;
-  if(cur===5)h+=`<div class="row"><span>Artiesten</span>${ni(i,"5a",6)}<span>Titels</span>${ni(i,"5t",6)}</div>`;
-  if(cur===6)h+=`<div class="row"><span>Goede raadsels</span>${ni(i,"6",10)}</div>`;
+  h+=`<div class="card" data-drop="${i}"><div class="row"><b class="g">${esc(t)}</b><span class="tot" data-p="${i}">${pts(i,cur)}</span><span class="mut">pt</span></div>`;
+  if(cur===1)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"1a",10)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"1t",10)}</div>`;
+  if(cur===2){for(let k=0;k<4;k++)h+=`<div class="row"><span class="g">Setje ${k+1}</span>${sg(i,"2o"+k,[[0,"Fout"],[1,"1 goed"],[3,"Alles goed"]])}</div>`;h+=`<div class="row"><span class="g">Bonus: goede nummers</span>${stp(i,"2b",12)}</div>`}
+  if(cur===3)h+=`<div class="row"><span class="g">Beurt 1</span></div>${sg(i,"3a",Array.from({length:11},(_,v)=>[v,v]))}<div class="row"><span class="g">Beurt 2</span></div>${sg(i,"3b",Array.from({length:11},(_,v)=>[v,v]))}`;
+  if(cur===4){const ch=T.map(([k,n,p])=>Array.from({length:num(g(i,k),4)},()=>`<button class="chip pl" data-rm="${i}:${k}">${n} (+${p}) ✕</button>`).join("")).join("");h+=`<div>${ch||'<span class="mut">Sleep hier een blok naartoe</span>'}</div>`}
+  if(cur===5)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"5a",6)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"5t",6)}</div>`;
+  if(cur===6)h+=`<div class="row"><span class="g">Goede raadsels</span>${stp(i,"6",10)}</div>`;
   h+=`</div>`});
- const el=$("#round");el.innerHTML=h;
+ const el=$("#round");el.innerHTML=h;if(cur===4)bind4();
+ el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
+ el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
  el.querySelectorAll("[data-k]").forEach(x=>x.onchange=x.oninput=()=>{
   let v=x.value;if(x.tagName==="INPUT"){v=v===""?"":num(v,+x.dataset.max)}else v=+v;
   set(+x.dataset.i,x.dataset.k,v);

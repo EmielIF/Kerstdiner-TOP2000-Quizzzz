@@ -74,7 +74,7 @@ try{const x=localStorage.getItem("t2k_board");if(x)S=JSON.parse(x)}catch(e){}
 if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
 S.pub=S.pub||{};
 // GitHub-versie: plak hier de URL van je Firebase Realtime Database, bijvoorbeeld "https://naam-default-rtdb.europe-west1.firebasedatabase.app"
-const FB_URL="",FB_PATH="quiz-2f03c98b5fea",fbOn=!!FB_URL&&typeof claude==="undefined";
+const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app",FB_PATH="quiz-2f03c98b5fea",fbOn=!!FB_URL&&typeof claude==="undefined";
 let db=null,isOwner=false,canHost=true,viewLive=false,noAccess=false,dbT=null,pending=false,seq=0;
 const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(S))}catch(e){}};
 const save=()=>{saveLocal();if((db||fbOn)&&canHost){seq++;pending=true;clearTimeout(dbT);dbT=setTimeout(()=>db?pushDb():pushFb(),400)}};

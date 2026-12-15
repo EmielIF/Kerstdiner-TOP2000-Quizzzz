@@ -53,7 +53,10 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
 .lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
 .lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
-.fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}
+.lr{position:relative;will-change:transform}
+.lr.bump{animation:lrbump .9s ease-out}
+@keyframes lrbump{0%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(255,210,74,.65)}100%{box-shadow:0 4px 14px rgba(0,0,0,.45)}}
+ .fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}
 
 /* Pincode-scherm */
 .lock-card{max-width:360px;margin:28px auto;text-align:center;padding:22px 18px}

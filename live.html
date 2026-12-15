@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Top 2000 Live Score</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600&display=swap">
+<style>
+:root{--bg:#0e0508;--fg:#fff;--mut:#d2b4b9;--card:#1d0b10;--acc:#e4002b;--gold:#ffd24a;--bd:#4d1822;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a0a16 0,var(--bg) 60%) fixed;color:var(--fg);font:16px/1.4 Oswald,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:0 14px 20px;position:relative;z-index:2}
+h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:1.25rem;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 6px;padding-left:10px;border-left:6px solid var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;padding:12px;margin:10px 0}
+button{font:inherit;font-weight:600;letter-spacing:.03em;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:9px 13px;border-radius:10px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input,select{font:inherit;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%}
+input[type=number]{width:74px}
+.row{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}.row .g{flex:1;min-width:120px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mut{color:var(--mut);font-size:.9rem}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+td.n,th.n{text-align:center}.tot{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:1.3rem;color:var(--gold)}.lead td{background:linear-gradient(90deg,rgba(228,0,43,.45),rgba(228,0,43,.12))}.lead td:first-child::before{content:"\1F451  "}.wrap{overflow-x:auto}
+.big .tot,.big td,.big th{font-size:1.5rem;padding:10px}
+.chip{display:inline-block;padding:9px 13px;margin:4px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:1rem}
+.chip.sel{background:var(--acc);color:#fff;border-color:var(--acc)}.chip.pl{cursor:pointer;touch-action:auto}
+.st{display:inline-flex;align-items:center;gap:10px}.st button{width:48px;height:48px;font-size:1.5rem;padding:0;border-radius:12px}.st b{min-width:1.6em;text-align:center;font-size:1.3rem}
+.sgs{display:flex;gap:6px;flex-wrap:wrap}.sg{min-width:48px;height:46px;padding:0 12px}.sg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ghost{position:fixed;pointer-events:none;z-index:99;opacity:.9;margin:0}.pal{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+
+th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
+.tabs button{text-transform:uppercase;letter-spacing:.05em}
+.hero{text-align:center;padding:2px 0 8px}
+.lights{height:26px;margin:0 -14px;background:radial-gradient(circle at 18px 13px,#e4002b 6px,transparent 8px),radial-gradient(circle at 54px 13px,#ffd24a 6px,transparent 8px),radial-gradient(circle at 90px 13px,#2fbf5b 6px,transparent 8px),radial-gradient(circle at 126px 13px,#4db6ff 6px,transparent 8px);background-size:144px 26px;animation:tw 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(255,255,255,.55))}
+.lights::before{content:"";display:block;height:3px;background:#2a2a2a}
+.logo{display:inline-flex;align-items:stretch;margin:12px 0 4px;font-family:Anton,Impact,"Arial Narrow",sans-serif;font-size:3rem;line-height:1;text-transform:uppercase;transform:rotate(-2deg);box-shadow:0 6px 18px rgba(228,0,43,.45)}
+.logo .t{background:#fff;color:var(--acc);padding:6px 12px}.logo .n{background:var(--acc);color:#fff;padding:6px 12px}
+.sub{font-family:Oswald,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-size:.95rem}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.6;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 130px 80px,#fff,transparent),radial-gradient(3px 3px at 210px 150px,#fff,transparent),radial-gradient(1.5px 1.5px at 70px 195px,#fff,transparent);background-size:240px 240px;animation:fall 16s linear infinite}
+@keyframes fall{to{background-position:0 240px}}@keyframes tw{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.snow,.lights{animation:none}}
+.big .logo{font-size:4rem}
+
+.lr{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.lr.first{background:linear-gradient(90deg,rgba(228,0,43,.5),var(--card));border-left-color:var(--gold)}
+.lr .rk{font-family:Anton,Impact,sans-serif;font-size:2.6rem;color:var(--gold);text-align:center}
+.lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
+.lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}
+.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
+.fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.6}
+@media(max-width:520px){.lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<main>
+<div class="hero"><div class="lights"></div><div class="logo"><span class="t">Top</span><span class="n">2000</span></div><div class="sub">Live score</div></div>
+<div id="live"></div>
+</main>
+<button class="fs" id="fs">Volledig scherm</button>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{}},cur=1,showTeams=false;
+try{const x=localStorage.getItem("t2k_board");if(x)S=JSON.parse(x)}catch(e){}
+if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
+const save=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(S))}catch(e){}};
+const g=(i,k,d=0)=>S.v[i]?.[k]??d;
+const set=(i,k,val)=>{(S.v[i]=S.v[i]||{})[k]=val;save();board()};
+const num=(x,max)=>Math.max(0,Math.min(max,+x||0));
+function pts(i,r){
+ if(r===1)return num(g(i,"1a"),10)+num(g(i,"1t"),10);
+ if(r===2){let s=num(g(i,"2b"),12);for(let k=0;k<4;k++)s+=+g(i,"2o"+k);return s}
+ if(r===3)return num(g(i,"3a"),10)+num(g(i,"3b"),10);
+ if(r===4)return 3*num(g(i,"4a"),4)+6*num(g(i,"4b"),4)+9*num(g(i,"4c"),4)+15*num(g(i,"4d"),4);
+ if(r===5)return 2*(num(g(i,"5a"),6)+num(g(i,"5t"),6));
+ if(r===6)return 4*num(g(i,"6"),10);
+}
+const total=i=>R.reduce((s,r)=>s+pts(i,r.n),0);
+
+function draw(){
+ let raw=null;try{raw=localStorage.getItem("t2k_board")}catch(e){}
+ if(!raw){$("#live").innerHTML='<div class="card"><p>Nog geen scores gevonden. Open dit scherm in dezelfde browser en op hetzelfde apparaat als het scorebord.</p></div>';return}
+ try{S=JSON.parse(raw)}catch(e){return}
+ const ord=S.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a));
+ let rank=0,prev=null;
+ $("#live").innerHTML=ord.map((i,pos)=>{const t=total(i);if(t!==prev){rank=pos+1;prev=t}
+  const first=rank===1&&t>0;
+  return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${R.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`}).join("");
+}
+window.addEventListener("storage",draw);setInterval(draw,1000);draw();
+$("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+</script>
+</body>
+</html>

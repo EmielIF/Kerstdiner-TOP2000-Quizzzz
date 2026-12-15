@@ -157,7 +157,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
  <div class="cd-top" id="cdTop">Karaoke · muziek stopt over</div>
  <div class="cd-num" id="cdNum">5</div>
  <div class="cd-bar-wrap"><div class="cd-bar" id="cdBar"></div></div>
- <div class="cd-bot" id="cdBot">Hou de maat vast...</div>
+ <div class="cd-bot" id="cdBot">Geef het alles wat je hebt!</div>
 </div>
 <button class="fs" id="fs" hidden>Volledig scherm</button><button class="fs bk" id="back" hidden>Beheer</button>
 <audio id="aud" preload="auto"></audio>
@@ -1061,7 +1061,7 @@ function renderCountdown(){
   void numEl.offsetWidth;
   numEl.classList.add("pop");
   $("#cdTop").textContent=isZero?"Muziek uit!":"Karaoke · muziek stopt over";
-  $("#cdBot").textContent=isZero?"🎤 Zing door!":"Hou de maat vast...";
+  $("#cdBot").textContent=isZero?"🎤 Zing door!":"Geef het alles wat je hebt!";
  }
  const pct=isZero?0:Math.max(0,Math.min(100,(rem/5)*100));
  $("#cdBar").style.width=pct+"%";

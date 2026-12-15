@@ -872,7 +872,7 @@ function renderLive(){
   void listEl.offsetHeight;
   requestAnimationFrame(()=>{
    moving.forEach(r=>{
-    r.style.transition="transform .75s cubic-bezier(.22,1,.36,1)";
+    r.style.transition="transform 2s cubic-bezier(.22,1,.36,1)";
     r.style.transform="";
     clearTimeout(r._zt);
     r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},800);

@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>Top 2000 Scorebord</title>
-<meta name="claude:search" content="Scorebord voor de quizmaster van een Top 2000 kerstquiz. Per ronde vul je de aantallen goede antwoorden in en de punten worden automatisch berekend en opgeteld. Lijkt op een pubquiz-scorekaart.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600&display=swap">
 <style>
-:root{--bg:#0e0508;--fg:#fff;--mut:#d2b4b9;--card:#1d0b10;--acc:#e4002b;--gold:#ffd24a;--bd:#4d1822;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a0a16 0,var(--bg) 60%) fixed;color:var(--fg);font:16px/1.4 Oswald,system-ui,sans-serif}
+:root{--bg:#0e0508;--fg:#fff;--mut:#d2b4b9;--card:#1d0b10;--acc:#e4002b;--gold:#ffd24a;--ok:#2fbf5b;--bd:#4d1822;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a0a16 0,var(--bg) 60%) fixed;color:var(--fg);font:16px/1.4 Oswald,system-ui,sans-serif}
 main{max-width:820px;margin:0 auto;padding:0 14px 20px;position:relative;z-index:2}
+main.live-wide{max-width:1120px}
+#host{padding-bottom:175px}
 h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:1.25rem;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 6px;padding-left:10px;border-left:6px solid var(--acc)}
 .card{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;padding:12px;margin:10px 0}
+.card.design-card{border-top-color:var(--gold)}
 button{font:inherit;font-weight:600;letter-spacing:.03em;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:9px 13px;border-radius:10px;cursor:pointer}
-button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-input,select{font:inherit;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%}
-input[type=number]{width:74px}
+button.p,button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.gold{background:var(--gold);color:#1a0b05;border-color:var(--gold)}
+button.ok{background:var(--ok);color:#08160c;border-color:var(--ok)}
+button.sm{padding:5px 9px;font-size:.9rem;border-radius:8px}
+button.xs{padding:3px 7px;font-size:.82rem;border-radius:6px}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{font:inherit;padding:8px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%}
+input[type=number]{width:78px}
 .row{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}.row .g{flex:1;min-width:120px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .mut{color:var(--mut);font-size:.9rem}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
@@ -46,51 +54,195 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
 .lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
 .fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}.fs.bk{right:auto;left:10px}
-@media(max-width:520px){.lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}}
+:fullscreen #back,:-webkit-full-screen #back{display:none!important}
+
+/* Muziekspeler, fragmentlijst & ontwerpmodus */
+.trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.trk{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);flex-wrap:wrap}
+.trk.act{border-color:var(--gold);background:rgba(228,0,43,.18)}
+.trk .tn{font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:24px;text-align:center;font-size:1.1rem}
+.trk .ti{flex:1;min-width:150px}.trk .ti small{display:block;color:var(--mut);font-size:.82rem}
+.dtrk{padding:10px;border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:10px;background:var(--bg)}
+.dtrk.act{border-color:var(--gold);background:rgba(228,0,43,.14)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.dtimes{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:flex-end}
+.dfld{display:flex;flex-direction:column;gap:3px}
+.dfld label{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.dfld-in{display:flex;gap:4px;align-items:center}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:#666}
+.dot.ok{background:var(--ok)}
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(20,7,11,.96);backdrop-filter:blur(8px);border-top:2px solid var(--acc);box-shadow:0 -6px 24px rgba(0,0,0,.65);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.pbar-in{max-width:820px;margin:0 auto}
+.phead{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.ptitle{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
+.badge{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--bd);color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.badge.auto{background:var(--acc);color:#fff}.badge.man{background:#3a2a12;color:var(--gold)}
+.pprog{display:flex;align-items:center;gap:8px;margin:5px 0}
+.pprog input[type=range]{flex:1;accent-color:var(--acc);padding:0;height:6px;border:none;background:transparent}
+.ptime{font-variant-numeric:tabular-nums;font-size:.88rem;color:var(--mut);min-width:86px;text-align:right}
+.pctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pctrl button{padding:7px 10px;font-size:.92rem}
+.pmsg{font-size:.82rem;color:var(--gold);margin-top:3px;min-height:1.1em}
+@media(max-width:560px){
+ .lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}
+ .dgrid{grid-template-columns:1fr}
+ .ptitle{max-width:100%}
+ #host{padding-bottom:215px}
+}
 </style>
 </head>
 <body>
 <div class="snow"></div>
-<main>
+<main id="main">
 <div class="hero"><div class="lights"></div><div class="logo"><span class="t">Top</span><span class="n">2000</span></div><div class="sub">Kerstdiner quiz</div></div>
 <div id="host">
 <div id="sync" class="mut" style="text-align:center"></div>
 <div id="board"></div>
-<div class="row"><button id="big">Grote weergave</button><button id="teamsb">Teams beheren</button><button id="livebtn">Live scherm</button></div>
+<div class="row">
+ <button id="big">Grote weergave</button>
+ <button id="teamsb">Teams beheren</button>
+ <button id="designb">Quiz ontwerpen</button>
+ <button id="musicb">Muziekbron</button>
+ <button id="livebtn">Live scherm</button>
+ <button id="copylive">Kopieer live-link</button>
+</div>
 <div id="teams"></div>
+<div id="msetup"></div>
 <div class="tabs" id="tabs"></div>
 <div id="round"></div>
 <div class="row" style="margin-top:20px"><button id="reset">Alles wissen</button></div>
+
+<div class="pbar" id="pbar">
+ <div class="pbar-in">
+  <div class="phead">
+   <span class="ptitle" id="pTitle">Geen nummer geselecteerd</span>
+   <span class="badge auto" id="pBadge">AUTO</span>
+  </div>
+  <div class="pprog">
+   <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0" disabled>
+   <span class="ptime" id="pTime">0:00</span>
+  </div>
+  <div class="pctrl">
+   <button id="pMode" class="on" title="Schakel tussen automatisch stoppen en handmatig">Auto: AAN</button>
+   <button id="pBack" disabled>-5s</button>
+   <button id="pPlay" class="p" disabled>▶</button>
+   <button id="pFwd" disabled>+5s</button>
+   <button id="pStop" disabled>⏹ Stop nu</button>
+   <button id="pExt" disabled>+5s extra</button>
+   <button id="pCont" disabled>∞ Door laten lopen</button>
+   <button id="pChorus" disabled>🎤 Refrein</button>
+  </div>
+  <div class="pmsg" id="pMsg"></div>
+ </div>
+</div>
 </div>
 <div id="livev" hidden></div>
 </main>
 <button class="fs" id="fs" hidden>Volledig scherm</button><button class="fs bk" id="back" hidden>Beheer</button>
+<audio id="aud" preload="auto"></audio>
+<datalist id="localFilesList"></datalist>
+<input type="file" id="impTracksFile" accept="application/json,.json" hidden>
 <script>
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]));
+const fmt=s=>{if(!Number.isFinite(s)||s<0)return "0:00";const m=Math.floor(s/60),r=Math.floor(s%60);return `${m}:${r<10?"0":""}${r}`};
+const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
+
+// =========================================================================
+// CONFIGURATIE: FIREBASE, SPOTIFY & STANDAARD VOORBEELDNUMMERS
+// =========================================================================
+const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
+const FB_PATH="quiz-2f03c98b5fea";
+const DEFAULT_SPOTIFY_CLIENT_ID="";
+
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{}},cur=1,showTeams=false;
-try{const x=localStorage.getItem("t2k_board");if(x)S=JSON.parse(x)}catch(e){}
+
+// Alleen gebruikt zolang je zelf nog niets hebt aangepast in "Quiz ontwerpen"
+const DEFAULT_TRACKS={
+ r1:[
+  {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55},
+  {id:"d1_2",title:"Toto - Africa",uri:"spotify:track:2374M0fQpWi3dLnB54qaLX",file:"r1-02.mp3",start:0,end:14,chorus:82}
+ ],
+ r2:[],r3:[],r4:[],r5:[],r6:[]
+};
+
+const normNumOrNull=v=>v===""||v==null||!Number.isFinite(+v)?null:Math.max(0,Math.round(+v*10)/10);
+function normTracks(raw){
+ const out={};
+ R.forEach(r=>{
+  const k="r"+r.n;
+  const arr=raw?.[k]??raw?.[r.n];
+  out[k]=Array.isArray(arr)?arr.filter(Boolean).map(t=>({
+   id:t.id||uid(),
+   title:String(t.title??""),
+   uri:String(t.uri??""),
+   file:String(t.file??""),
+   start:normNumOrNull(t.start)??0,
+   end:normNumOrNull(t.end),
+   chorus:normNumOrNull(t.chorus)
+  })):[];
+ });
+ return out;
+}
+
+// =========================================================================
+// SCOREBORD STATE & FIREBASE SYNC
+// =========================================================================
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false};
+let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false;
+
+try{
+ const x=localStorage.getItem("t2k_board");
+ if(x){
+  const p=JSON.parse(x);
+  S.teams=Array.isArray(p.teams)?p.teams:S.teams;
+  S.v=p.v||{};
+  S.pub=p.pub||{};
+  if(p.tracks){S.tracks=normTracks(p.tracks);S.tracksSaved=!!p.tracksSaved}
+ }
+}catch(e){}
 if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
-S.pub=S.pub||{};
-// GitHub-versie: plak hier de URL van je Firebase Realtime Database, bijvoorbeeld "https://naam-default-rtdb.europe-west1.firebasedatabase.app"
-const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app",FB_PATH="quiz-2f03c98b5fea",fbOn=!!FB_URL&&typeof claude==="undefined";
-let db=null,isOwner=false,canHost=true,viewLive=false,noAccess=false,dbT=null,pending=false,seq=0;
-const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(S))}catch(e){}};
-const save=()=>{saveLocal();if((db||fbOn)&&canHost){seq++;pending=true;clearTimeout(dbT);dbT=setTimeout(()=>db?pushDb():pushFb(),400)}};
+
+const fbOn=!!FB_URL;
+let viewLive=false,dbT=null,pending=false,seq=0,wakeLock=null;
+const statePayload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved});
+const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(statePayload()))}catch(e){}};
+const save=()=>{saveLocal();if(fbOn&&!viewLive){seq++;pending=true;clearTimeout(dbT);dbT=setTimeout(pushFb,400)}};
 const fbU=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+".json";
 const normO=o=>Array.isArray(o)?Object.fromEntries(o.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(o||{});
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
-function pushFb(){const q=seq;fetch(fbU(),{method:"PUT",body:JSON.stringify({teams:S.teams,v:S.v,pub:S.pub})}).then(r=>{if(!r.ok)throw 0;if(q===seq)pending=false;$("#sync").textContent="Gesynchroniseerd met het live scherm"}).catch(()=>{pending=false;$("#sync").textContent="Online opslaan mislukt, controleer internet en instellingen"})}
-function fbPoll(){const q=seq;
+
+function pushFb(){
+ const q=seq;
+ fetch(fbU(),{method:"PUT",body:JSON.stringify(statePayload())}).then(r=>{
+  if(!r.ok)throw 0;
+  if(q===seq)pending=false;
+  $("#sync").textContent="Gesynchroniseerd met het live scherm";
+ }).catch(()=>{pending=false;$("#sync").textContent="Online opslaan mislukt, controleer internet en instellingen"});
+}
+function fbPoll(){
+ const q=seq;
  fetch(fbU()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   if(pending||q!==seq)return;
-  if(d==null){if(canHost)pushFb();return}
-  const n={teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],v:normO(d.v),pub:normO(d.pub)};
-  if(canon(n)!==canon({teams:S.teams,v:S.v,pub:S.pub})){S=n;saveLocal();render()}
+  if(d==null){if(!viewLive)pushFb();return}
+  const hasRemoteTracks=!!d.tracksSaved||d.tracks!=null;
+  const n={
+   teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],
+   v:normO(d.v),
+   pub:normO(d.pub),
+   tracks:hasRemoteTracks?normTracks(d.tracks):S.tracks,
+   tracksSaved:hasRemoteTracks?true:S.tracksSaved
+  };
+  if(canon(n)!==canon(statePayload())){
+   S=n;saveLocal();
+   // Niet hertekenen terwijl quizmaster midden in een tekstveld typt
+   const ae=document.activeElement;
+   if(viewLive||!ae||!["INPUT","TEXTAREA"].includes(ae.tagName))render();
+  }
   $("#sync").textContent="Gesynchroniseerd met het live scherm";
- }).catch(()=>{$("#sync").textContent="Geen verbinding met de online opslag"})}
-function pushDb(){db.doc("quiz/state").set({teams:S.teams,v:S.v,pub:S.pub}).then(()=>$("#sync").textContent="Gesynchroniseerd met het live scherm").catch(()=>$("#sync").textContent="Opslaan online mislukt, probeer opnieuw")}
+ }).catch(()=>{$("#sync").textContent="Geen verbinding met de online opslag"});
+}
+
 const g=(i,k,d=0)=>S.v[i]?.[k]??d;
 const set=(i,k,val)=>{(S.v[i]=S.v[i]||{})[k]=val;save();board()};
 const num=(x,max)=>Math.max(0,Math.min(max,+x||0));
@@ -105,6 +257,7 @@ function pts(i,r){
 const total=i=>R.reduce((s,r)=>s+pts(i,r.n),0);
 const pubRounds=()=>R.filter(r=>S.pub[r.n]);
 const totalPub=i=>pubRounds().reduce((s,r)=>s+pts(i,r.n),0);
+
 function board(){
  const order=S.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a));
  const top=order.length?total(order[0]):0;
@@ -114,10 +267,11 @@ function board(){
 function teamsUI(){
  const el=$("#teams");if(!showTeams){el.innerHTML="";return}
  el.innerHTML=`<div class="card"><h2 style="margin-top:0">Teams</h2>`+S.teams.map((t,i)=>`<div class="row"><input class="g" data-name="${i}" value="${esc(t)}"><button data-del="${i}">Verwijder</button></div>`).join("")+`<button class="p" id="add">+ Team</button></div>`;
- el.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>{S.teams[+x.dataset.name]=x.value;save();board()});
+ el.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>{S.teams[+x.dataset.name]=x.value;save();board();round()});
  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.a){const i=+b.dataset.del;S.teams.splice(i,1);const nv={};Object.keys(S.v).forEach(k=>{k=+k;if(k<i)nv[k]=S.v[k];else if(k>i)nv[k-1]=S.v[k]});S.v=nv;save();teamsUI();board();round()}else{b.dataset.a=1;b.textContent="Zeker weten?"}});
  $("#add").onclick=()=>{S.teams.push("Team "+(S.teams.length+1));save();teamsUI();board();round()};
 }
+
 const T=[["4d","Winnaar",15],["4c","2e plek",9],["4b","3e plek",6],["4a","4e plek",3]];
 let pick=null,sup=false,shared=false;
 const used=k=>S.teams.reduce((a,_,i)=>a+num(g(i,k),4),0);
@@ -147,39 +301,575 @@ function bind4(){
 }
 const stp=(i,k,mx)=>`<span class="st"><button data-st="${i}:${k}:-1:${mx}">−</button><b>${num(g(i,k),mx)}</b><button data-st="${i}:${k}:1:${mx}">+</button></span>`;
 const sg=(i,k,opts)=>`<div class="sgs">${opts.map(([v,l])=>`<button class="sg ${+g(i,k)===v?"on":""}" data-sg="${i}:${k}:${v}">${l}</button>`).join("")}</div>`;
-const sel=(i,k,opts)=>`<select data-i="${i}" data-k="${k}">${opts.map(([v,l])=>`<option value="${v}" ${+g(i,k)===v?"selected":""}>${l}</option>`).join("")}</select>`;
-const ni=(i,k,max)=>`<input type="number" inputmode="numeric" min="0" max="${max}" data-i="${i}" data-k="${k}" data-max="${max}" value="${g(i,k,"")}">`;
+
+// =========================================================================
+// MUZIEKSPELER (SPOTIFY CONNECT + LOKALE MP3'S, AUTO & HANDMATIG + OVERRIDES)
+// =========================================================================
+const aud=$("#aud");
+const localFiles=new Map(); // lowercase bestandsnaam -> objectURL
+const localNames=[];
+const P={
+ engine:localStorage.getItem("t2k_eng")||"spotify",
+ auto:true,
+ track:null,
+ playing:false,
+ pos:0,
+ dur:180,
+ stopAt:null,
+ isChorus:false,
+ wallStart:0,
+ posStart:0,
+ fadeId:0,
+ seeking:false,
+ spDevices:[],
+ spDeviceId:localStorage.getItem("t2k_sp_dev")||""
+};
+
+const roundTracks=rNr=>S.tracks["r"+rNr]||(S.tracks["r"+rNr]=[]);
+const normUri=u=>{
+ if(!u)return "";
+ if(u.startsWith("spotify:track:"))return u.trim();
+ const m=u.match(/track\/([a-zA-Z0-9]+)/);
+ return m?`spotify:track:${m[1]}`:u.trim();
+};
+const findLocalUrl=t=>{
+ if(!t||!t.file)return null;
+ const key=t.file.toLowerCase().trim();
+ if(localFiles.has(key))return localFiles.get(key);
+ const stem=key.replace(/\.[^.]+$/,"");
+ if(!stem)return null;
+ for(const [k,v] of localFiles){if(k.includes(stem))return v}
+ return null;
+};
+const hasSource=t=>P.engine==="spotify"?!!normUri(t.uri):!!findLocalUrl(t);
+const setPMsg=m=>{$("#pMsg").textContent=m||""};
+function refreshLocalDatalist(){
+ $("#localFilesList").innerHTML=localNames.map(n=>`<option value="${esc(n)}">`).join("");
+}
+
+// --- Spotify OAuth2 PKCE ---
+const spCid=()=>localStorage.getItem("t2k_sp_cid")||DEFAULT_SPOTIFY_CLIENT_ID;
+const spAuth=()=>{try{return JSON.parse(localStorage.getItem("t2k_sp_auth")||"null")}catch(e){return null}};
+const spSaveAuth=a=>localStorage.setItem("t2k_sp_auth",JSON.stringify(a));
+const spRedirect=()=>location.origin+location.pathname;
+
+function b64u(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function spLogin(){
+ const cid=spCid().trim();
+ if(!cid){setPMsg("Vul eerst je Spotify Client ID in bij Muziekbron.");return}
+ if(!crypto?.subtle){setPMsg("Spotify login werkt alleen via https:// (GitHub Pages) of localhost.");return}
+ const arr=new Uint8Array(64);crypto.getRandomValues(arr);
+ const ver=b64u(arr);
+ const dig=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ver));
+ const chal=b64u(dig);
+ localStorage.setItem("t2k_sp_ver",ver);
+ const q=new URLSearchParams({
+  client_id:cid,response_type:"code",redirect_uri:spRedirect(),
+  scope:"user-modify-playback-state user-read-playback-state",
+  code_challenge_method:"S256",code_challenge:chal
+ });
+ location.href="https://accounts.spotify.com/authorize?"+q.toString();
+}
+async function spHandleCallback(){
+ const u=new URL(location.href);
+ const code=u.searchParams.get("code");
+ const err=u.searchParams.get("error");
+ if(err){u.searchParams.delete("error");history.replaceState(null,"",u.pathname+u.hash);setPMsg("Spotify login geannuleerd.");return}
+ if(!code)return;
+ const ver=localStorage.getItem("t2k_sp_ver");
+ const cid=spCid().trim();
+ u.searchParams.delete("code");u.searchParams.delete("state");
+ history.replaceState(null,"",u.pathname+u.hash);
+ if(!ver||!cid)return;
+ try{
+  const r=await fetch("https://accounts.spotify.com/api/token",{
+   method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+   body:new URLSearchParams({client_id:cid,grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:ver})
+  });
+  const d=await r.json();
+  if(!r.ok||!d.access_token)throw new Error(d.error_description||"Token fout");
+  spSaveAuth({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in-60)*1000});
+  setPMsg("Ingelogd bij Spotify!");
+  await spFetchDevices();
+ }catch(e){setPMsg("Spotify koppeling mislukt: "+e.message)}
+}
+async function spToken(){
+ const a=spAuth();if(!a)return null;
+ if(Date.now()<a.expires_at)return a.access_token;
+ if(!a.refresh_token)return null;
+ const r=await fetch("https://accounts.spotify.com/api/token",{
+  method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+  body:new URLSearchParams({client_id:spCid().trim(),grant_type:"refresh_token",refresh_token:a.refresh_token})
+ });
+ const d=await r.json();
+ if(!r.ok||!d.access_token){localStorage.removeItem("t2k_sp_auth");return null}
+ const na={access_token:d.access_token,refresh_token:d.refresh_token||a.refresh_token,expires_at:Date.now()+(d.expires_in-60)*1000};
+ spSaveAuth(na);return na.access_token;
+}
+async function spApi(path,method="GET",body=null){
+ const tok=await spToken();
+ if(!tok)throw new Error("Log eerst in bij Spotify via 'Muziekbron'.");
+ const opts={method,headers:{Authorization:"Bearer "+tok}};
+ if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}
+ const r=await fetch("https://api.spotify.com/v1"+path,opts);
+ if(r.status===204)return null;
+ const txt=await r.text();
+ let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+ if(!r.ok){
+  if(r.status===404)throw new Error("Geen actief Spotify-apparaat. Open Spotify op je telefoon/speaker en tik op Vernieuw.");
+  if(r.status===403)throw new Error("Spotify Premium vereist voor afspeelbediening.");
+  throw new Error(d?.error?.message||`Spotify fout (${r.status})`);
+ }
+ return d;
+}
+async function spFetchDevices(){
+ try{
+  const d=await spApi("/me/player/devices");
+  P.spDevices=d?.devices||[];
+  if(!P.spDevices.some(x=>x.id===P.spDeviceId)){
+   const act=P.spDevices.find(x=>x.is_active)||P.spDevices[0];
+   P.spDeviceId=act?act.id:"";
+   localStorage.setItem("t2k_sp_dev",P.spDeviceId);
+  }
+  musicSetupUI();
+ }catch(e){setPMsg(e.message)}
+}
+
+// --- Afspeel-engine ---
+function cancelFade(){P.fadeId++;aud.volume=1}
+function fadeOutLocal(ms=550){
+ const id=++P.fadeId;
+ const startVol=aud.volume,t0=performance.now();
+ return new Promise(res=>{
+  function step(now){
+   if(id!==P.fadeId){res(false);return}
+   const p=Math.min(1,(now-t0)/ms);
+   aud.volume=Math.max(0,startVol*(1-p));
+   if(p<1)requestAnimationFrame(step);
+   else{aud.pause();aud.volume=1;res(true)}
+  }
+  requestAnimationFrame(step);
+ });
+}
+
+async function startTrack(roundNr,id,asChorus=false){
+ const list=roundTracks(roundNr);
+ const idx=list.findIndex(x=>x.id===id);
+ if(idx<0)return;
+ const t=list[idx];
+ setPMsg("");
+ cancelFade();
+ P.track={...t,round:roundNr,nr:idx+1};
+ P.isChorus=asChorus;
+ const startSec=asChorus?(t.chorus??t.start??0):(t.start??0);
+ P.pos=startSec;
+ P.stopAt=(!asChorus&&P.auto&&t.end!=null&&t.end>startSec)?t.end:null;
+
+ if(P.engine==="local"){
+  const url=findLocalUrl(t);
+  if(!url){setPMsg(`Bestand "${t.file||"leeg"}" niet geladen. Kies je muziekmap bij Muziekbron.`);P.playing=false;syncPlayerUI();syncTrackHighlight();return}
+  if(aud.src!==url)aud.src=url;
+  const playAt=()=>{
+   aud.currentTime=startSec;
+   aud.volume=1;
+   aud.play().then(()=>{
+    P.playing=true;P.dur=Number.isFinite(aud.duration)?aud.duration:Math.max(180,(P.stopAt||0)+30);
+    syncPlayerUI();
+   }).catch(e=>setPMsg("Afspelen geblokkeerd: "+e.message));
+  };
+  if(aud.readyState>=1)playAt();else aud.onloadedmetadata=playAt;
+ }else{
+  const uri=normUri(t.uri);
+  if(!uri){setPMsg("Geen Spotify-link ingevuld bij dit nummer.");P.playing=false;syncPlayerUI();syncTrackHighlight();return}
+  try{
+   const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+   await spApi("/me/player/play"+q,"PUT",{uris:[uri],position_ms:Math.round(startSec*1000)});
+   P.playing=true;
+   P.wallStart=Date.now();
+   P.posStart=startSec;
+   P.dur=Math.max(240,(P.stopAt||startSec)+45);
+   syncPlayerUI();
+  }catch(e){P.playing=false;setPMsg(e.message);syncPlayerUI()}
+ }
+ syncTrackHighlight();
+}
+
+async function stopNow(withFade=true){
+ if(!P.track)return;
+ P.playing=false;
+ if(P.engine==="local"){
+  if(withFade&&!aud.paused)await fadeOutLocal(550);
+  else{cancelFade();aud.pause()}
+ }else{
+  try{
+   const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+   await spApi("/me/player/pause"+q,"PUT");
+  }catch(e){setPMsg(e.message)}
+ }
+ syncPlayerUI();
+}
+
+async function togglePlay(){
+ if(!P.track)return;
+ if(P.playing){await stopNow(false);return}
+ setPMsg("");cancelFade();
+ if(P.engine==="local"){
+  aud.currentTime=P.pos;aud.volume=1;
+  aud.play().then(()=>{P.playing=true;syncPlayerUI()}).catch(e=>setPMsg(e.message));
+ }else{
+  const uri=normUri(P.track.uri);
+  try{
+   const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+   await spApi("/me/player/play"+q,"PUT",{uris:[uri],position_ms:Math.round(P.pos*1000)});
+   P.playing=true;P.wallStart=Date.now();P.posStart=P.pos;
+   syncPlayerUI();
+  }catch(e){setPMsg(e.message)}
+ }
+}
+
+async function seekTo(sec){
+ if(!P.track)return;
+ sec=Math.max(0,Math.min(P.dur||300,sec));
+ P.pos=sec;
+ if(P.stopAt!=null&&sec>=P.stopAt)P.stopAt=null;
+ if(P.engine==="local"){
+  aud.currentTime=sec;
+ }else{
+  P.wallStart=Date.now();P.posStart=sec;
+  if(P.playing){
+   const q=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+   spApi(`/me/player/seek?position_ms=${Math.round(sec*1000)}${q}`,"PUT").catch(e=>setPMsg(e.message));
+  }
+ }
+ syncPlayerUI();
+}
+
+function extendStop(sec=5){
+ if(!P.track||P.stopAt==null)return;
+ P.stopAt+=sec;
+ setPMsg(`Auto-stop verlengd naar ${fmt(P.stopAt)}`);
+ syncPlayerUI();
+}
+function letRun(){
+ if(!P.track)return;
+ P.stopAt=null;
+ setPMsg("Auto-stop uit voor dit nummer — speelt door");
+ syncPlayerUI();
+}
+function toggleAuto(){
+ P.auto=!P.auto;
+ if(!P.auto){P.stopAt=null}
+ else if(P.track&&!P.isChorus&&P.track.end!=null&&P.track.end>P.pos){P.stopAt=P.track.end}
+ syncPlayerUI();
+}
+
+let autoStopping=false;
+setInterval(()=>{
+ if(!P.playing||!P.track)return;
+ if(P.engine==="local"){
+  if(aud.ended){P.playing=false;syncPlayerUI();return}
+  P.pos=aud.currentTime;
+  if(Number.isFinite(aud.duration))P.dur=aud.duration;
+  if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt-0.55){
+   autoStopping=true;
+   const target=P.stopAt;
+   stopNow(true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
+  }
+ }else{
+  P.pos=P.posStart+(Date.now()-P.wallStart)/1000;
+  if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt){
+   autoStopping=true;
+   const target=P.stopAt;
+   stopNow(false).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
+  }
+ }
+ updateTickUI();
+},100);
+
+function updateTickUI(){
+ const sk=$("#pSeek");
+ if(!P.seeking&&P.track){sk.max=Math.max(P.dur||180,(P.stopAt||0)+10);sk.value=Math.min(+sk.max,P.pos)}
+ let tm=fmt(P.pos);
+ if(P.stopAt!=null){
+  const rem=Math.max(0,P.stopAt-P.pos);
+  tm+=` / ${fmt(P.stopAt)}`;
+  $("#pBadge").textContent=P.playing?`AUTO · nog ${Math.ceil(rem)}s`:`AUTO · tot ${fmt(P.stopAt)}`;
+  $("#pBadge").className="badge auto";
+ }else{
+  $("#pBadge").textContent=P.isChorus?"REFREIN":(P.auto&&P.track?"DOORLOPEN":"HANDMATIG");
+  $("#pBadge").className="badge man";
+ }
+ $("#pTime").textContent=tm;
+}
+function syncPlayerUI(){
+ const has=!!P.track;
+ $("#pTitle").textContent=has?`R${P.track.round} #${P.track.nr} — ${P.track.title||"Naamloos nummer"}`:"Geen nummer geselecteerd";
+ $("#pMode").textContent=P.auto?"Auto: AAN":"Handmatig";
+ $("#pMode").className=P.auto?"on":"";
+ $("#pSeek").disabled=!has;
+ $("#pBack").disabled=!has;
+ $("#pFwd").disabled=!has;
+ $("#pPlay").disabled=!has;
+ $("#pPlay").textContent=P.playing?"⏸":"▶";
+ $("#pStop").disabled=!has||!P.playing;
+ $("#pExt").disabled=!has||P.stopAt==null;
+ $("#pCont").disabled=!has||P.stopAt==null;
+ $("#pChorus").disabled=!has||P.track.chorus==null;
+ updateTickUI();
+}
+function syncTrackHighlight(){
+ document.querySelectorAll("[data-trkrow]").forEach(el=>{
+  el.classList.toggle("act",!!P.track&&el.dataset.trkrow===P.track.id);
+ });
+}
+
+function musicSetupUI(){
+ const el=$("#msetup");
+ if(!showMusicSetup){el.innerHTML="";return}
+ const spLogged=!!spAuth();
+ el.innerHTML=`<div class="card">
+  <h2 style="margin-top:0">Muziekbron instellen</h2>
+  <div class="row">
+   <button class="${P.engine==="spotify"?"on":""}" id="engSp">Spotify Connect</button>
+   <button class="${P.engine==="local"?"on":""}" id="engLoc">Lokale MP3's (offline)</button>
+  </div>
+  ${P.engine==="spotify"?`
+   <div class="row">
+    <input class="g" id="spCidIn" placeholder="Spotify Client ID" value="${esc(spCid())}">
+    <button class="${spLogged?"ok":"p"}" id="spAuthBtn">${spLogged?"Opnieuw inloggen":"Inloggen met Spotify"}</button>
+    ${spLogged?`<button id="spOutBtn">Uitloggen</button>`:""}
+   </div>
+   <p class="mut" style="margin:4px 0">Redirect URI voor je Spotify Developer App: <code>${esc(spRedirect())}</code></p>
+   ${spLogged?`<div class="row">
+    <select class="g" id="spDevSel">${P.spDevices.length?P.spDevices.map(d=>`<option value="${esc(d.id)}" ${d.id===P.spDeviceId?"selected":""}>${esc(d.name)} (${esc(d.type)})${d.is_active?" ★":""}</option>`).join(""):'<option value="">Geen apparaten gevonden — open Spotify</option>'}</select>
+    <button id="spDevRef">Vernieuw apparaten</button>
+   </div>`:""}
+  `:`
+   <div class="row">
+    <button class="p" id="pickFiles">Kies MP3-bestanden</button>
+    <button id="pickDir">Kies map (desktop)</button>
+    <span class="mut">${localFiles.size} bestand(en) geladen</span>
+   </div>
+   <input type="file" id="fFiles" accept="audio/*" multiple hidden>
+   <input type="file" id="fDir" webkitdirectory multiple hidden>
+   <p class="mut" style="margin:4px 0">Bestanden blijven lokaal op dit apparaat en starten direct met een vloeiende fade-out.</p>
+  `}
+ </div>`;
+
+ $("#engSp").onclick=()=>{P.engine="spotify";localStorage.setItem("t2k_eng","spotify");musicSetupUI();round()};
+ $("#engLoc").onclick=()=>{P.engine="local";localStorage.setItem("t2k_eng","local");musicSetupUI();round()};
+ if(P.engine==="spotify"){
+  $("#spCidIn").oninput=e=>localStorage.setItem("t2k_sp_cid",e.target.value.trim());
+  $("#spAuthBtn").onclick=spLogin;
+  if($("#spOutBtn"))$("#spOutBtn").onclick=()=>{localStorage.removeItem("t2k_sp_auth");P.spDevices=[];musicSetupUI()};
+  if($("#spDevSel"))$("#spDevSel").onchange=e=>{P.spDeviceId=e.target.value;localStorage.setItem("t2k_sp_dev",P.spDeviceId)};
+  if($("#spDevRef"))$("#spDevRef").onclick=spFetchDevices;
+ }else{
+  const loadF=fl=>{
+   for(const f of fl){
+    const key=f.name.toLowerCase();
+    if(!localFiles.has(key))localNames.push(f.name);
+    localFiles.set(key,URL.createObjectURL(f));
+   }
+   refreshLocalDatalist();musicSetupUI();round();
+  };
+  $("#pickFiles").onclick=()=>$("#fFiles").click();
+  $("#pickDir").onclick=()=>$("#fDir").click();
+  $("#fFiles").onchange=e=>loadF(e.target.files);
+  $("#fDir").onchange=e=>loadF(e.target.files);
+ }
+}
+
+// =========================================================================
+// MUZIEKBLOK + GAME DESIGN MODUS PER RONDE
+// =========================================================================
+function updateTrackField(rNr,id,field,val){
+ const list=roundTracks(rNr);
+ const idx=list.findIndex(x=>x.id===id);
+ if(idx<0)return;
+ const t=list[idx];
+ if(field==="start")t.start=normNumOrNull(val)??0;
+ else if(field==="end"||field==="chorus")t[field]=normNumOrNull(val);
+ else t[field]=val;
+ S.tracksSaved=true;
+ save();
+ if(P.track&&P.track.id===id){
+  P.track={...t,round:rNr,nr:idx+1};
+  if(field==="end"&&P.auto&&!P.isChorus)P.stopAt=(t.end!=null&&t.end>P.pos)?t.end:null;
+  syncPlayerUI();
+ }
+}
+
+function renderTracksBlock(rNr){
+ const list=roundTracks(rNr);
+ if(!designMode){
+  if(!list.length){
+   return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen nummers ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ Nummers toevoegen</button></div></div>`;
+  }
+  const rows=list.map((t,idx)=>{
+   const ok=hasSource(t);
+   const act=P.track&&P.track.id===t.id;
+   const span=t.end!=null?`${fmt(t.start||0)} – ${fmt(t.end)}`:`vanaf ${fmt(t.start||0)} (doorlopend)`;
+   return `<div class="trk ${act?"act":""}" data-trkrow="${esc(t.id)}">
+    <span class="tn">${idx+1}</span>
+    <div class="ti"><span class="dot ${ok?"ok":""}" title="${ok?"Klaar om af te spelen":"Bron nog niet ingesteld"}"></span><b>${esc(t.title||"Naamloos nummer")}</b><small>${span}${t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
+    <button class="sm p" data-play="${rNr}:${esc(t.id)}">▶ Start</button>
+    ${t.chorus!=null?`<button class="sm" data-chorus="${rNr}:${esc(t.id)}">🎤 Refrein</button>`:""}
+   </div>`;
+  }).join("");
+  return `<div class="card">
+   <div class="row" style="margin:0">
+    <b class="g">🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})</b>
+    <button class="sm" data-enter-design="1">✏ Bewerken</button>
+    <button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button>
+   </div>
+   ${showTracks?`<div class="trk-list">${rows}</div>`:""}
+  </div>`;
+ }
+
+ // GAME DESIGN MODUS
+ const rows=list.map((t,idx)=>{
+  const ok=hasSource(t);
+  const act=P.track&&P.track.id===t.id;
+  return `<div class="dtrk ${act?"act":""}" data-trkrow="${esc(t.id)}">
+   <div class="row" style="margin:0">
+    <span class="tn" style="font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:22px">#${idx+1}</span>
+    <span class="dot ${ok?"ok":""}" title="${ok?"Klaar":"Geen bron"}"></span>
+    <input class="g" placeholder="Artiest - Titel (spiekbriefje)" value="${esc(t.title)}" data-df="${rNr}:${esc(t.id)}:title">
+    <button class="xs p" data-play="${rNr}:${esc(t.id)}" title="Test fragment">▶</button>
+    <button class="xs" data-mv="${rNr}:${esc(t.id)}:-1" ${idx===0?"disabled":""} title="Omhoog">↑</button>
+    <button class="xs" data-mv="${rNr}:${esc(t.id)}:1" ${idx===list.length-1?"disabled":""} title="Omlaag">↓</button>
+    <button class="xs" data-deltrk="${rNr}:${esc(t.id)}" title="Verwijder">✕</button>
+   </div>
+   <div class="dgrid">
+    <div class="dfld">
+     <label>Spotify-link of URI</label>
+     <input placeholder="https://open.spotify.com/track/..." value="${esc(t.uri)}" data-df="${rNr}:${esc(t.id)}:uri">
+    </div>
+    <div class="dfld">
+     <label>Lokale MP3-bestandsnaam (optioneel)</label>
+     <input list="localFilesList" placeholder="bijv. r${rNr}-0${idx+1}.mp3" value="${esc(t.file)}" data-df="${rNr}:${esc(t.id)}:file">
+    </div>
+   </div>
+   <div class="dtimes">
+    <div class="dfld">
+     <label>Start (sec)</label>
+     <div class="dfld-in">
+      <input type="number" step="0.5" min="0" value="${t.start??0}" data-df="${rNr}:${esc(t.id)}:start">
+      <button class="xs" data-cap="${rNr}:${esc(t.id)}:start" title="Zet starttijd op huidige positie">= nu</button>
+     </div>
+    </div>
+    <div class="dfld">
+     <label>Auto-stop (sec, leeg=door)</label>
+     <div class="dfld-in">
+      <input type="number" step="0.5" min="0" placeholder="—" value="${t.end??""}" data-df="${rNr}:${esc(t.id)}:end">
+      <button class="xs" data-cap="${rNr}:${esc(t.id)}:end" title="Zet auto-stop op huidige positie">= nu</button>
+     </div>
+    </div>
+    <div class="dfld">
+     <label>Refrein (sec, optioneel)</label>
+     <div class="dfld-in">
+      <input type="number" step="0.5" min="0" placeholder="—" value="${t.chorus??""}" data-df="${rNr}:${esc(t.id)}:chorus">
+      <button class="xs" data-cap="${rNr}:${esc(t.id)}:chorus" title="Zet refrein op huidige positie">= nu</button>
+     </div>
+    </div>
+   </div>
+  </div>`;
+ }).join("");
+
+ return `<div class="card design-card">
+  <div class="row" style="margin:0">
+   <b class="g" style="color:var(--gold)">🛠 Quiz ontwerpen — Ronde ${rNr}</b>
+   <button class="sm" data-exptrk="1">⬇ Backup</button>
+   <button class="sm" data-imptrk="1">⬆ Herstel</button>
+   <button class="sm gold" data-exit-design="1">✓ Klaar</button>
+  </div>
+  <p class="mut" style="margin:6px 0">Tip: zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> op het moment dat het fragment moet stoppen. Alles wordt direct gesynchroniseerd.</p>
+  <div class="trk-list">${rows||'<div class="mut">Nog geen nummers in deze ronde.</div>'}</div>
+  <div class="row" style="margin-top:10px"><button class="p" data-addtrk="${rNr}">+ Nummer toevoegen</button></div>
+ </div>`;
+}
+
+// =========================================================================
+// RONDES & LIVE SCHERM
+// =========================================================================
 function round(){
- $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}</button>`).join("");
+ $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
  const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal).",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Een geplaatst blok verdwijnt bovenaan. Gedeelde plek? Zet \"Gedeelde plek\" aan, dan blijven de blokken staan. Tik op een geplaatst blok bij een team om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
- h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button></div>`;if(cur===4)h+=pal();
- S.teams.forEach((t,i)=>{
-  h+=`<div class="card" data-drop="${i}"><div class="row"><b class="g">${esc(t)}</b><span class="tot" data-p="${i}">${pts(i,cur)}</span><span class="mut">pt</span></div>`;
-  if(cur===1)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"1a",10)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"1t",10)}</div>`;
-  if(cur===2){for(let k=0;k<4;k++)h+=`<div class="row"><span class="g">Setje ${k+1}</span>${sg(i,"2o"+k,[[0,"Fout"],[1,"1 goed"],[3,"Alles goed"]])}</div>`;h+=`<div class="row"><span class="g">Bonus: goede nummers</span>${stp(i,"2b",12)}</div>`}
-  if(cur===3)h+=`<div class="row"><span class="g">Beurt 1</span></div>${sg(i,"3a",Array.from({length:11},(_,v)=>[v,v]))}<div class="row"><span class="g">Beurt 2</span></div>${sg(i,"3b",Array.from({length:11},(_,v)=>[v,v]))}`;
-  if(cur===4){const ch=T.map(([k,n,p])=>Array.from({length:num(g(i,k),4)},()=>`<button class="chip pl" data-rm="${i}:${k}">${n} (+${p}) ✕</button>`).join("")).join("");h+=`<div>${ch||'<span class="mut">Sleep hier een blok naartoe</span>'}</div>`}
-  if(cur===5)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"5a",6)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"5t",6)}</div>`;
-  if(cur===6)h+=`<div class="row"><span class="g">Goede raadsels</span>${stp(i,"6",10)}</div>`;
-  h+=`</div>`});
- const el=$("#round");el.innerHTML=h;if(cur===4)bind4();
+ h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button></div>`;
+ h+=renderTracksBlock(cur);
+ if(!designMode){
+  if(cur===4)h+=pal();
+  S.teams.forEach((t,i)=>{
+   h+=`<div class="card" data-drop="${i}"><div class="row"><b class="g">${esc(t)}</b><span class="tot" data-p="${i}">${pts(i,cur)}</span><span class="mut">pt</span></div>`;
+   if(cur===1)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"1a",10)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"1t",10)}</div>`;
+   if(cur===2){for(let k=0;k<4;k++)h+=`<div class="row"><span class="g">Setje ${k+1}</span>${sg(i,"2o"+k,[[0,"Fout"],[1,"1 goed"],[3,"Alles goed"]])}</div>`;h+=`<div class="row"><span class="g">Bonus: goede nummers</span>${stp(i,"2b",12)}</div>`}
+   if(cur===3)h+=`<div class="row"><span class="g">Beurt 1</span></div>${sg(i,"3a",Array.from({length:11},(_,v)=>[v,v]))}<div class="row"><span class="g">Beurt 2</span></div>${sg(i,"3b",Array.from({length:11},(_,v)=>[v,v]))}`;
+   if(cur===4){const ch=T.map(([k,n,p])=>Array.from({length:num(g(i,k),4)},()=>`<button class="chip pl" data-rm="${i}:${k}">${n} (+${p}) ✕</button>`).join("")).join("");h+=`<div>${ch||'<span class="mut">Sleep hier een blok naartoe</span>'}</div>`}
+   if(cur===5)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"5a",6)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"5t",6)}</div>`;
+   if(cur===6)h+=`<div class="row"><span class="g">Goede raadsels</span>${stp(i,"6",10)}</div>`;
+   h+=`</div>`});
+ }
+ const el=$("#round");el.innerHTML=h;if(!designMode&&cur===4)bind4();
  el.querySelectorAll("[data-pub]").forEach(b=>b.onclick=()=>{S.pub[cur]=!S.pub[cur];save();board();round()});
+ el.querySelectorAll("[data-ttrk]").forEach(b=>b.onclick=()=>{showTracks=!showTracks;round()});
+ el.querySelectorAll("[data-enter-design]").forEach(b=>b.onclick=()=>{designMode=true;$("#designb").classList.add("gold");round()});
+ el.querySelectorAll("[data-exit-design]").forEach(b=>b.onclick=()=>{designMode=false;$("#designb").classList.remove("gold");round()});
+ el.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.play.split(":");startTrack(+rn,id,false)});
+ el.querySelectorAll("[data-chorus]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.chorus.split(":");startTrack(+rn,id,true)});
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
- el.querySelectorAll("[data-k]").forEach(x=>x.onchange=x.oninput=()=>{
-  let v=x.value;if(x.tagName==="INPUT"){v=v===""?"":num(v,+x.dataset.max)}else v=+v;
-  set(+x.dataset.i,x.dataset.k,v);
-  const p=el.querySelector(`[data-p="${x.dataset.i}"]`);if(p)p.textContent=pts(+x.dataset.i,cur)});
+
+ // Events voor Game Design modus
+ el.querySelectorAll("[data-df]").forEach(inp=>inp.oninput=()=>{
+  const [rn,id,field]=inp.dataset.df.split(":");
+  updateTrackField(+rn,id,field,inp.value);
+  if(field==="uri"||field==="file"){
+   const t=roundTracks(+rn).find(x=>x.id===id);
+   const dot=inp.closest(".dtrk")?.querySelector(".dot");
+   if(dot&&t)dot.classList.toggle("ok",hasSource(t));
+  }
+ });
+ el.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{
+  const [rn,id,field]=b.dataset.cap.split(":");
+  if(!P.track||P.track.id!==id){setPMsg("Start eerst dit nummer om de huidige tijd over te nemen.");return}
+  const sec=Math.round(P.pos*10)/10;
+  updateTrackField(+rn,id,field,sec);
+  const inp=el.querySelector(`[data-df="${rn}:${id}:${field}"]`);
+  if(inp)inp.value=sec;
+  setPMsg(`${field==="start"?"Start":field==="end"?"Auto-stop":"Refrein"} gezet op ${fmt(sec)} (${sec}s)`);
+ });
+ el.querySelectorAll("[data-addtrk]").forEach(b=>b.onclick=()=>{
+  const rn=+b.dataset.addtrk;
+  roundTracks(rn).push({id:uid(),title:"",uri:"",file:"",start:0,end:rn===1?15:null,chorus:null});
+  S.tracksSaved=true;save();round();
+ });
+ el.querySelectorAll("[data-deltrk]").forEach(b=>b.onclick=()=>{
+  const [rn,id]=b.dataset.deltrk.split(":");
+  const list=roundTracks(+rn);
+  const idx=list.findIndex(x=>x.id===id);
+  if(idx>=0){list.splice(idx,1);S.tracksSaved=true;save();round()}
+ });
+ el.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{
+  const [rn,id,dir]=b.dataset.mv.split(":");
+  const list=roundTracks(+rn);
+  const idx=list.findIndex(x=>x.id===id),ni=idx+ +dir;
+  if(idx>=0&&ni>=0&&ni<list.length){[list[idx],list[ni]]=[list[ni],list[idx]];S.tracksSaved=true;save();round()}
+ });
+ el.querySelectorAll("[data-exptrk]").forEach(b=>b.onclick=()=>{
+  const blob=new Blob([JSON.stringify(S.tracks,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="top2000-nummers.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ });
+ el.querySelectorAll("[data-imptrk]").forEach(b=>b.onclick=()=>$("#impTracksFile").click());
 }
-$("#big").onclick=()=>{document.body.classList.toggle("big");$("#big").classList.toggle("on")};
-$("#teamsb").onclick=()=>{showTeams=!showTeams;teamsUI()};
-$("#reset").onclick=e=>{if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{}};save();board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Alle scores weg"}};
+
 function renderLive(){
  const el=$("#livev");
- if(noAccess){el.innerHTML='<div class="card"><p>Log in op Claude om de live score te zien.</p></div>';return}
  const pr=pubRounds();
  const ord=S.teams.map((_,i)=>i).sort((a,b)=>totalPub(b)-totalPub(a));
  let rank=0,prev=null;
@@ -187,40 +877,95 @@ function renderLive(){
   const first=pr.length>0&&rank===1&&t>0;
   return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${pr.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`}).join("");
 }
+
+// =========================================================================
+// VOLLEDIG SCHERM & WAKE LOCK
+// =========================================================================
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function syncFsUI(){
+ $("#fs").hidden=!viewLive;
+ $("#fs").textContent=isFs()?"Sluit volledig scherm":"Volledig scherm";
+ $("#back").hidden=!viewLive||isFs();
+}
+async function manageWakeLock(on){
+ try{
+  if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.onrelease=()=>{wakeLock=null}}
+  else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}
+ }catch(e){}
+}
+
 function render(){
- $("#host").hidden=viewLive;$("#livev").hidden=!viewLive;$("#fs").hidden=!viewLive;$("#back").hidden=!(viewLive&&canHost);
+ $("#host").hidden=viewLive;$("#livev").hidden=!viewLive;
+ $("#main").classList.toggle("live-wide",viewLive);
+ $("#designb").classList.toggle("gold",designMode);
  document.querySelector(".sub").textContent=viewLive?"Live score":"Kerstdiner quiz";
- if(viewLive)renderLive();else{board();round();teamsUI()}
+ syncFsUI();
+ manageWakeLock(viewLive);
+ if(viewLive)renderLive();else{board();round();teamsUI();musicSetupUI();syncPlayerUI()}
 }
 function goLive(v){viewLive=v;try{location.hash=v?"live":""}catch(e){}render()}
-const modeFromHash=()=>canHost?location.hash==="#live":true;
-function reloadLocal(){try{const x=localStorage.getItem("t2k_board");if(x){const n=JSON.parse(x);n.pub=n.pub||{};if(JSON.stringify(n)!==JSON.stringify(S)){S=n;return true}}}catch(e){}return false}
+
+// Knoppen koppelen
+$("#big").onclick=()=>{document.body.classList.toggle("big");$("#big").classList.toggle("on")};
+$("#teamsb").onclick=()=>{showTeams=!showTeams;teamsUI()};
+$("#designb").onclick=()=>{designMode=!designMode;$("#designb").classList.toggle("gold",designMode);round()};
+$("#musicb").onclick=()=>{showMusicSetup=!showMusicSetup;musicSetupUI();if(showMusicSetup&&P.engine==="spotify"&&spAuth())spFetchDevices()};
+$("#livebtn").onclick=()=>window.open(location.pathname+"#live","t2k_live");
+$("#copylive").onclick=async e=>{
+ const url=location.origin+location.pathname+"#live";
+ try{await navigator.clipboard.writeText(url);e.target.textContent="Live-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer live-link",2000)}
+ catch{prompt("Kopieer deze live-link:",url)}
+};
+$("#back").onclick=()=>goLive(false);
+$("#fs").onclick=()=>{
+ try{
+  if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);
+  else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement);
+ }catch(e){}
+};
+$("#reset").onclick=e=>{
+ if(e.target.dataset.a){
+  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved};
+  save();board();round();
+  e.target.textContent="Alles wissen";delete e.target.dataset.a;
+ }else{
+  e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)";
+ }
+};
+$("#impTracksFile").onchange=async e=>{
+ const f=e.target.files?.[0];e.target.value="";if(!f)return;
+ try{
+  const parsed=JSON.parse(await f.text());
+  S.tracks=normTracks(parsed);S.tracksSaved=true;save();round();
+  setPMsg("Nummers hersteld uit backup ✓");
+ }catch{setPMsg("Ongeldig JSON-bestand.")}
+};
+
+// Spelerbalk knoppen
+$("#pMode").onclick=toggleAuto;
+$("#pPlay").onclick=togglePlay;
+$("#pStop").onclick=()=>stopNow(true);
+$("#pBack").onclick=()=>seekTo(P.pos-5);
+$("#pFwd").onclick=()=>seekTo(P.pos+5);
+$("#pExt").onclick=()=>extendStop(5);
+$("#pCont").onclick=letRun;
+$("#pChorus").onclick=()=>{if(P.track)startTrack(P.track.round,P.track.id,true)};
+$("#pSeek").oninput=e=>{P.seeking=true;$("#pTime").textContent=fmt(+e.target.value)};
+$("#pSeek").onchange=e=>{P.seeking=false;seekTo(+e.target.value)};
+
+document.addEventListener("fullscreenchange",syncFsUI);
+document.addEventListener("webkitfullscreenchange",syncFsUI);
+
 async function init(){
- const hasClaude=typeof claude!=="undefined";
- if(hasClaude){try{const u=await claude.use("user");isOwner=(await u?.isOwner())??false;db=await claude.use("db")}catch(e){}}
- if(hasClaude&&!db){noAccess=true;canHost=false}
- else canHost=db?isOwner:true;
- viewLive=modeFromHash();
- window.addEventListener("hashchange",()=>{viewLive=modeFromHash();render()});
- $("#livebtn").onclick=()=>db?goLive(true):window.open(location.pathname+"#live","t2k_live");
- $("#back").onclick=()=>goLive(false);
- $("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
- if(db){
-  $("#sync").textContent=canHost?"Verbinden met het live scherm...":"";
-  db.doc("quiz/state").onSnapshot(snap=>{
-   if(snap.metadata.hasPendingWrites)return;
-   if(snap.exists){const d=snap.data(),n={teams:d.teams||[],v:d.v||{},pub:d.pub||{}};
-    if(JSON.stringify(n)!==JSON.stringify({teams:S.teams,v:S.v,pub:S.pub})){S=n;saveLocal();render()}
-    if(canHost)$("#sync").textContent="Gesynchroniseerd met het live scherm"}
-   else if(canHost){pushDb()}
-  },()=>{$("#sync").textContent="Geen verbinding met de online opslag"});
- }else if(fbOn){
+ viewLive=location.hash==="#live";
+ window.addEventListener("hashchange",()=>{viewLive=location.hash==="#live";render()});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&viewLive)manageWakeLock(true)});
+ await spHandleCallback();
+ if(fbOn){
   $("#sync").textContent="Verbinden met het live scherm...";
   fbPoll();setInterval(fbPoll,2000);
- }else if(!noAccess){
+ }else{
   $("#sync").textContent="Alleen opgeslagen op dit apparaat";
-  window.addEventListener("storage",()=>{if(reloadLocal()&&viewLive)render()});
-  setInterval(()=>{if(viewLive&&reloadLocal())render()},1000);
  }
  render();
 }

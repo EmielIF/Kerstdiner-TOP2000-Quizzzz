@@ -301,8 +301,18 @@ const totalPub=i=>pubRounds().reduce((s,r)=>s+pts(i,r.n),0);
 function board(){
  const order=S.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a));
  const top=order.length?total(order[0]):0;
+ const oldTop=new Map();
+ $("#board").querySelectorAll("tr[data-ti]").forEach(tr=>oldTop.set(+tr.dataset.ti,tr.getBoundingClientRect().top));
  $("#board").innerHTML=`<div class="card wrap"><table><tr><th>Team</th>${R.map(r=>`<th class="n">${r.n}${S.pub[r.n]?" \u{1F441}":""}</th>`).join("")}<th class="n">Totaal</th></tr>`+
- order.map(i=>`<tr class="${total(i)===top&&top>0?"lead":""}"><td>${esc(S.teams[i])}</td>${R.map(r=>`<td class="n">${pts(i,r.n)}</td>`).join("")}<td class="n tot">${total(i)}</td></tr>`).join("")+`</table></div>`;
+ order.map(i=>`<tr data-ti="${i}" class="${total(i)===top&&top>0?"lead":""}"><td>${esc(S.teams[i])}</td>${R.map(r=>`<td class="n">${pts(i,r.n)}</td>`).join("")}<td class="n tot">${total(i)}</td></tr>`).join("")+`</table></div>`;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||!oldTop.size)return;
+ const mv=[];
+ $("#board").querySelectorAll("tr[data-ti]").forEach(tr=>{
+  const ot=oldTop.get(+tr.dataset.ti);if(ot==null)return;
+  const dy=ot-tr.getBoundingClientRect().top;
+  if(Math.abs(dy)>0.5){tr.style.transition="none";tr.style.transform=`translateY(${dy}px)`;mv.push(tr)}
+ });
+ if(mv.length){void $("#board").offsetHeight;requestAnimationFrame(()=>mv.forEach(tr=>{tr.style.transition="transform .55s cubic-bezier(.22,1,.36,1)";tr.style.transform=""}))}
 }
 function teamsUI(){
  const el=$("#teams");if(!showTeams){el.innerHTML="";return}
@@ -772,13 +782,103 @@ function round(){
  el.querySelectorAll("[data-imptrk]").forEach(b=>b.onclick=()=>$("#impTracksFile").click());
 }
 
+const liveAnim=new Map();
+function animPts(el,from,to){
+ if(from===to){el.textContent=to;return}
+ if(liveAnim.has(el))cancelAnimationFrame(liveAnim.get(el));
+ const t0=performance.now(),dur=650;
+ const step=now=>{
+  const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+  el.textContent=Math.round(from+(to-from)*e);
+  if(p<1)liveAnim.set(el,requestAnimationFrame(step));
+  else{el.textContent=to;liveAnim.delete(el)}
+ };
+ liveAnim.set(el,requestAnimationFrame(step));
+}
+
 function renderLive(){
  const el=$("#livev"),pr=pubRounds(),ord=S.teams.map((_,i)=>i).sort((a,b)=>totalPub(b)-totalPub(a));
+ const noAnim=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let emptyEl=el.querySelector(".live-empty"),listEl=el.querySelector(".live-list");
+ if(!listEl){
+  el.innerHTML='<div class="card live-empty"><p>De quiz begint zo! De scores verschijnen na de eerste ronde.</p></div><div class="live-list"></div>';
+  emptyEl=el.querySelector(".live-empty");listEl=el.querySelector(".live-list");
+ }
+
+ // 1. Huidige posities meten
+ const oldTop=new Map(),rows=new Map();
+ listEl.querySelectorAll(".lr[data-ti]").forEach(r=>{
+  const id=+r.dataset.ti;
+  oldTop.set(id,r.getBoundingClientRect().top);
+  rows.set(id,r);
+ });
+ rows.forEach(r=>{r.style.transition="none";r.style.transform=""});
+
+ // 2. Rijen updaten en in nieuwe volgorde plaatsen
+ emptyEl.hidden=pr.length>0;
+ const active=new Set(ord);
+ rows.forEach((r,id)=>{if(!active.has(id))r.remove()});
+
  let rank=0,prev=null;
- el.innerHTML=(pr.length?"":'<div class="card"><p>De quiz begint zo! De scores verschijnen na de eerste ronde.</p></div>')+ord.map((i,pos)=>{
-  const t=totalPub(i);if(t!==prev){rank=pos+1;prev=t}const first=pr.length>0&&rank===1&&t>0;
-  return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${pr.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`;
- }).join("");
+ const changed=[];
+ ord.forEach((i,pos)=>{
+  const t=totalPub(i);
+  if(t!==prev){rank=pos+1;prev=t}
+  const first=pr.length>0&&rank===1&&t>0;
+  let r=rows.get(i),isNew=false;
+  if(!r){
+   isNew=true;
+   r=document.createElement("div");
+   r.className="lr";
+   r.dataset.ti=i;
+   r.innerHTML='<div class="rk"></div><div><div class="nm"></div><div class="rs"></div></div><div class="pt"><span class="pv">0</span><small>pt</small></div>';
+  }
+  const oldScore=isNew?t:+(r.dataset.sc??t);
+  const oldRank=isNew?rank:+(r.dataset.rk??rank);
+  r.classList.toggle("first",first);
+  r.querySelector(".rk").textContent=first?"\u{1F451}":rank;
+  r.querySelector(".nm").textContent=S.teams[i];
+  r.querySelector(".rs").textContent=pr.map(rd=>`R${rd.n}: ${pts(i,rd.n)}`).join(" \u00b7 ");
+  const pv=r.querySelector(".pv");
+  const shown=isNew?t:+(pv.textContent)||0;
+  if(isNew||noAnim)pv.textContent=t;
+  else animPts(pv,shown,t);
+
+  if(!isNew&&!noAnim&&(t>oldScore||rank<oldRank)){
+   r.classList.remove("bump");
+   void r.offsetWidth;
+   r.classList.add("bump");
+  }
+  r.dataset.sc=t;
+  r.dataset.rk=rank;
+  listEl.appendChild(r);
+  changed.push({r,i});
+ });
+
+ // 3. Verschil berekenen en vloeiend animeren
+ if(noAnim)return;
+ const moving=[];
+ changed.forEach(({r,i})=>{
+  const ot=oldTop.get(i);
+  if(ot==null)return;
+  const dy=ot-r.getBoundingClientRect().top;
+  if(Math.abs(dy)>0.5){
+   r.style.transform=`translateY(${dy}px)`;
+   r.style.zIndex=dy>0?"3":"1";
+   moving.push(r);
+  }
+ });
+ if(moving.length){
+  void listEl.offsetHeight;
+  requestAnimationFrame(()=>{
+   moving.forEach(r=>{
+    r.style.transition="transform .75s cubic-bezier(.22,1,.36,1)";
+    r.style.transform="";
+    clearTimeout(r._zt);
+    r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},800);
+   });
+  });
+ }
 }
 
 let lastCdKey="";

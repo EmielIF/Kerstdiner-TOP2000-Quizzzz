@@ -144,6 +144,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 <input type="file" id="impTracksFile" accept="application/json,.json" hidden>
 <script>
 const $=s=>document.querySelector(s);
+window.addEventListener("error",e=>{const el=$("#sync");if(el)el.textContent="Fout in script: "+e.message});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]));
 const fmt=s=>{if(!Number.isFinite(s)||s<0)return "0:00";const m=Math.floor(s/60),r=Math.floor(s%60);return `${m}:${r<10?"0":""}${r}`};
 const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
@@ -153,11 +154,10 @@ const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(
 // =========================================================================
 const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
 const FB_PATH="quiz-2f03c98b5fea";
-const DEFAULT_SPOTIFY_CLIENT_ID="";
+const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 
-// Alleen gebruikt zolang je zelf nog niets hebt aangepast in "Quiz ontwerpen"
 const DEFAULT_TRACKS={
  r1:[
   {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55},
@@ -235,7 +235,6 @@ function fbPoll(){
   };
   if(canon(n)!==canon(statePayload())){
    S=n;saveLocal();
-   // Niet hertekenen terwijl quizmaster midden in een tekstveld typt
    const ae=document.activeElement;
    if(viewLive||!ae||!["INPUT","TEXTAREA"].includes(ae.tagName))render();
   }
@@ -306,7 +305,7 @@ const sg=(i,k,opts)=>`<div class="sgs">${opts.map(([v,l])=>`<button class="sg ${
 // MUZIEKSPELER (SPOTIFY CONNECT + LOKALE MP3'S, AUTO & HANDMATIG + OVERRIDES)
 // =========================================================================
 const aud=$("#aud");
-const localFiles=new Map(); // lowercase bestandsnaam -> objectURL
+const localFiles=new Map();
 const localNames=[];
 const P={
  engine:localStorage.getItem("t2k_eng")||"spotify",
@@ -348,7 +347,7 @@ function refreshLocalDatalist(){
 }
 
 // --- Spotify OAuth2 PKCE ---
-const spCid=()=>localStorage.getItem("t2k_sp_cid")||DEFAULT_SPOTIFY_CLIENT_ID;
+const spCid=()=>(localStorage.getItem("t2k_sp_cid")||"").trim()||DEFAULT_SPOTIFY_CLIENT_ID;
 const spAuth=()=>{try{return JSON.parse(localStorage.getItem("t2k_sp_auth")||"null")}catch(e){return null}};
 const spSaveAuth=a=>localStorage.setItem("t2k_sp_auth",JSON.stringify(a));
 const spRedirect=()=>location.origin+location.pathname;
@@ -727,7 +726,6 @@ function renderTracksBlock(rNr){
   </div>`;
  }
 
- // GAME DESIGN MODUS
  const rows=list.map((t,idx)=>{
   const ok=hasSource(t);
   const act=P.track&&P.track.id===t.id;
@@ -823,7 +821,6 @@ function round(){
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
 
- // Events voor Game Design modus
  el.querySelectorAll("[data-df]").forEach(inp=>inp.oninput=()=>{
   const [rn,id,field]=inp.dataset.df.split(":");
   updateTrackField(+rn,id,field,inp.value);
@@ -960,6 +957,7 @@ async function init(){
  viewLive=location.hash==="#live";
  window.addEventListener("hashchange",()=>{viewLive=location.hash==="#live";render()});
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&viewLive)manageWakeLock(true)});
+ render();
  await spHandleCallback();
  if(fbOn){
   $("#sync").textContent="Verbinden met het live scherm...";

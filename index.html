@@ -39,27 +39,58 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 @keyframes fall{to{background-position:0 240px}}@keyframes tw{from{opacity:.65}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.snow,.lights{animation:none}}
 .big .logo{font-size:4rem}
+.lr{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.lr.first{background:linear-gradient(90deg,rgba(228,0,43,.5),var(--card));border-left-color:var(--gold)}
+.lr .rk{font-family:Anton,Impact,sans-serif;font-size:2.6rem;color:var(--gold);text-align:center}
+.lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
+.lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
+.fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}.fs.bk{right:auto;left:10px}
+@media(max-width:520px){.lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}}
 </style>
 </head>
 <body>
 <div class="snow"></div>
 <main>
 <div class="hero"><div class="lights"></div><div class="logo"><span class="t">Top</span><span class="n">2000</span></div><div class="sub">Kerstdiner quiz</div></div>
+<div id="host">
+<div id="sync" class="mut" style="text-align:center"></div>
 <div id="board"></div>
-<div class="row"><button id="big">Grote weergave</button><button id="teamsb">Teams beheren</button><button id="livebtn" hidden>Live scherm</button></div>
+<div class="row"><button id="big">Grote weergave</button><button id="teamsb">Teams beheren</button><button id="livebtn">Live scherm</button></div>
 <div id="teams"></div>
 <div class="tabs" id="tabs"></div>
 <div id="round"></div>
 <div class="row" style="margin-top:20px"><button id="reset">Alles wissen</button></div>
+</div>
+<div id="livev" hidden></div>
 </main>
+<button class="fs" id="fs" hidden>Volledig scherm</button><button class="fs bk" id="back" hidden>Beheer</button>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{}},cur=1,showTeams=false;
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{}},cur=1,showTeams=false;
 try{const x=localStorage.getItem("t2k_board");if(x)S=JSON.parse(x)}catch(e){}
 if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
-const save=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(S))}catch(e){}};
+S.pub=S.pub||{};
+// GitHub-versie: plak hier de URL van je Firebase Realtime Database, bijvoorbeeld "https://naam-default-rtdb.europe-west1.firebasedatabase.app"
+const FB_URL="",FB_PATH="quiz-2f03c98b5fea",fbOn=!!FB_URL&&typeof claude==="undefined";
+let db=null,isOwner=false,canHost=true,viewLive=false,noAccess=false,dbT=null,pending=false,seq=0;
+const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(S))}catch(e){}};
+const save=()=>{saveLocal();if((db||fbOn)&&canHost){seq++;pending=true;clearTimeout(dbT);dbT=setTimeout(()=>db?pushDb():pushFb(),400)}};
+const fbU=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+".json";
+const normO=o=>Array.isArray(o)?Object.fromEntries(o.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(o||{});
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+function pushFb(){const q=seq;fetch(fbU(),{method:"PUT",body:JSON.stringify({teams:S.teams,v:S.v,pub:S.pub})}).then(r=>{if(!r.ok)throw 0;if(q===seq)pending=false;$("#sync").textContent="Gesynchroniseerd met het live scherm"}).catch(()=>{pending=false;$("#sync").textContent="Online opslaan mislukt, controleer internet en instellingen"})}
+function fbPoll(){const q=seq;
+ fetch(fbU()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  if(pending||q!==seq)return;
+  if(d==null){if(canHost)pushFb();return}
+  const n={teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],v:normO(d.v),pub:normO(d.pub)};
+  if(canon(n)!==canon({teams:S.teams,v:S.v,pub:S.pub})){S=n;saveLocal();render()}
+  $("#sync").textContent="Gesynchroniseerd met het live scherm";
+ }).catch(()=>{$("#sync").textContent="Geen verbinding met de online opslag"})}
+function pushDb(){db.doc("quiz/state").set({teams:S.teams,v:S.v,pub:S.pub}).then(()=>$("#sync").textContent="Gesynchroniseerd met het live scherm").catch(()=>$("#sync").textContent="Opslaan online mislukt, probeer opnieuw")}
 const g=(i,k,d=0)=>S.v[i]?.[k]??d;
 const set=(i,k,val)=>{(S.v[i]=S.v[i]||{})[k]=val;save();board()};
 const num=(x,max)=>Math.max(0,Math.min(max,+x||0));
@@ -72,10 +103,12 @@ function pts(i,r){
  if(r===6)return 4*num(g(i,"6"),10);
 }
 const total=i=>R.reduce((s,r)=>s+pts(i,r.n),0);
+const pubRounds=()=>R.filter(r=>S.pub[r.n]);
+const totalPub=i=>pubRounds().reduce((s,r)=>s+pts(i,r.n),0);
 function board(){
  const order=S.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a));
  const top=order.length?total(order[0]):0;
- $("#board").innerHTML=`<div class="card wrap"><table><tr><th>Team</th>${R.map(r=>`<th class="n">${r.n}</th>`).join("")}<th class="n">Totaal</th></tr>`+
+ $("#board").innerHTML=`<div class="card wrap"><table><tr><th>Team</th>${R.map(r=>`<th class="n">${r.n}${S.pub[r.n]?" \u{1F441}":""}</th>`).join("")}<th class="n">Totaal</th></tr>`+
  order.map(i=>`<tr class="${total(i)===top&&top>0?"lead":""}"><td>${esc(S.teams[i])}</td>${R.map(r=>`<td class="n">${pts(i,r.n)}</td>`).join("")}<td class="n tot">${total(i)}</td></tr>`).join("")+`</table></div>`;
 }
 function teamsUI(){
@@ -122,7 +155,7 @@ function round(){
  const r=R[cur-1];
  const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal).",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Een geplaatst blok verdwijnt bovenaan. Gedeelde plek? Zet \"Gedeelde plek\" aan, dan blijven de blokken staan. Tik op een geplaatst blok bij een team om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
- if(cur===4)h+=pal();
+ h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button></div>`;if(cur===4)h+=pal();
  S.teams.forEach((t,i)=>{
   h+=`<div class="card" data-drop="${i}"><div class="row"><b class="g">${esc(t)}</b><span class="tot" data-p="${i}">${pts(i,cur)}</span><span class="mut">pt</span></div>`;
   if(cur===1)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"1a",10)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"1t",10)}</div>`;
@@ -133,6 +166,7 @@ function round(){
   if(cur===6)h+=`<div class="row"><span class="g">Goede raadsels</span>${stp(i,"6",10)}</div>`;
   h+=`</div>`});
  const el=$("#round");el.innerHTML=h;if(cur===4)bind4();
+ el.querySelectorAll("[data-pub]").forEach(b=>b.onclick=()=>{S.pub[cur]=!S.pub[cur];save();board();round()});
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
  el.querySelectorAll("[data-k]").forEach(x=>x.onchange=x.oninput=()=>{
@@ -140,11 +174,57 @@ function round(){
   set(+x.dataset.i,x.dataset.k,v);
   const p=el.querySelector(`[data-p="${x.dataset.i}"]`);if(p)p.textContent=pts(+x.dataset.i,cur)});
 }
-if(/github\.io$|^localhost$|^$/.test(location.hostname)||location.protocol==="file:"){$("#livebtn").hidden=false;$("#livebtn").onclick=()=>window.open("live.html","t2k_live")}
 $("#big").onclick=()=>{document.body.classList.toggle("big");$("#big").classList.toggle("on")};
 $("#teamsb").onclick=()=>{showTeams=!showTeams;teamsUI()};
-$("#reset").onclick=e=>{if(e.target.dataset.a){S={teams:S.teams,v:{}};save();board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Alle scores weg"}};
-board();round();
+$("#reset").onclick=e=>{if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{}};save();board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Alle scores weg"}};
+function renderLive(){
+ const el=$("#livev");
+ if(noAccess){el.innerHTML='<div class="card"><p>Log in op Claude om de live score te zien.</p></div>';return}
+ const pr=pubRounds();
+ const ord=S.teams.map((_,i)=>i).sort((a,b)=>totalPub(b)-totalPub(a));
+ let rank=0,prev=null;
+ el.innerHTML=(pr.length?"":'<div class="card"><p>De quiz begint zo! De scores verschijnen na de eerste ronde.</p></div>')+ord.map((i,pos)=>{const t=totalPub(i);if(t!==prev){rank=pos+1;prev=t}
+  const first=pr.length>0&&rank===1&&t>0;
+  return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${pr.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`}).join("");
+}
+function render(){
+ $("#host").hidden=viewLive;$("#livev").hidden=!viewLive;$("#fs").hidden=!viewLive;$("#back").hidden=!(viewLive&&canHost);
+ document.querySelector(".sub").textContent=viewLive?"Live score":"Kerstdiner quiz";
+ if(viewLive)renderLive();else{board();round();teamsUI()}
+}
+function goLive(v){viewLive=v;try{location.hash=v?"live":""}catch(e){}render()}
+const modeFromHash=()=>canHost?location.hash==="#live":true;
+function reloadLocal(){try{const x=localStorage.getItem("t2k_board");if(x){const n=JSON.parse(x);n.pub=n.pub||{};if(JSON.stringify(n)!==JSON.stringify(S)){S=n;return true}}}catch(e){}return false}
+async function init(){
+ const hasClaude=typeof claude!=="undefined";
+ if(hasClaude){try{const u=await claude.use("user");isOwner=(await u?.isOwner())??false;db=await claude.use("db")}catch(e){}}
+ if(hasClaude&&!db){noAccess=true;canHost=false}
+ else canHost=db?isOwner:true;
+ viewLive=modeFromHash();
+ window.addEventListener("hashchange",()=>{viewLive=modeFromHash();render()});
+ $("#livebtn").onclick=()=>db?goLive(true):window.open(location.pathname+"#live","t2k_live");
+ $("#back").onclick=()=>goLive(false);
+ $("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+ if(db){
+  $("#sync").textContent=canHost?"Verbinden met het live scherm...":"";
+  db.doc("quiz/state").onSnapshot(snap=>{
+   if(snap.metadata.hasPendingWrites)return;
+   if(snap.exists){const d=snap.data(),n={teams:d.teams||[],v:d.v||{},pub:d.pub||{}};
+    if(JSON.stringify(n)!==JSON.stringify({teams:S.teams,v:S.v,pub:S.pub})){S=n;saveLocal();render()}
+    if(canHost)$("#sync").textContent="Gesynchroniseerd met het live scherm"}
+   else if(canHost){pushDb()}
+  },()=>{$("#sync").textContent="Geen verbinding met de online opslag"});
+ }else if(fbOn){
+  $("#sync").textContent="Verbinden met het live scherm...";
+  fbPoll();setInterval(fbPoll,2000);
+ }else if(!noAccess){
+  $("#sync").textContent="Alleen opgeslagen op dit apparaat";
+  window.addEventListener("storage",()=>{if(reloadLocal()&&viewLive)render()});
+  setInterval(()=>{if(viewLive&&reloadLocal())render()},1000);
+ }
+ render();
+}
+init();
 </script>
 </body>
 </html>

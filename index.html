@@ -56,6 +56,21 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}.fs.bk{right:auto;left:10px}
 :fullscreen #back,:-webkit-full-screen #back{display:none!important}
 
+/* Karaoke aftel-overlay op live scherm */
+.cdov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at center,rgba(228,0,43,.92) 0,rgba(14,5,8,.97) 72%);backdrop-filter:blur(6px)}
+.cdov.zero{background:radial-gradient(circle at center,rgba(255,210,74,.96) 0,rgba(165,0,30,.97) 68%)}
+.cd-top{font-family:Oswald,sans-serif;font-size:clamp(1.2rem,3vw,2.2rem);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.cdov.zero .cd-top{color:#1a0508}
+.cd-num{font-family:Anton,Impact,sans-serif;font-size:clamp(9rem,34vw,22rem);line-height:.95;color:#fff;text-shadow:0 12px 40px rgba(0,0,0,.55);margin:6px 0}
+.cdov.zero .cd-num{color:#1a0508;text-shadow:0 8px 28px rgba(255,255,255,.35)}
+.cd-num.pop{animation:cdpop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cdpop{0%{transform:scale(1.38);opacity:.5}100%{transform:scale(1);opacity:1}}
+.cd-bar-wrap{width:min(520px,82vw);height:14px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:12px 0 18px}
+.cd-bar{height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .06s linear}
+.cdov.zero .cd-bar-wrap{background:rgba(26,5,8,.25)}
+.cd-bot{font-family:Anton,Impact,sans-serif;font-size:clamp(1.6rem,4.5vw,3.2rem);letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.cdov.zero .cd-bot{color:#1a0508}
+
 /* Muziekspeler, fragmentlijst & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .trk{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);flex-wrap:wrap}
@@ -138,6 +153,12 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 </div>
 <div id="livev" hidden></div>
 </main>
+<div class="cdov" id="cdov" hidden>
+ <div class="cd-top" id="cdTop">Karaoke · muziek stopt over</div>
+ <div class="cd-num" id="cdNum">5</div>
+ <div class="cd-bar-wrap"><div class="cd-bar" id="cdBar"></div></div>
+ <div class="cd-bot" id="cdBot">Hou de maat vast...</div>
+</div>
 <button class="fs" id="fs" hidden>Volledig scherm</button><button class="fs bk" id="back" hidden>Beheer</button>
 <audio id="aud" preload="auto"></audio>
 <datalist id="localFilesList"></datalist>
@@ -188,7 +209,7 @@ function normTracks(raw){
 // =========================================================================
 // SCOREBORD STATE & FIREBASE SYNC
 // =========================================================================
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false};
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null};
 let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false;
 
 try{
@@ -199,15 +220,23 @@ try{
   S.v=p.v||{};
   S.pub=p.pub||{};
   if(p.tracks){S.tracks=normTracks(p.tracks);S.tracksSaved=!!p.tracksSaved}
+  if(p.cd)S.cd=p.cd;
  }
 }catch(e){}
 if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
 
 const fbOn=!!FB_URL;
 let viewLive=false,dbT=null,pending=false,seq=0,wakeLock=null;
-const statePayload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved});
+const statePayload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null});
 const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(statePayload()))}catch(e){}};
-const save=()=>{saveLocal();if(fbOn&&!viewLive){seq++;pending=true;clearTimeout(dbT);dbT=setTimeout(pushFb,400)}};
+const save=(immediate=false)=>{
+ saveLocal();
+ if(fbOn&&!viewLive){
+  seq++;pending=true;clearTimeout(dbT);
+  if(immediate)pushFb();
+  else dbT=setTimeout(pushFb,400);
+ }
+};
 const fbU=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+".json";
 const normO=o=>Array.isArray(o)?Object.fromEntries(o.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(o||{});
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
@@ -231,7 +260,8 @@ function fbPoll(){
    v:normO(d.v),
    pub:normO(d.pub),
    tracks:hasRemoteTracks?normTracks(d.tracks):S.tracks,
-   tracksSaved:hasRemoteTracks?true:S.tracksSaved
+   tracksSaved:hasRemoteTracks?true:S.tracksSaved,
+   cd:d.cd||null
   };
   if(canon(n)!==canon(statePayload())){
    S=n;saveLocal();
@@ -344,6 +374,23 @@ const hasSource=t=>P.engine==="spotify"?!!normUri(t.uri):!!findLocalUrl(t);
 const setPMsg=m=>{$("#pMsg").textContent=m||""};
 function refreshLocalDatalist(){
  $("#localFilesList").innerHTML=localNames.map(n=>`<option value="${esc(n)}">`).join("");
+}
+
+function curPos(){
+ if(!P.playing||!P.track)return P.pos;
+ if(P.engine==="local")return aud.currentTime;
+ return P.posStart+(Date.now()-P.wallStart)/1000;
+}
+function syncKaraokeCd(push=true){
+ const pos=curPos();
+ const active=P.playing&&P.track&&P.track.round===3&&!P.isChorus&&P.stopAt!=null&&P.stopAt>pos;
+ const next=active?{stopAtTs:Math.round(Date.now()+(P.stopAt-pos)*1000),id:P.track.id}:null;
+ const prev=S.cd||null;
+ const same=(!prev&&!next)||(prev&&next&&prev.id===next.id&&Math.abs(prev.stopAtTs-next.stopAtTs)<150);
+ if(!same){
+  S.cd=next;
+  if(push)save(true);
+ }
 }
 
 // --- Spotify OAuth2 PKCE ---
@@ -472,8 +519,9 @@ async function spPlayAt(uri,startSec){
   if(gen!==playGen)return;
   await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:0});
   if(gen!==playGen)return;
-  P.playing=true;P.wallStart=Date.now();P.posStart=0;
+  P.playing=true;P.wallStart=Date.now();P.posStart=0;P.pos=0;
   P.dur=Math.max(240,(P.stopAt||0)+45);
+  syncKaraokeCd(true);
   syncPlayerUI();
   setTimeout(async()=>{
    if(gen!==playGen||!P.playing)return;
@@ -481,7 +529,8 @@ async function spPlayAt(uri,startSec){
     const st=await spApi("/me/player");
     if(gen!==playGen||!P.playing)return;
     if(st?.item?.duration_ms)P.dur=st.item.duration_ms/1000;
-    if(st?.progress_ms!=null){P.posStart=st.progress_ms/1000;P.wallStart=Date.now()}
+    if(st?.progress_ms!=null){P.posStart=st.progress_ms/1000;P.wallStart=Date.now();P.pos=P.posStart}
+    syncKaraokeCd(true);
     updateTickUI();
    }catch(e){}
   },450);
@@ -518,8 +567,9 @@ async function spPlayAt(uri,startSec){
  try{
   await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:ms});
   if(gen!==playGen)return;
-  P.playing=true;P.wallStart=Date.now();P.posStart=startSec;
+  P.playing=true;P.wallStart=Date.now();P.posStart=startSec;P.pos=startSec;
   P.dur=Math.max(240,(P.stopAt||startSec)+45);
+  syncKaraokeCd(true);
   syncPlayerUI();
 
   const waits=[220,320];
@@ -537,14 +587,15 @@ async function spPlayAt(uri,startSec){
     if(gen!==playGen||!P.playing)return;
     await new Promise(r=>setTimeout(r,180));
     if(gen!==playGen||!P.playing)return;
-    P.posStart=startSec;P.wallStart=Date.now();
+    P.posStart=startSec;P.wallStart=Date.now();P.pos=startSec;
    }else if(st?.progress_ms!=null){
-    P.posStart=curMs/1000;P.wallStart=Date.now();
+    P.posStart=curMs/1000;P.wallStart=Date.now();P.pos=P.posStart;
    }
    break;
   }
   if(gen===playGen){
    if(muted)await spRestoreVol(qParam);
+   syncKaraokeCd(true);
    setPMsg("");
    updateTickUI();
   }
@@ -567,34 +618,37 @@ async function startTrack(roundNr,id,asChorus=false){
  const startSec=asChorus?(t.chorus??t.start??0):(t.start??0);
  P.pos=startSec;
  P.stopAt=(!asChorus&&P.auto&&t.end!=null&&t.end>startSec)?t.end:null;
+ if(roundNr!==3||asChorus||P.stopAt==null){if(S.cd){S.cd=null;save(true)}}
 
  if(P.engine==="local"){
   const url=findLocalUrl(t);
-  if(!url){setPMsg(`Bestand "${t.file||"leeg"}" niet geladen. Kies je muziekmap bij Muziekbron.`);P.playing=false;syncPlayerUI();syncTrackHighlight();return}
+  if(!url){setPMsg(`Bestand "${t.file||"leeg"}" niet geladen. Kies je muziekmap bij Muziekbron.`);P.playing=false;syncKaraokeCd(true);syncPlayerUI();syncTrackHighlight();return}
   if(aud.src!==url)aud.src=url;
   const playAt=()=>{
    aud.currentTime=startSec;
    aud.volume=1;
    aud.play().then(()=>{
     P.playing=true;P.dur=Number.isFinite(aud.duration)?aud.duration:Math.max(180,(P.stopAt||0)+30);
+    syncKaraokeCd(true);
     syncPlayerUI();
    }).catch(e=>setPMsg("Afspelen geblokkeerd: "+e.message));
   };
   if(aud.readyState>=1)playAt();else aud.onloadedmetadata=playAt;
  }else{
   const uri=normUri(t.uri);
-  if(!uri){setPMsg("Geen Spotify-link ingevuld bij dit nummer.");P.playing=false;syncPlayerUI();syncTrackHighlight();return}
+  if(!uri){setPMsg("Geen Spotify-link ingevuld bij dit nummer.");P.playing=false;syncKaraokeCd(true);syncPlayerUI();syncTrackHighlight();return}
   try{
    await spPlayAt(uri,startSec);
-  }catch(e){P.playing=false;setPMsg(e.message);syncPlayerUI()}
+  }catch(e){P.playing=false;syncKaraokeCd(true);setPMsg(e.message);syncPlayerUI()}
  }
  syncTrackHighlight();
 }
 
-async function stopNow(withFade=true){
+async function stopNow(withFade=true,isAuto=false){
  if(!P.track)return;
  playGen++;
  P.playing=false;
+ if(!isAuto&&S.cd){S.cd=null;save(true)}
  if(P.engine==="local"){
   if(withFade&&!aud.paused)await fadeOutLocal(550);
   else{cancelFade();aud.pause()}
@@ -608,13 +662,14 @@ async function stopNow(withFade=true){
  }
  syncPlayerUI();
 }
+
 async function togglePlay(){
  if(!P.track)return;
- if(P.playing){await stopNow(false);return}
+ if(P.playing){await stopNow(false,false);return}
  setPMsg("");cancelFade();
  if(P.engine==="local"){
   aud.currentTime=P.pos;aud.volume=1;
-  aud.play().then(()=>{P.playing=true;syncPlayerUI()}).catch(e=>setPMsg(e.message));
+  aud.play().then(()=>{P.playing=true;syncKaraokeCd(true);syncPlayerUI()}).catch(e=>setPMsg(e.message));
  }else{
   const uri=normUri(P.track.uri);
   try{
@@ -638,18 +693,21 @@ async function seekTo(sec){
    spApi(`/me/player/seek?position_ms=${Math.round(sec*1000)}${q}`,"PUT").catch(e=>setPMsg(e.message));
   }
  }
+ syncKaraokeCd(true);
  syncPlayerUI();
 }
 
 function extendStop(sec=5){
  if(!P.track||P.stopAt==null)return;
  P.stopAt+=sec;
+ syncKaraokeCd(true);
  setPMsg(`Auto-stop verlengd naar ${fmt(P.stopAt)}`);
  syncPlayerUI();
 }
 function letRun(){
  if(!P.track)return;
  P.stopAt=null;
+ syncKaraokeCd(true);
  setPMsg("Auto-stop uit voor dit nummer — speelt door");
  syncPlayerUI();
 }
@@ -657,6 +715,7 @@ function toggleAuto(){
  P.auto=!P.auto;
  if(!P.auto){P.stopAt=null}
  else if(P.track&&!P.isChorus&&P.track.end!=null&&P.track.end>P.pos){P.stopAt=P.track.end}
+ syncKaraokeCd(true);
  syncPlayerUI();
 }
 
@@ -664,20 +723,20 @@ let autoStopping=false;
 setInterval(()=>{
  if(!P.playing||!P.track)return;
  if(P.engine==="local"){
-  if(aud.ended){P.playing=false;syncPlayerUI();return}
+  if(aud.ended){P.playing=false;syncKaraokeCd(true);syncPlayerUI();return}
   P.pos=aud.currentTime;
   if(Number.isFinite(aud.duration))P.dur=aud.duration;
   if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt-0.55){
    autoStopping=true;
    const target=P.stopAt;
-   stopNow(true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
+   stopNow(true,true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
   }
  }else{
   P.pos=P.posStart+(Date.now()-P.wallStart)/1000;
   if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt){
    autoStopping=true;
    const target=P.stopAt;
-   stopNow(false).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
+   stopNow(false,true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
   }
  }
  updateTickUI();
@@ -690,7 +749,8 @@ function updateTickUI(){
  if(P.stopAt!=null){
   const rem=Math.max(0,P.stopAt-P.pos);
   tm+=` / ${fmt(P.stopAt)}`;
-  $("#pBadge").textContent=P.playing?`AUTO · nog ${Math.ceil(rem)}s`:`AUTO · tot ${fmt(P.stopAt)}`;
+  const tag=P.track?.round===3?"KARAOKE":"AUTO";
+  $("#pBadge").textContent=P.playing?`${tag} · nog ${Math.ceil(rem)}s`:`${tag} · tot ${fmt(P.stopAt)}`;
   $("#pBadge").className="badge auto";
  }else{
   $("#pBadge").textContent=P.isChorus?"REFREIN":(P.auto&&P.track?"DOORLOPEN":"HANDMATIG");
@@ -792,7 +852,10 @@ function updateTrackField(rNr,id,field,val){
  save();
  if(P.track&&P.track.id===id){
   P.track={...t,round:rNr,nr:idx+1};
-  if(field==="end"&&P.auto&&!P.isChorus)P.stopAt=(t.end!=null&&t.end>P.pos)?t.end:null;
+  if(field==="end"&&P.auto&&!P.isChorus){
+   P.stopAt=(t.end!=null&&t.end>P.pos)?t.end:null;
+   syncKaraokeCd(true);
+  }
   syncPlayerUI();
  }
 }
@@ -887,13 +950,13 @@ function renderTracksBlock(rNr){
 }
 
 // =========================================================================
-// RONDES & LIVE SCHERM
+// RONDES & LIVE SCHERM + KARAOKE AFTELSCHERM
 // =========================================================================
 function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
- const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal).",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Een geplaatst blok verdwijnt bovenaan. Gedeelde plek? Zet \"Gedeelde plek\" aan, dan blijven de blokken staan. Tik op een geplaatst blok bij een team om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
+ const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Een geplaatst blok verdwijnt bovenaan. Gedeelde plek? Zet \"Gedeelde plek\" aan, dan blijven de blokken staan. Tik op een geplaatst blok bij een team om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
  h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button></div>`;
  h+=renderTracksBlock(cur);
@@ -973,6 +1036,38 @@ function renderLive(){
   return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${pr.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`}).join("");
 }
 
+let lastCdKey="";
+function renderCountdown(){
+ const ov=$("#cdov");
+ if(!ov)return;
+ const cd=S.cd;
+ if(!viewLive||!cd||!cd.stopAtTs){
+  ov.hidden=true;lastCdKey="";return;
+ }
+ const rem=(cd.stopAtTs-Date.now())/1000;
+ if(rem>5||rem<=-3.5){
+  ov.hidden=true;lastCdKey="";return;
+ }
+ ov.hidden=false;
+ const isZero=rem<=0;
+ ov.classList.toggle("zero",isZero);
+ const digit=isZero?"0":String(Math.min(5,Math.max(1,Math.ceil(rem))));
+ const key=cd.id+":"+digit;
+ if(key!==lastCdKey){
+  lastCdKey=key;
+  const numEl=$("#cdNum");
+  numEl.textContent=digit;
+  numEl.classList.remove("pop");
+  void numEl.offsetWidth;
+  numEl.classList.add("pop");
+  $("#cdTop").textContent=isZero?"Muziek uit!":"Karaoke · muziek stopt over";
+  $("#cdBot").textContent=isZero?"🎤 Zing door!":"Hou de maat vast...";
+ }
+ const pct=isZero?0:Math.max(0,Math.min(100,(rem/5)*100));
+ $("#cdBar").style.width=pct+"%";
+}
+setInterval(()=>{if(viewLive)renderCountdown()},50);
+
 // =========================================================================
 // VOLLEDIG SCHERM & WAKE LOCK
 // =========================================================================
@@ -996,7 +1091,8 @@ function render(){
  document.querySelector(".sub").textContent=viewLive?"Live score":"Kerstdiner quiz";
  syncFsUI();
  manageWakeLock(viewLive);
- if(viewLive)renderLive();else{board();round();teamsUI();musicSetupUI();syncPlayerUI()}
+ if(viewLive){renderLive();renderCountdown()}
+ else{$("#cdov").hidden=true;board();round();teamsUI();musicSetupUI();syncPlayerUI()}
 }
 function goLive(v){viewLive=v;try{location.hash=v?"live":""}catch(e){}render()}
 
@@ -1020,8 +1116,8 @@ $("#fs").onclick=()=>{
 };
 $("#reset").onclick=e=>{
  if(e.target.dataset.a){
-  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved};
-  save();board();round();
+  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null};
+  save(true);board();round();
   e.target.textContent="Alles wissen";delete e.target.dataset.a;
  }else{
   e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)";
@@ -1039,7 +1135,7 @@ $("#impTracksFile").onchange=async e=>{
 // Spelerbalk knoppen
 $("#pMode").onclick=toggleAuto;
 $("#pPlay").onclick=togglePlay;
-$("#pStop").onclick=()=>stopNow(true);
+$("#pStop").onclick=()=>stopNow(true,false);
 $("#pBack").onclick=()=>seekTo(P.pos-5);
 $("#pFwd").onclick=()=>seekTo(P.pos+5);
 $("#pExt").onclick=()=>extendStop(5);
@@ -1059,7 +1155,9 @@ async function init(){
  await spHandleCallback();
  if(fbOn){
   $("#sync").textContent="Verbinden met het live scherm...";
-  fbPoll();setInterval(fbPoll,2000);
+  fbPoll();
+  let pollTick=0;
+  setInterval(()=>{pollTick++;if(viewLive||pollTick%2===0)fbPoll()},1000);
  }else{
   $("#sync").textContent="Alleen opgeslagen op dit apparaat";
  }

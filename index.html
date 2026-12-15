@@ -53,8 +53,13 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
 .lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
 .lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
-.fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}.fs.bk{right:auto;left:10px}
-#back{display:none!important}
+.fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}
+
+/* Pincode-scherm */
+.lock-card{max-width:360px;margin:28px auto;text-align:center;padding:22px 18px}
+.lock-card h2{border:none;padding:0;margin:0 0 8px;font-size:1.5rem}
+.pin-in{width:180px;text-align:center;font-family:Anton,Impact,sans-serif;font-size:1.8rem;letter-spacing:.35em;margin:10px auto;display:block}
+.pin-err{color:var(--gold);min-height:1.3em;font-size:.92rem;margin:6px 0}
 
 /* Karaoke aftel-overlay op live scherm */
 .cdov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at center,rgba(228,0,43,.92) 0,rgba(14,5,8,.97) 72%);backdrop-filter:blur(6px)}
@@ -71,13 +76,17 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .cd-bot{font-family:Anton,Impact,sans-serif;font-size:clamp(1.6rem,4.5vw,3.2rem);letter-spacing:.08em;text-transform:uppercase;color:#fff}
 .cdov.zero .cd-bot{color:#1a0508}
 
-/* Muziekspeler, fragmentlijst & ontwerpmodus */
+/* Muziekspeler, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tgrp{border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:10px;padding:8px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:6px}
+.tgrp-h{display:flex;align-items:center;justify-content:space-between;font-family:Anton,Impact,sans-serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-size:1rem;padding:0 2px}
+.tgrp-h small{font-family:Oswald,sans-serif;color:var(--mut);font-size:.82rem;letter-spacing:.03em}
 .trk{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);flex-wrap:wrap}
 .trk.act{border-color:var(--gold);background:rgba(228,0,43,.18)}
 .trk .tn{font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:24px;text-align:center;font-size:1.1rem}
 .trk .ti{flex:1;min-width:150px}.trk .ti small{display:block;color:var(--mut);font-size:.82rem}
 .dtrk{padding:10px;border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:10px;background:var(--bg)}
+.tgrp .dtrk{border-left-width:2px}
 .dtrk.act{border-color:var(--gold);background:rgba(228,0,43,.14)}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .dtimes{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:flex-end}
@@ -100,9 +109,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .pmsg{font-size:.82rem;color:var(--gold);margin-top:3px;min-height:1.1em}
 @media(max-width:560px){
  .lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}
- .dgrid{grid-template-columns:1fr}
- .ptitle{max-width:100%}
- #host{padding-bottom:215px}
+ .dgrid{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:215px}
 }
 </style>
 </head>
@@ -110,7 +117,21 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 <div class="snow"></div>
 <main id="main">
 <div class="hero"><div class="lights"></div><div class="logo"><span class="t">Top</span><span class="n">2000</span></div><div class="sub">Kerstdiner quiz</div></div>
-<div id="host">
+
+<div id="lock" hidden>
+ <div class="card lock-card">
+  <h2>Quizmaster beheer</h2>
+  <p class="mut">Voer de pincode in om scores en muziek te bedienen.</p>
+  <input id="pinIn" class="pin-in" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="••••">
+  <div class="pin-err" id="pinErr"></div>
+  <div class="row" style="justify-content:center">
+   <button class="p" id="pinBtn">Ontgrendel</button>
+   <button id="pinLive">Live scorebord</button>
+  </div>
+ </div>
+</div>
+
+<div id="host" hidden>
 <div id="sync" class="mut" style="text-align:center"></div>
 <div id="board"></div>
 <div class="row">
@@ -125,7 +146,10 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 <div id="msetup"></div>
 <div class="tabs" id="tabs"></div>
 <div id="round"></div>
-<div class="row" style="margin-top:20px"><button id="reset">Alles wissen</button></div>
+<div class="row" style="margin-top:20px">
+ <button id="reset">Alles wissen</button>
+ <button id="lockbtn">🔒 Vergrendel beheer</button>
+</div>
 
 <div class="pbar" id="pbar">
  <div class="pbar-in">
@@ -138,7 +162,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
    <span class="ptime" id="pTime">0:00</span>
   </div>
   <div class="pctrl">
-   <button id="pMode" class="on" title="Schakel tussen automatisch stoppen en handmatig">Auto: AAN</button>
+   <button id="pMode" class="on">Auto: AAN</button>
    <button id="pBack" disabled>-5s</button>
    <button id="pPlay" class="p" disabled>▶</button>
    <button id="pFwd" disabled>+5s</button>
@@ -157,9 +181,9 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
  <div class="cd-top" id="cdTop">Karaoke · muziek stopt over</div>
  <div class="cd-num" id="cdNum">5</div>
  <div class="cd-bar-wrap"><div class="cd-bar" id="cdBar"></div></div>
- <div class="cd-bot" id="cdBot">Geef het alles wat je hebt!</div>
+ <div class="cd-bot" id="cdBot">Hou de maat vast...</div>
 </div>
-<button class="fs" id="fs" hidden>Volledig scherm</button><button class="fs bk" id="back" hidden>Beheer</button>
+<button class="fs" id="fs" hidden>Volledig scherm</button>
 <audio id="aud" preload="auto"></audio>
 <datalist id="localFilesList"></datalist>
 <input type="file" id="impTracksFile" accept="application/json,.json" hidden>
@@ -171,14 +195,15 @@ const fmt=s=>{if(!Number.isFinite(s)||s<0)return "0:00";const m=Math.floor(s/60)
 const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
 
 // =========================================================================
-// CONFIGURATIE: FIREBASE, SPOTIFY & STANDAARD VOORBEELDNUMMERS
+// CONFIGURATIE: PINCODE, FIREBASE & SPOTIFY
 // =========================================================================
+const HOST_PIN="081305"; // <-- Pas hier je eigen pincode aan
 const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
 const FB_PATH="quiz-2f03c98b5fea";
 const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
-
+const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
 const DEFAULT_TRACKS={
  r1:[
   {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55},
@@ -191,79 +216,62 @@ const normNumOrNull=v=>{if(v===""||v==null)return null;const n=+String(v).replac
 function normTracks(raw){
  const out={};
  R.forEach(r=>{
-  const k="r"+r.n;
-  const arr=raw?.[k]??raw?.[r.n];
+  const k="r"+r.n,arr=raw?.[k]??raw?.[r.n];
   out[k]=Array.isArray(arr)?arr.filter(Boolean).map(t=>({
-   id:t.id||uid(),
-   title:String(t.title??""),
-   uri:String(t.uri??""),
-   file:String(t.file??""),
-   start:normNumOrNull(t.start)??0,
-   end:normNumOrNull(t.end),
-   chorus:normNumOrNull(t.chorus)
+   id:t.id||uid(),title:String(t.title??""),uri:String(t.uri??""),file:String(t.file??""),
+   start:normNumOrNull(t.start)??0,end:normNumOrNull(t.end),chorus:normNumOrNull(t.chorus)
   })):[];
  });
  return out;
 }
 
 // =========================================================================
-// SCOREBORD STATE & FIREBASE SYNC
+// STATE, PINCODE & FIREBASE SYNC
 // =========================================================================
 let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null};
-let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false;
-
+let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false,unlocked=false;
+try{unlocked=localStorage.getItem("t2k_pin_ok")===HOST_PIN}catch(e){}
 try{
  const x=localStorage.getItem("t2k_board");
  if(x){
   const p=JSON.parse(x);
-  S.teams=Array.isArray(p.teams)?p.teams:S.teams;
-  S.v=p.v||{};
-  S.pub=p.pub||{};
+  S.teams=Array.isArray(p.teams)?p.teams:S.teams;S.v=p.v||{};S.pub=p.pub||{};
   if(p.tracks){S.tracks=normTracks(p.tracks);S.tracksSaved=!!p.tracksSaved}
   if(p.cd)S.cd=p.cd;
  }
 }catch(e){}
-if(S.teams.length===2&&S.teams[0]==="Team 1"&&S.teams[1]==="Team 2"&&!Object.keys(S.v).length)S.teams.push("Team 3","Team 4");
 
 const fbOn=!!FB_URL;
-let viewLive=false,dbT=null,pending=false,seq=0,wakeLock=null;
-const statePayload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null});
-const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(statePayload()))}catch(e){}};
-const save=(immediate=false)=>{
- saveLocal();
- if(fbOn&&!viewLive){
-  seq++;pending=true;clearTimeout(dbT);
-  if(immediate)pushFb();
-  else dbT=setTimeout(pushFb,400);
- }
-};
+let viewLive=false,dbT=null,pending=false,seq=0,wakeLock=null,clockOffset=0;
+const canHost=()=>!viewLive&&unlocked;
+const serverNow=()=>Date.now()+clockOffset;
+const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null});
+const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(payload()))}catch(e){}};
+const save=(imm=false)=>{saveLocal();if(fbOn&&canHost()){seq++;pending=true;clearTimeout(dbT);if(imm)pushFb();else dbT=setTimeout(pushFb,400)}};
 const fbU=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+".json";
 const normO=o=>Array.isArray(o)?Object.fromEntries(o.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(o||{});
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 
+function syncClock(){
+ if(!fbOn)return;
+ const t0=Date.now();
+ fetch(FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+"/_t.json",{method:"PUT",cache:"no-store",body:JSON.stringify({".sv":"timestamp"})})
+  .then(r=>r.ok?r.json():null).then(ts=>{if(typeof ts==="number")clockOffset=ts-Math.round((t0+Date.now())/2)}).catch(()=>{});
+}
 function pushFb(){
  const q=seq;
- fetch(fbU(),{method:"PUT",body:JSON.stringify(statePayload())}).then(r=>{
-  if(!r.ok)throw 0;
-  if(q===seq)pending=false;
-  $("#sync").textContent="Gesynchroniseerd met het live scherm";
+ fetch(fbU(),{method:"PUT",cache:"no-store",body:JSON.stringify(payload())}).then(r=>{
+  if(!r.ok)throw 0;if(q===seq)pending=false;$("#sync").textContent="Gesynchroniseerd met het live scherm";
  }).catch(()=>{pending=false;$("#sync").textContent="Online opslaan mislukt, controleer internet en instellingen"});
 }
 function fbPoll(){
  const q=seq;
- fetch(fbU()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ fetch(fbU(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   if(pending||q!==seq)return;
-  if(d==null){if(!viewLive)pushFb();return}
-  const hasRemoteTracks=!!d.tracksSaved||d.tracks!=null;
-  const n={
-   teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],
-   v:normO(d.v),
-   pub:normO(d.pub),
-   tracks:hasRemoteTracks?normTracks(d.tracks):S.tracks,
-   tracksSaved:hasRemoteTracks?true:S.tracksSaved,
-   cd:d.cd||null
-  };
-  if(canon(n)!==canon(statePayload())){
+  if(d==null){if(canHost())pushFb();return}
+  const hasT=!!d.tracksSaved||d.tracks!=null;
+  const n={teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],v:normO(d.v),pub:normO(d.pub),tracks:hasT?normTracks(d.tracks):S.tracks,tracksSaved:hasT?true:S.tracksSaved,cd:d.cd||null};
+  if(canon(n)!==canon(payload())){
    S=n;saveLocal();
    const ae=document.activeElement;
    if(viewLive||!ae||!["INPUT","TEXTAREA"].includes(ae.tagName))render();
@@ -310,7 +318,7 @@ function bind4(){
  const el=$("#round");
  el.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{shared=!shared;pick=null;round()});
  el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.rm.split(":");set(+i,k,Math.max(0,num(g(+i,k),4)-1));round()});
- el.querySelectorAll("[data-drop]").forEach(d=>d.onclick=e=>{if(pick&&!e.target.closest("[data-rm]")){assign(+d.dataset.drop,pick)}});
+ el.querySelectorAll("[data-drop]").forEach(d=>d.onclick=e=>{if(pick&&!e.target.closest("[data-rm]"))assign(+d.dataset.drop,pick)});
  el.querySelectorAll("[data-chip]").forEach(c=>{
   c.onclick=()=>{if(sup)return;pick=pick===c.dataset.chip?null:c.dataset.chip;round()};
   c.onpointerdown=e=>{
@@ -332,65 +340,38 @@ const stp=(i,k,mx)=>`<span class="st"><button data-st="${i}:${k}:-1:${mx}">−</
 const sg=(i,k,opts)=>`<div class="sgs">${opts.map(([v,l])=>`<button class="sg ${+g(i,k)===v?"on":""}" data-sg="${i}:${k}:${v}">${l}</button>`).join("")}</div>`;
 
 // =========================================================================
-// MUZIEKSPELER (SPOTIFY CONNECT + LOKALE MP3'S, AUTO & HANDMATIG + OVERRIDES)
+// MUZIEKSPELER (SPOTIFY CONNECT + LOKALE MP3'S)
 // =========================================================================
-const aud=$("#aud");
-const localFiles=new Map();
-const localNames=[];
+const aud=$("#aud"),localFiles=new Map(),localNames=[];
 const P={
- engine:localStorage.getItem("t2k_eng")||"spotify",
- auto:true,
- track:null,
- playing:false,
- pos:0,
- dur:180,
- stopAt:null,
- isChorus:false,
- wallStart:0,
- posStart:0,
- fadeId:0,
- seeking:false,
- spDevices:[],
+ engine:localStorage.getItem("t2k_eng")||"spotify",auto:true,track:null,playing:false,pos:0,dur:180,
+ stopAt:null,isChorus:false,wallStart:0,posStart:0,fadeId:0,seeking:false,spDevices:[],
  spDeviceId:localStorage.getItem("t2k_sp_dev")||""
 };
-
 const roundTracks=rNr=>S.tracks["r"+rNr]||(S.tracks["r"+rNr]=[]);
-const normUri=u=>{
- if(!u)return "";
- if(u.startsWith("spotify:track:"))return u.trim();
- const m=u.match(/track\/([a-zA-Z0-9]+)/);
- return m?`spotify:track:${m[1]}`:u.trim();
-};
+const normUri=u=>{if(!u)return "";if(u.startsWith("spotify:track:"))return u.trim();const m=u.match(/track\/([a-zA-Z0-9]+)/);return m?`spotify:track:${m[1]}`:u.trim()};
 const findLocalUrl=t=>{
- if(!t||!t.file)return null;
- const key=t.file.toLowerCase().trim();
+ if(!t||!t.file)return null;const key=t.file.toLowerCase().trim();
  if(localFiles.has(key))return localFiles.get(key);
- const stem=key.replace(/\.[^.]+$/,"");
- if(!stem)return null;
- for(const [k,v] of localFiles){if(k.includes(stem))return v}
- return null;
+ const stem=key.replace(/\.[^.]+$/,"");if(!stem)return null;
+ for(const [k,v] of localFiles){if(k.includes(stem))return v}return null;
 };
 const hasSource=t=>P.engine==="spotify"?!!normUri(t.uri):!!findLocalUrl(t);
 const setPMsg=m=>{$("#pMsg").textContent=m||""};
-function refreshLocalDatalist(){
- $("#localFilesList").innerHTML=localNames.map(n=>`<option value="${esc(n)}">`).join("");
-}
+const refreshLocalDatalist=()=>{$("#localFilesList").innerHTML=localNames.map(n=>`<option value="${esc(n)}">`).join("")};
+const trackLabel=(rNr,idx)=>{const gr=GRP[rNr];return gr?`R${rNr} ${gr.l} ${Math.floor(idx/gr.n)+1} · #${(idx%gr.n)+1}`:`R${rNr} #${idx+1}`};
 
 function curPos(){
  if(!P.playing||!P.track)return P.pos;
- if(P.engine==="local")return aud.currentTime;
- return P.posStart+(Date.now()-P.wallStart)/1000;
+ return P.engine==="local"?aud.currentTime:P.posStart+(Date.now()-P.wallStart)/1000;
 }
 function syncKaraokeCd(push=true){
  const pos=curPos();
- const active=P.playing&&P.track&&P.track.round===3&&!P.isChorus&&P.stopAt!=null&&P.stopAt>pos;
- const next=active?{stopAtTs:Math.round(Date.now()+(P.stopAt-pos)*1000),id:P.track.id}:null;
+ const act=P.playing&&P.track&&P.track.round===3&&!P.isChorus&&P.stopAt!=null&&P.stopAt>pos;
+ const next=act?{stopAtTs:Math.round(serverNow()+(P.stopAt-pos)*1000),id:P.track.id}:null;
  const prev=S.cd||null;
  const same=(!prev&&!next)||(prev&&next&&prev.id===next.id&&Math.abs(prev.stopAtTs-next.stopAtTs)<150);
- if(!same){
-  S.cd=next;
-  if(push)save(true);
- }
+ if(!same){S.cd=next;if(push)save(true)}
 }
 
 // --- Spotify OAuth2 PKCE ---
@@ -398,71 +379,50 @@ const spCid=()=>(localStorage.getItem("t2k_sp_cid")||"").trim()||DEFAULT_SPOTIFY
 const spAuth=()=>{try{return JSON.parse(localStorage.getItem("t2k_sp_auth")||"null")}catch(e){return null}};
 const spSaveAuth=a=>localStorage.setItem("t2k_sp_auth",JSON.stringify(a));
 const spRedirect=()=>location.origin+location.pathname;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 
-function b64u(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 async function spLogin(){
  const cid=spCid().trim();
  if(!cid){setPMsg("Vul eerst je Spotify Client ID in bij Muziekbron.");return}
- if(!crypto?.subtle){setPMsg("Spotify login werkt alleen via https:// (GitHub Pages) of localhost.");return}
- const arr=new Uint8Array(64);crypto.getRandomValues(arr);
- const ver=b64u(arr);
+ if(!crypto?.subtle){setPMsg("Spotify login werkt alleen via https:// of localhost.");return}
+ const arr=new Uint8Array(64);crypto.getRandomValues(arr);const ver=b64u(arr);
  const dig=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ver));
- const chal=b64u(dig);
  localStorage.setItem("t2k_sp_ver",ver);
- const q=new URLSearchParams({
+ location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({
   client_id:cid,response_type:"code",redirect_uri:spRedirect(),
-  scope:"user-modify-playback-state user-read-playback-state",
-  code_challenge_method:"S256",code_challenge:chal
+  scope:"user-modify-playback-state user-read-playback-state",code_challenge_method:"S256",code_challenge:b64u(dig)
  });
- location.href="https://accounts.spotify.com/authorize?"+q.toString();
 }
 async function spHandleCallback(){
- const u=new URL(location.href);
- const code=u.searchParams.get("code");
- const err=u.searchParams.get("error");
+ const u=new URL(location.href),code=u.searchParams.get("code"),err=u.searchParams.get("error");
  if(err){u.searchParams.delete("error");history.replaceState(null,"",u.pathname+u.hash);setPMsg("Spotify login geannuleerd.");return}
  if(!code)return;
- const ver=localStorage.getItem("t2k_sp_ver");
- const cid=spCid().trim();
- u.searchParams.delete("code");u.searchParams.delete("state");
- history.replaceState(null,"",u.pathname+u.hash);
+ const ver=localStorage.getItem("t2k_sp_ver"),cid=spCid().trim();
+ u.searchParams.delete("code");u.searchParams.delete("state");history.replaceState(null,"",u.pathname+u.hash);
  if(!ver||!cid)return;
  try{
-  const r=await fetch("https://accounts.spotify.com/api/token",{
-   method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-   body:new URLSearchParams({client_id:cid,grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:ver})
-  });
-  const d=await r.json();
-  if(!r.ok||!d.access_token)throw new Error(d.error_description||"Token fout");
+  const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:cid,grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:ver})});
+  const d=await r.json();if(!r.ok||!d.access_token)throw new Error(d.error_description||"Token fout");
   spSaveAuth({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in-60)*1000});
-  setPMsg("Ingelogd bij Spotify!");
-  await spFetchDevices();
+  setPMsg("Ingelogd bij Spotify!");await spFetchDevices();
  }catch(e){setPMsg("Spotify koppeling mislukt: "+e.message)}
 }
 async function spToken(){
- const a=spAuth();if(!a)return null;
- if(Date.now()<a.expires_at)return a.access_token;
- if(!a.refresh_token)return null;
- const r=await fetch("https://accounts.spotify.com/api/token",{
-  method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-  body:new URLSearchParams({client_id:spCid().trim(),grant_type:"refresh_token",refresh_token:a.refresh_token})
- });
- const d=await r.json();
- if(!r.ok||!d.access_token){localStorage.removeItem("t2k_sp_auth");return null}
+ const a=spAuth();if(!a)return null;if(Date.now()<a.expires_at)return a.access_token;if(!a.refresh_token)return null;
+ const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:spCid().trim(),grant_type:"refresh_token",refresh_token:a.refresh_token})});
+ const d=await r.json();if(!r.ok||!d.access_token){localStorage.removeItem("t2k_sp_auth");return null}
  const na={access_token:d.access_token,refresh_token:d.refresh_token||a.refresh_token,expires_at:Date.now()+(d.expires_in-60)*1000};
  spSaveAuth(na);return na.access_token;
 }
 async function spApi(path,method="GET",body=null){
- const tok=await spToken();
- if(!tok)throw new Error("Log eerst in bij Spotify via 'Muziekbron'.");
+ const tok=await spToken();if(!tok)throw new Error("Log eerst in bij Spotify via 'Muziekbron'.");
  const opts={method,headers:{Authorization:"Bearer "+tok}};
  if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}
  const r=await fetch("https://api.spotify.com/v1"+path,opts);
  if(r.status===204)return null;
- const txt=await r.text();
- let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+ const txt=await r.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
  if(!r.ok){
-  if(r.status===404)throw new Error("Geen actief Spotify-apparaat. Open Spotify op je telefoon/speaker en tik op Vernieuw.");
+  if(r.status===404)throw new Error("Geen actief Spotify-apparaat. Open Spotify en tik op Vernieuw.");
   if(r.status===403)throw new Error("Spotify Premium vereist voor afspeelbediening.");
   throw new Error(d?.error?.message||`Spotify fout (${r.status})`);
  }
@@ -470,47 +430,27 @@ async function spApi(path,method="GET",body=null){
 }
 async function spFetchDevices(){
  try{
-  const d=await spApi("/me/player/devices");
-  P.spDevices=d?.devices||[];
-  if(!P.spDevices.some(x=>x.id===P.spDeviceId)){
-   const act=P.spDevices.find(x=>x.is_active)||P.spDevices[0];
-   P.spDeviceId=act?act.id:"";
-   localStorage.setItem("t2k_sp_dev",P.spDeviceId);
-  }
+  const d=await spApi("/me/player/devices");P.spDevices=d?.devices||[];
+  if(!P.spDevices.some(x=>x.id===P.spDeviceId)){const a=P.spDevices.find(x=>x.is_active)||P.spDevices[0];P.spDeviceId=a?a.id:"";localStorage.setItem("t2k_sp_dev",P.spDeviceId)}
   musicSetupUI();
  }catch(e){setPMsg(e.message)}
 }
 
-// --- Afspeel-engine ---
+// --- Afspeel-engine (met mute-seek-unmute bij start > 0) ---
 let playGen=0,spSavedVol=null;
 function cancelFade(){P.fadeId++;aud.volume=1}
 function fadeOutLocal(ms=550){
- const id=++P.fadeId;
- const startVol=aud.volume,t0=performance.now();
+ const id=++P.fadeId,sv=aud.volume,t0=performance.now();
  return new Promise(res=>{
-  function step(now){
-   if(id!==P.fadeId){res(false);return}
-   const p=Math.min(1,(now-t0)/ms);
-   aud.volume=Math.max(0,startVol*(1-p));
-   if(p<1)requestAnimationFrame(step);
-   else{aud.pause();aud.volume=1;res(true)}
-  }
+  const step=now=>{if(id!==P.fadeId){res(false);return}const p=Math.min(1,(now-t0)/ms);aud.volume=Math.max(0,sv*(1-p));if(p<1)requestAnimationFrame(step);else{aud.pause();aud.volume=1;res(true)}};
   requestAnimationFrame(step);
  });
 }
-async function spSetVol(pct,qParam){
- try{await spApi(`/me/player/volume?volume_percent=${Math.max(0,Math.min(100,Math.round(pct)))}${qParam}`,"PUT");return true}
- catch(e){return false}
-}
-async function spRestoreVol(qParam){
- if(spSavedVol==null)return;
- const v=spSavedVol;spSavedVol=null;
- await spSetVol(v,qParam);
-}
+const spSetVol=(pct,qp)=>spApi(`/me/player/volume?volume_percent=${Math.max(0,Math.min(100,Math.round(pct)))}${qp}`,"PUT").then(()=>true).catch(()=>false);
+async function spRestoreVol(qp){if(spSavedVol==null)return;const v=spSavedVol;spSavedVol=null;await spSetVol(v,qp)}
 
 async function spPlayAt(uri,startSec){
- const gen=++playGen;
- const ms=Math.round(startSec*1000);
+ const gen=++playGen,ms=Math.round(startSec*1000);
  const qPlay=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
  const qParam=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
 
@@ -519,59 +459,35 @@ async function spPlayAt(uri,startSec){
   if(gen!==playGen)return;
   await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:0});
   if(gen!==playGen)return;
-  P.playing=true;P.wallStart=Date.now();P.posStart=0;P.pos=0;
-  P.dur=Math.max(240,(P.stopAt||0)+45);
-  syncKaraokeCd(true);
-  syncPlayerUI();
+  P.playing=true;P.wallStart=Date.now();P.posStart=0;P.pos=0;P.dur=Math.max(240,(P.stopAt||0)+45);
+  syncKaraokeCd(true);syncPlayerUI();
   setTimeout(async()=>{
    if(gen!==playGen||!P.playing)return;
    try{
-    const st=await spApi("/me/player");
-    if(gen!==playGen||!P.playing)return;
+    const st=await spApi("/me/player");if(gen!==playGen||!P.playing)return;
     if(st?.item?.duration_ms)P.dur=st.item.duration_ms/1000;
     if(st?.progress_ms!=null){P.posStart=st.progress_ms/1000;P.wallStart=Date.now();P.pos=P.posStart}
-    syncKaraokeCd(true);
-    updateTickUI();
+    syncKaraokeCd(true);updateTickUI();
    }catch(e){}
   },450);
   return;
  }
 
- // Starttijd > 0: eerst stilzetten -> laden -> springen -> volume terugzetten
  setPMsg("Fragment klaarzetten...");
  let muted=spSavedVol!=null;
  if(!muted){
   let vol=null,canVol=true;
-  try{
-   const st=await spApi("/me/player");
-   if(gen!==playGen)return;
-   if(st?.device){
-    if(st.device.supports_volume===false)canVol=false;
-    if(typeof st.device.volume_percent==="number")vol=st.device.volume_percent;
-   }
-  }catch(e){}
-  if(vol==null){
-   const dev=P.spDevices.find(d=>d.id===P.spDeviceId);
-   if(dev?.supports_volume===false)canVol=false;
-   if(typeof dev?.volume_percent==="number")vol=dev.volume_percent;
-  }
-  if(canVol&&vol>0){
-   spSavedVol=vol;
-   muted=await spSetVol(0,qParam);
-   if(!muted)spSavedVol=null;
-   else await new Promise(r=>setTimeout(r,120));
-  }
+  try{const st=await spApi("/me/player");if(gen!==playGen)return;if(st?.device){if(st.device.supports_volume===false)canVol=false;if(typeof st.device.volume_percent==="number")vol=st.device.volume_percent}}catch(e){}
+  if(vol==null){const dev=P.spDevices.find(d=>d.id===P.spDeviceId);if(dev?.supports_volume===false)canVol=false;if(typeof dev?.volume_percent==="number")vol=dev.volume_percent}
+  if(canVol&&vol>0){spSavedVol=vol;muted=await spSetVol(0,qParam);if(!muted)spSavedVol=null;else await new Promise(r=>setTimeout(r,120))}
  }
  if(gen!==playGen)return;
 
  try{
   await spApi("/me/player/play"+qPlay,"PUT",{uris:[uri],position_ms:ms});
   if(gen!==playGen)return;
-  P.playing=true;P.wallStart=Date.now();P.posStart=startSec;P.pos=startSec;
-  P.dur=Math.max(240,(P.stopAt||startSec)+45);
-  syncKaraokeCd(true);
-  syncPlayerUI();
-
+  P.playing=true;P.wallStart=Date.now();P.posStart=startSec;P.pos=startSec;P.dur=Math.max(240,(P.stopAt||startSec)+45);
+  syncKaraokeCd(true);syncPlayerUI();
   const waits=[220,320];
   for(let i=0;i<waits.length;i++){
    await new Promise(r=>setTimeout(r,waits[i]));
@@ -579,8 +495,8 @@ async function spPlayAt(uri,startSec){
    const st=await spApi("/me/player").catch(()=>null);
    if(gen!==playGen||!P.playing)return;
    if(st?.item?.duration_ms)P.dur=st.item.duration_ms/1000;
-   const isTarget=!st?.item?.uri||st.item.uri===uri||st.item.linked_from?.uri===uri;
-   if(!isTarget&&i===0)continue;
+   const isT=!st?.item?.uri||st.item.uri===uri||st.item.linked_from?.uri===uri;
+   if(!isT&&i===0)continue;
    const curMs=st?.progress_ms??0;
    if(Math.abs(curMs-ms)>1200){
     await spApi(`/me/player/seek?position_ms=${ms}${qParam}`,"PUT");
@@ -588,156 +504,78 @@ async function spPlayAt(uri,startSec){
     await new Promise(r=>setTimeout(r,180));
     if(gen!==playGen||!P.playing)return;
     P.posStart=startSec;P.wallStart=Date.now();P.pos=startSec;
-   }else if(st?.progress_ms!=null){
-    P.posStart=curMs/1000;P.wallStart=Date.now();P.pos=P.posStart;
-   }
+   }else if(st?.progress_ms!=null){P.posStart=curMs/1000;P.wallStart=Date.now();P.pos=P.posStart}
    break;
   }
-  if(gen===playGen){
-   if(muted)await spRestoreVol(qParam);
-   syncKaraokeCd(true);
-   setPMsg("");
-   updateTickUI();
-  }
- }catch(e){
-  if(gen===playGen&&muted)await spRestoreVol(qParam);
-  throw e;
- }
+  if(gen===playGen){if(muted)await spRestoreVol(qParam);syncKaraokeCd(true);setPMsg("");updateTickUI()}
+ }catch(e){if(gen===playGen&&muted)await spRestoreVol(qParam);throw e}
 }
 
 async function startTrack(roundNr,id,asChorus=false){
- const list=roundTracks(roundNr);
- const idx=list.findIndex(x=>x.id===id);
- if(idx<0)return;
- const t=list[idx];
- playGen++;
- setPMsg("");
- cancelFade();
- P.track={...t,round:roundNr,nr:idx+1};
- P.isChorus=asChorus;
+ const list=roundTracks(roundNr),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
+ const t=list[idx];playGen++;setPMsg("");cancelFade();
+ P.track={...t,round:roundNr,idx};P.isChorus=asChorus;
  const startSec=asChorus?(t.chorus??t.start??0):(t.start??0);
- P.pos=startSec;
- P.stopAt=(!asChorus&&P.auto&&t.end!=null&&t.end>startSec)?t.end:null;
+ P.pos=startSec;P.stopAt=(!asChorus&&P.auto&&t.end!=null&&t.end>startSec)?t.end:null;
  if(roundNr!==3||asChorus||P.stopAt==null){if(S.cd){S.cd=null;save(true)}}
 
  if(P.engine==="local"){
   const url=findLocalUrl(t);
-  if(!url){setPMsg(`Bestand "${t.file||"leeg"}" niet geladen. Kies je muziekmap bij Muziekbron.`);P.playing=false;syncKaraokeCd(true);syncPlayerUI();syncTrackHighlight();return}
+  if(!url){setPMsg(`Bestand "${t.file||"leeg"}" niet geladen.`);P.playing=false;syncKaraokeCd(true);syncPlayerUI();syncTrackHighlight();return}
   if(aud.src!==url)aud.src=url;
-  const playAt=()=>{
-   aud.currentTime=startSec;
-   aud.volume=1;
-   aud.play().then(()=>{
-    P.playing=true;P.dur=Number.isFinite(aud.duration)?aud.duration:Math.max(180,(P.stopAt||0)+30);
-    syncKaraokeCd(true);
-    syncPlayerUI();
-   }).catch(e=>setPMsg("Afspelen geblokkeerd: "+e.message));
-  };
-  if(aud.readyState>=1)playAt();else aud.onloadedmetadata=playAt;
+  const go=()=>{aud.currentTime=startSec;aud.volume=1;aud.play().then(()=>{P.playing=true;P.dur=Number.isFinite(aud.duration)?aud.duration:Math.max(180,(P.stopAt||0)+30);syncKaraokeCd(true);syncPlayerUI()}).catch(e=>setPMsg("Afspelen geblokkeerd: "+e.message))};
+  if(aud.readyState>=1)go();else aud.onloadedmetadata=go;
  }else{
   const uri=normUri(t.uri);
   if(!uri){setPMsg("Geen Spotify-link ingevuld bij dit nummer.");P.playing=false;syncKaraokeCd(true);syncPlayerUI();syncTrackHighlight();return}
-  try{
-   await spPlayAt(uri,startSec);
-  }catch(e){P.playing=false;syncKaraokeCd(true);setPMsg(e.message);syncPlayerUI()}
+  try{await spPlayAt(uri,startSec)}catch(e){P.playing=false;syncKaraokeCd(true);setPMsg(e.message);syncPlayerUI()}
  }
  syncTrackHighlight();
 }
-
 async function stopNow(withFade=true,isAuto=false){
- if(!P.track)return;
- playGen++;
- P.playing=false;
+ if(!P.track)return;playGen++;P.playing=false;
  if(!isAuto&&S.cd){S.cd=null;save(true)}
- if(P.engine==="local"){
-  if(withFade&&!aud.paused)await fadeOutLocal(550);
-  else{cancelFade();aud.pause()}
- }else{
+ else if(isAuto&&S.cd){const ts=S.cd.stopAtTs;setTimeout(()=>{if(S.cd&&S.cd.stopAtTs===ts){S.cd=null;save(true)}},4500)}
+ if(P.engine==="local"){if(withFade&&!aud.paused)await fadeOutLocal(550);else{cancelFade();aud.pause()}}
+ else{
   try{
    const q=P.spDeviceId?`?device_id=${encodeURIComponent(P.spDeviceId)}`:"";
-   const qParam=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
-   await spApi("/me/player/pause"+q,"PUT");
-   await spRestoreVol(qParam);
+   const qp=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
+   await spApi("/me/player/pause"+q,"PUT");await spRestoreVol(qp);
   }catch(e){setPMsg(e.message)}
  }
  syncPlayerUI();
 }
-
 async function togglePlay(){
- if(!P.track)return;
- if(P.playing){await stopNow(false,false);return}
+ if(!P.track)return;if(P.playing){await stopNow(false,false);return}
  setPMsg("");cancelFade();
- if(P.engine==="local"){
-  aud.currentTime=P.pos;aud.volume=1;
-  aud.play().then(()=>{P.playing=true;syncKaraokeCd(true);syncPlayerUI()}).catch(e=>setPMsg(e.message));
- }else{
-  const uri=normUri(P.track.uri);
-  try{
-   await spPlayAt(uri,P.pos);
-  }catch(e){setPMsg(e.message)}
- }
+ if(P.engine==="local"){aud.currentTime=P.pos;aud.volume=1;aud.play().then(()=>{P.playing=true;syncKaraokeCd(true);syncPlayerUI()}).catch(e=>setPMsg(e.message))}
+ else{try{await spPlayAt(normUri(P.track.uri),P.pos)}catch(e){setPMsg(e.message)}}
 }
-
 async function seekTo(sec){
- if(!P.track)return;
- playGen++;
- sec=Math.max(0,Math.min(P.dur||300,sec));
- P.pos=sec;
+ if(!P.track)return;playGen++;sec=Math.max(0,Math.min(P.dur||300,sec));P.pos=sec;
  if(P.stopAt!=null&&sec>=P.stopAt)P.stopAt=null;
- if(P.engine==="local"){
-  aud.currentTime=sec;
- }else{
+ if(P.engine==="local"){aud.currentTime=sec}
+ else{
   P.wallStart=Date.now();P.posStart=sec;
-  if(P.playing){
-   const q=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";
-   spApi(`/me/player/seek?position_ms=${Math.round(sec*1000)}${q}`,"PUT").catch(e=>setPMsg(e.message));
-  }
+  if(P.playing){const qp=P.spDeviceId?`&device_id=${encodeURIComponent(P.spDeviceId)}`:"";spApi(`/me/player/seek?position_ms=${Math.round(sec*1000)}${qp}`,"PUT").catch(e=>setPMsg(e.message))}
  }
- syncKaraokeCd(true);
- syncPlayerUI();
+ syncKaraokeCd(true);syncPlayerUI();
 }
-
-function extendStop(sec=5){
- if(!P.track||P.stopAt==null)return;
- P.stopAt+=sec;
- syncKaraokeCd(true);
- setPMsg(`Auto-stop verlengd naar ${fmt(P.stopAt)}`);
- syncPlayerUI();
-}
-function letRun(){
- if(!P.track)return;
- P.stopAt=null;
- syncKaraokeCd(true);
- setPMsg("Auto-stop uit voor dit nummer — speelt door");
- syncPlayerUI();
-}
-function toggleAuto(){
- P.auto=!P.auto;
- if(!P.auto){P.stopAt=null}
- else if(P.track&&!P.isChorus&&P.track.end!=null&&P.track.end>P.pos){P.stopAt=P.track.end}
- syncKaraokeCd(true);
- syncPlayerUI();
-}
+function extendStop(sec=5){if(!P.track||P.stopAt==null)return;P.stopAt+=sec;syncKaraokeCd(true);setPMsg(`Auto-stop verlengd naar ${fmt(P.stopAt)}`);syncPlayerUI()}
+function letRun(){if(!P.track)return;P.stopAt=null;syncKaraokeCd(true);setPMsg("Auto-stop uit voor dit nummer — speelt door");syncPlayerUI()}
+function toggleAuto(){P.auto=!P.auto;if(!P.auto)P.stopAt=null;else if(P.track&&!P.isChorus&&P.track.end!=null&&P.track.end>P.pos)P.stopAt=P.track.end;syncKaraokeCd(true);syncPlayerUI()}
 
 let autoStopping=false;
 setInterval(()=>{
  if(!P.playing||!P.track)return;
  if(P.engine==="local"){
   if(aud.ended){P.playing=false;syncKaraokeCd(true);syncPlayerUI();return}
-  P.pos=aud.currentTime;
-  if(Number.isFinite(aud.duration))P.dur=aud.duration;
-  if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt-0.55){
-   autoStopping=true;
-   const target=P.stopAt;
-   stopNow(true,true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
-  }
+  P.pos=aud.currentTime;if(Number.isFinite(aud.duration))P.dur=aud.duration;
+  if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt-0.55){autoStopping=true;const tgt=P.stopAt;stopNow(true,true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(tgt)}`)})}
  }else{
   P.pos=P.posStart+(Date.now()-P.wallStart)/1000;
-  if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt){
-   autoStopping=true;
-   const target=P.stopAt;
-   stopNow(false,true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(target)}`)});
-  }
+  if(P.stopAt!=null&&!autoStopping&&P.pos>=P.stopAt){autoStopping=true;const tgt=P.stopAt;stopNow(false,true).finally(()=>{autoStopping=false;setPMsg(`Automatisch gestopt op ${fmt(tgt)}`)})}
  }
  updateTickUI();
 },100);
@@ -747,9 +585,8 @@ function updateTickUI(){
  if(!P.seeking&&P.track){sk.max=Math.max(P.dur||180,(P.stopAt||0)+10);sk.value=Math.min(+sk.max,P.pos)}
  let tm=fmt(P.pos);
  if(P.stopAt!=null){
-  const rem=Math.max(0,P.stopAt-P.pos);
+  const rem=Math.max(0,P.stopAt-P.pos),tag=P.track?.round===3?"KARAOKE":"AUTO";
   tm+=` / ${fmt(P.stopAt)}`;
-  const tag=P.track?.round===3?"KARAOKE":"AUTO";
   $("#pBadge").textContent=P.playing?`${tag} · nog ${Math.ceil(rem)}s`:`${tag} · tot ${fmt(P.stopAt)}`;
   $("#pBadge").className="badge auto";
  }else{
@@ -760,59 +597,29 @@ function updateTickUI(){
 }
 function syncPlayerUI(){
  const has=!!P.track;
- $("#pTitle").textContent=has?`R${P.track.round} #${P.track.nr} — ${P.track.title||"Naamloos nummer"}`:"Geen nummer geselecteerd";
- $("#pMode").textContent=P.auto?"Auto: AAN":"Handmatig";
- $("#pMode").className=P.auto?"on":"";
- $("#pSeek").disabled=!has;
- $("#pBack").disabled=!has;
- $("#pFwd").disabled=!has;
- $("#pPlay").disabled=!has;
- $("#pPlay").textContent=P.playing?"⏸":"▶";
- $("#pStop").disabled=!has||!P.playing;
- $("#pExt").disabled=!has||P.stopAt==null;
- $("#pCont").disabled=!has||P.stopAt==null;
- $("#pChorus").disabled=!has||P.track.chorus==null;
+ $("#pTitle").textContent=has?`${trackLabel(P.track.round,P.track.idx)} — ${P.track.title||"Naamloos nummer"}`:"Geen nummer geselecteerd";
+ $("#pMode").textContent=P.auto?"Auto: AAN":"Handmatig";$("#pMode").className=P.auto?"on":"";
+ $("#pSeek").disabled=!has;$("#pBack").disabled=!has;$("#pFwd").disabled=!has;
+ $("#pPlay").disabled=!has;$("#pPlay").textContent=P.playing?"⏸":"▶";
+ $("#pStop").disabled=!has||!P.playing;$("#pExt").disabled=!has||P.stopAt==null;
+ $("#pCont").disabled=!has||P.stopAt==null;$("#pChorus").disabled=!has||P.track.chorus==null;
  updateTickUI();
 }
-function syncTrackHighlight(){
- document.querySelectorAll("[data-trkrow]").forEach(el=>{
-  el.classList.toggle("act",!!P.track&&el.dataset.trkrow===P.track.id);
- });
-}
+const syncTrackHighlight=()=>document.querySelectorAll("[data-trkrow]").forEach(el=>el.classList.toggle("act",!!P.track&&el.dataset.trkrow===P.track.id));
 
 function musicSetupUI(){
- const el=$("#msetup");
- if(!showMusicSetup){el.innerHTML="";return}
+ const el=$("#msetup");if(!showMusicSetup){el.innerHTML="";return}
  const spLogged=!!spAuth();
- el.innerHTML=`<div class="card">
-  <h2 style="margin-top:0">Muziekbron instellen</h2>
-  <div class="row">
-   <button class="${P.engine==="spotify"?"on":""}" id="engSp">Spotify Connect</button>
-   <button class="${P.engine==="local"?"on":""}" id="engLoc">Lokale MP3's (offline)</button>
-  </div>
+ el.innerHTML=`<div class="card"><h2 style="margin-top:0">Muziekbron instellen</h2>
+  <div class="row"><button class="${P.engine==="spotify"?"on":""}" id="engSp">Spotify Connect</button><button class="${P.engine==="local"?"on":""}" id="engLoc">Lokale MP3's (offline)</button></div>
   ${P.engine==="spotify"?`
-   <div class="row">
-    <input class="g" id="spCidIn" placeholder="Spotify Client ID" value="${esc(spCid())}">
-    <button class="${spLogged?"ok":"p"}" id="spAuthBtn">${spLogged?"Opnieuw inloggen":"Inloggen met Spotify"}</button>
-    ${spLogged?`<button id="spOutBtn">Uitloggen</button>`:""}
-   </div>
-   <p class="mut" style="margin:4px 0">Redirect URI voor je Spotify Developer App: <code>${esc(spRedirect())}</code></p>
-   ${spLogged?`<div class="row">
-    <select class="g" id="spDevSel">${P.spDevices.length?P.spDevices.map(d=>`<option value="${esc(d.id)}" ${d.id===P.spDeviceId?"selected":""}>${esc(d.name)} (${esc(d.type)})${d.is_active?" ★":""}</option>`).join(""):'<option value="">Geen apparaten gevonden — open Spotify</option>'}</select>
-    <button id="spDevRef">Vernieuw apparaten</button>
-   </div>`:""}
+   <div class="row"><input class="g" id="spCidIn" placeholder="Spotify Client ID" value="${esc(spCid())}"><button class="${spLogged?"ok":"p"}" id="spAuthBtn">${spLogged?"Opnieuw inloggen":"Inloggen met Spotify"}</button>${spLogged?`<button id="spOutBtn">Uitloggen</button>`:""}</div>
+   <p class="mut" style="margin:4px 0">Redirect URI: <code>${esc(spRedirect())}</code></p>
+   ${spLogged?`<div class="row"><select class="g" id="spDevSel">${P.spDevices.length?P.spDevices.map(d=>`<option value="${esc(d.id)}" ${d.id===P.spDeviceId?"selected":""}>${esc(d.name)} (${esc(d.type)})${d.is_active?" ★":""}</option>`).join(""):'<option value="">Geen apparaten — open Spotify</option>'}</select><button id="spDevRef">Vernieuw apparaten</button></div>`:""}
   `:`
-   <div class="row">
-    <button class="p" id="pickFiles">Kies MP3-bestanden</button>
-    <button id="pickDir">Kies map (desktop)</button>
-    <span class="mut">${localFiles.size} bestand(en) geladen</span>
-   </div>
-   <input type="file" id="fFiles" accept="audio/*" multiple hidden>
-   <input type="file" id="fDir" webkitdirectory multiple hidden>
-   <p class="mut" style="margin:4px 0">Bestanden blijven lokaal op dit apparaat en starten direct met een vloeiende fade-out.</p>
-  `}
- </div>`;
-
+   <div class="row"><button class="p" id="pickFiles">Kies MP3-bestanden</button><button id="pickDir">Kies map (desktop)</button><span class="mut">${localFiles.size} bestand(en) geladen</span></div>
+   <input type="file" id="fFiles" accept="audio/*" multiple hidden><input type="file" id="fDir" webkitdirectory multiple hidden>
+  `}</div>`;
  $("#engSp").onclick=()=>{P.engine="spotify";localStorage.setItem("t2k_eng","spotify");musicSetupUI();round()};
  $("#engLoc").onclick=()=>{P.engine="local";localStorage.setItem("t2k_eng","local");musicSetupUI();round()};
  if(P.engine==="spotify"){
@@ -822,141 +629,100 @@ function musicSetupUI(){
   if($("#spDevSel"))$("#spDevSel").onchange=e=>{P.spDeviceId=e.target.value;localStorage.setItem("t2k_sp_dev",P.spDeviceId)};
   if($("#spDevRef"))$("#spDevRef").onclick=spFetchDevices;
  }else{
-  const loadF=fl=>{
-   for(const f of fl){
-    const key=f.name.toLowerCase();
-    if(!localFiles.has(key))localNames.push(f.name);
-    localFiles.set(key,URL.createObjectURL(f));
-   }
-   refreshLocalDatalist();musicSetupUI();round();
-  };
-  $("#pickFiles").onclick=()=>$("#fFiles").click();
-  $("#pickDir").onclick=()=>$("#fDir").click();
-  $("#fFiles").onchange=e=>loadF(e.target.files);
-  $("#fDir").onchange=e=>loadF(e.target.files);
+  const loadF=fl=>{for(const f of fl){const k=f.name.toLowerCase();if(!localFiles.has(k))localNames.push(f.name);localFiles.set(k,URL.createObjectURL(f))}refreshLocalDatalist();musicSetupUI();round()};
+  $("#pickFiles").onclick=()=>$("#fFiles").click();$("#pickDir").onclick=()=>$("#fDir").click();
+  $("#fFiles").onchange=e=>loadF(e.target.files);$("#fDir").onchange=e=>loadF(e.target.files);
  }
 }
 
 // =========================================================================
-// MUZIEKBLOK + GAME DESIGN MODUS PER RONDE
+// MUZIEKBLOK (MET GROEPERING R2=3, R4=2) & QUIZ ONTWERPEN
 // =========================================================================
 function updateTrackField(rNr,id,field,val){
- const list=roundTracks(rNr);
- const idx=list.findIndex(x=>x.id===id);
- if(idx<0)return;
+ const list=roundTracks(rNr),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
  const t=list[idx];
  if(field==="start")t.start=normNumOrNull(val)??0;
  else if(field==="end"||field==="chorus")t[field]=normNumOrNull(val);
  else t[field]=val;
- S.tracksSaved=true;
- save();
+ S.tracksSaved=true;save();
  if(P.track&&P.track.id===id){
-  P.track={...t,round:rNr,nr:idx+1};
-  if(field==="end"&&P.auto&&!P.isChorus){
-   P.stopAt=(t.end!=null&&t.end>P.pos)?t.end:null;
-   syncKaraokeCd(true);
-  }
+  P.track={...t,round:rNr,idx};
+  if(field==="end"&&P.auto&&!P.isChorus){P.stopAt=(t.end!=null&&t.end>P.pos)?t.end:null;syncKaraokeCd(true)}
   syncPlayerUI();
  }
 }
 
+function renderGrouped(rNr,list,renderItem){
+ const gr=GRP[rNr];
+ if(!gr)return list.map((t,idx)=>renderItem(t,idx,idx+1)).join("");
+ let html="";
+ for(let start=0;start<list.length;start+=gr.n){
+  const gi=Math.floor(start/gr.n)+1,chunk=list.slice(start,start+gr.n);
+  html+=`<div class="tgrp"><div class="tgrp-h"><span>${gr.l} ${gi}</span><small>${chunk.length}/${gr.n} nummers</small></div>`+
+   chunk.map((t,j)=>renderItem(t,start+j,j+1)).join("")+`</div>`;
+ }
+ return html;
+}
+
 function renderTracksBlock(rNr){
- const list=roundTracks(rNr);
+ const list=roundTracks(rNr),gr=GRP[rNr];
  if(!designMode){
-  if(!list.length){
-   return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen nummers ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ Nummers toevoegen</button></div></div>`;
-  }
-  const rows=list.map((t,idx)=>{
-   const ok=hasSource(t);
-   const act=P.track&&P.track.id===t.id;
+  if(!list.length)return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen nummers ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ Nummers toevoegen</button></div></div>`;
+  const body=renderGrouped(rNr,list,(t,idx,dispNr)=>{
+   const ok=hasSource(t),act=P.track&&P.track.id===t.id;
    const span=t.end!=null?`${fmt(t.start||0)} – ${fmt(t.end)}`:`vanaf ${fmt(t.start||0)} (doorlopend)`;
    return `<div class="trk ${act?"act":""}" data-trkrow="${esc(t.id)}">
-    <span class="tn">${idx+1}</span>
-    <div class="ti"><span class="dot ${ok?"ok":""}" title="${ok?"Klaar om af te spelen":"Bron nog niet ingesteld"}"></span><b>${esc(t.title||"Naamloos nummer")}</b><small>${span}${t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
+    <span class="tn">${dispNr}</span>
+    <div class="ti"><span class="dot ${ok?"ok":""}"></span><b>${esc(t.title||"Naamloos nummer")}</b><small>${span}${t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
     <button class="sm p" data-play="${rNr}:${esc(t.id)}">▶ Start</button>
     ${t.chorus!=null?`<button class="sm" data-chorus="${rNr}:${esc(t.id)}">🎤 Refrein</button>`:""}
    </div>`;
-  }).join("");
-  return `<div class="card">
-   <div class="row" style="margin:0">
-    <b class="g">🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})</b>
-    <button class="sm" data-enter-design="1">✏ Bewerken</button>
-    <button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button>
-   </div>
-   ${showTracks?`<div class="trk-list">${rows}</div>`:""}
-  </div>`;
+  });
+  return `<div class="card"><div class="row" style="margin:0"><b class="g">🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})</b><button class="sm" data-enter-design="1">✏ Bewerken</button><button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button></div>${showTracks?`<div class="trk-list">${body}</div>`:""}</div>`;
  }
 
- const rows=list.map((t,idx)=>{
-  const ok=hasSource(t);
-  const act=P.track&&P.track.id===t.id;
+ const body=renderGrouped(rNr,list,(t,idx,dispNr)=>{
+  const ok=hasSource(t),act=P.track&&P.track.id===t.id;
   return `<div class="dtrk ${act?"act":""}" data-trkrow="${esc(t.id)}">
    <div class="row" style="margin:0">
-    <span class="tn" style="font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:22px">#${idx+1}</span>
-    <span class="dot ${ok?"ok":""}" title="${ok?"Klaar":"Geen bron"}"></span>
+    <span class="tn" style="font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:22px">#${dispNr}</span>
+    <span class="dot ${ok?"ok":""}"></span>
     <input class="g" placeholder="Artiest - Titel (spiekbriefje)" value="${esc(t.title)}" data-df="${rNr}:${esc(t.id)}:title">
-    <button class="xs p" data-play="${rNr}:${esc(t.id)}" title="Test fragment">▶</button>
-    <button class="xs" data-mv="${rNr}:${esc(t.id)}:-1" ${idx===0?"disabled":""} title="Omhoog">↑</button>
-    <button class="xs" data-mv="${rNr}:${esc(t.id)}:1" ${idx===list.length-1?"disabled":""} title="Omlaag">↓</button>
-    <button class="xs" data-deltrk="${rNr}:${esc(t.id)}" title="Verwijder">✕</button>
+    <button class="xs p" data-play="${rNr}:${esc(t.id)}" title="Test">▶</button>
+    <button class="xs" data-mv="${rNr}:${esc(t.id)}:-1" ${idx===0?"disabled":""}>↑</button>
+    <button class="xs" data-mv="${rNr}:${esc(t.id)}:1" ${idx===list.length-1?"disabled":""}>↓</button>
+    <button class="xs" data-deltrk="${rNr}:${esc(t.id)}">✕</button>
    </div>
    <div class="dgrid">
-    <div class="dfld">
-     <label>Spotify-link of URI</label>
-     <input placeholder="https://open.spotify.com/track/..." value="${esc(t.uri)}" data-df="${rNr}:${esc(t.id)}:uri">
-    </div>
-    <div class="dfld">
-     <label>Lokale MP3-bestandsnaam (optioneel)</label>
-     <input list="localFilesList" placeholder="bijv. r${rNr}-0${idx+1}.mp3" value="${esc(t.file)}" data-df="${rNr}:${esc(t.id)}:file">
-    </div>
+    <div class="dfld"><label>Spotify-link of URI</label><input placeholder="https://open.spotify.com/track/..." value="${esc(t.uri)}" data-df="${rNr}:${esc(t.id)}:uri"></div>
+    <div class="dfld"><label>Lokale MP3 (optioneel)</label><input list="localFilesList" placeholder="bijv. r${rNr}-0${idx+1}.mp3" value="${esc(t.file)}" data-df="${rNr}:${esc(t.id)}:file"></div>
    </div>
    <div class="dtimes">
-    <div class="dfld">
-     <label>Start (sec)</label>
-     <div class="dfld-in">
-      <input type="number" step="0.5" min="0" value="${t.start??0}" data-df="${rNr}:${esc(t.id)}:start">
-      <button class="xs" data-cap="${rNr}:${esc(t.id)}:start" title="Zet starttijd op huidige positie">= nu</button>
-     </div>
-    </div>
-    <div class="dfld">
-     <label>Auto-stop (sec, leeg=door)</label>
-     <div class="dfld-in">
-      <input type="number" step="0.5" min="0" placeholder="—" value="${t.end??""}" data-df="${rNr}:${esc(t.id)}:end">
-      <button class="xs" data-cap="${rNr}:${esc(t.id)}:end" title="Zet auto-stop op huidige positie">= nu</button>
-     </div>
-    </div>
-    <div class="dfld">
-     <label>Refrein (sec, optioneel)</label>
-     <div class="dfld-in">
-      <input type="number" step="0.5" min="0" placeholder="—" value="${t.chorus??""}" data-df="${rNr}:${esc(t.id)}:chorus">
-      <button class="xs" data-cap="${rNr}:${esc(t.id)}:chorus" title="Zet refrein op huidige positie">= nu</button>
-     </div>
-    </div>
+    <div class="dfld"><label>Start (sec)</label><div class="dfld-in"><input type="number" step="0.5" min="0" value="${t.start??0}" data-df="${rNr}:${esc(t.id)}:start"><button class="xs" data-cap="${rNr}:${esc(t.id)}:start">= nu</button></div></div>
+    <div class="dfld"><label>Auto-stop (sec, leeg=door)</label><div class="dfld-in"><input type="number" step="0.5" min="0" placeholder="—" value="${t.end??""}" data-df="${rNr}:${esc(t.id)}:end"><button class="xs" data-cap="${rNr}:${esc(t.id)}:end">= nu</button></div></div>
+    <div class="dfld"><label>Refrein (sec, optioneel)</label><div class="dfld-in"><input type="number" step="0.5" min="0" placeholder="—" value="${t.chorus??""}" data-df="${rNr}:${esc(t.id)}:chorus"><button class="xs" data-cap="${rNr}:${esc(t.id)}:chorus">= nu</button></div></div>
    </div>
   </div>`;
- }).join("");
-
+ });
  return `<div class="card design-card">
-  <div class="row" style="margin:0">
-   <b class="g" style="color:var(--gold)">🛠 Quiz ontwerpen — Ronde ${rNr}</b>
-   <button class="sm" data-exptrk="1">⬇ Backup</button>
-   <button class="sm" data-imptrk="1">⬆ Herstel</button>
-   <button class="sm gold" data-exit-design="1">✓ Klaar</button>
+  <div class="row" style="margin:0"><b class="g" style="color:var(--gold)">🛠 Quiz ontwerpen — Ronde ${rNr}</b><button class="sm" data-exptrk="1">⬇ Backup</button><button class="sm" data-imptrk="1">⬆ Herstel</button><button class="sm gold" data-exit-design="1">✓ Klaar</button></div>
+  <p class="mut" style="margin:6px 0">${gr?`Nummers worden automatisch gegroepeerd per ${gr.n} (${gr.l} 1, ${gr.l} 2, ...). `:""}Zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> voor de exacte tijdcode.</p>
+  <div class="trk-list">${body||'<div class="mut">Nog geen nummers in deze ronde.</div>'}</div>
+  <div class="row" style="margin-top:10px">
+   <button class="p" data-addtrk="${rNr}:1">+ Nummer toevoegen</button>
+   ${gr?`<button data-addtrk="${rNr}:${gr.n}">+ ${gr.l} (${gr.n} nummers)</button>`:""}
   </div>
-  <p class="mut" style="margin:6px 0">Tip: zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> op het moment dat het fragment moet stoppen. Alles wordt direct gesynchroniseerd.</p>
-  <div class="trk-list">${rows||'<div class="mut">Nog geen nummers in deze ronde.</div>'}</div>
-  <div class="row" style="margin-top:10px"><button class="p" data-addtrk="${rNr}">+ Nummer toevoegen</button></div>
  </div>`;
 }
 
 // =========================================================================
-// RONDES & LIVE SCHERM + KARAOKE AFTELSCHERM
+// RONDES, LIVE SCHERM & KARAOKE AFTELKLOK
 // =========================================================================
 function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
- const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje: volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Een geplaatst blok verdwijnt bovenaan. Gedeelde plek? Zet \"Gedeelde plek\" aan, dan blijven de blokken staan. Tik op een geplaatst blok bij een team om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
+ const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje (3 nummers): volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Gedeelde plek? Zet \"Gedeelde plek\" aan. Tik op een geplaatst blok om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
  h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button></div>`;
  h+=renderTracksBlock(cur);
@@ -981,169 +747,114 @@ function round(){
  el.querySelectorAll("[data-chorus]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.chorus.split(":");startTrack(+rn,id,true)});
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
-
  el.querySelectorAll("[data-df]").forEach(inp=>inp.oninput=()=>{
-  const [rn,id,field]=inp.dataset.df.split(":");
-  updateTrackField(+rn,id,field,inp.value);
-  if(field==="uri"||field==="file"){
-   const t=roundTracks(+rn).find(x=>x.id===id);
-   const dot=inp.closest(".dtrk")?.querySelector(".dot");
-   if(dot&&t)dot.classList.toggle("ok",hasSource(t));
-  }
+  const [rn,id,field]=inp.dataset.df.split(":");updateTrackField(+rn,id,field,inp.value);
+  if(field==="uri"||field==="file"){const t=roundTracks(+rn).find(x=>x.id===id),dot=inp.closest(".dtrk")?.querySelector(".dot");if(dot&&t)dot.classList.toggle("ok",hasSource(t))}
  });
  el.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{
   const [rn,id,field]=b.dataset.cap.split(":");
   if(!P.track||P.track.id!==id){setPMsg("Start eerst dit nummer om de huidige tijd over te nemen.");return}
-  const sec=Math.round(P.pos*10)/10;
-  updateTrackField(+rn,id,field,sec);
-  const inp=el.querySelector(`[data-df="${rn}:${id}:${field}"]`);
-  if(inp)inp.value=sec;
+  const sec=Math.round(P.pos*10)/10;updateTrackField(+rn,id,field,sec);
+  const inp=el.querySelector(`[data-df="${rn}:${id}:${field}"]`);if(inp)inp.value=sec;
   setPMsg(`${field==="start"?"Start":field==="end"?"Auto-stop":"Refrein"} gezet op ${fmt(sec)} (${sec}s)`);
  });
  el.querySelectorAll("[data-addtrk]").forEach(b=>b.onclick=()=>{
-  const rn=+b.dataset.addtrk;
-  roundTracks(rn).push({id:uid(),title:"",uri:"",file:"",start:0,end:rn===1?15:null,chorus:null});
+  const [rn,cnt]=b.dataset.addtrk.split(":").map(Number);
+  for(let k=0;k<cnt;k++)roundTracks(rn).push({id:uid(),title:"",uri:"",file:"",start:0,end:rn===1?15:null,chorus:null});
   S.tracksSaved=true;save();round();
  });
- el.querySelectorAll("[data-deltrk]").forEach(b=>b.onclick=()=>{
-  const [rn,id]=b.dataset.deltrk.split(":");
-  const list=roundTracks(+rn);
-  const idx=list.findIndex(x=>x.id===id);
-  if(idx>=0){list.splice(idx,1);S.tracksSaved=true;save();round()}
- });
- el.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{
-  const [rn,id,dir]=b.dataset.mv.split(":");
-  const list=roundTracks(+rn);
-  const idx=list.findIndex(x=>x.id===id),ni=idx+ +dir;
-  if(idx>=0&&ni>=0&&ni<list.length){[list[idx],list[ni]]=[list[ni],list[idx]];S.tracksSaved=true;save();round()}
- });
- el.querySelectorAll("[data-exptrk]").forEach(b=>b.onclick=()=>{
-  const blob=new Blob([JSON.stringify(S.tracks,null,2)],{type:"application/json"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download="top2000-nummers.json";a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- });
+ el.querySelectorAll("[data-deltrk]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.deltrk.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id);if(i>=0){l.splice(i,1);S.tracksSaved=true;save();round()}});
+ el.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [rn,id,dir]=b.dataset.mv.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id),ni=i+ +dir;if(i>=0&&ni>=0&&ni<l.length){[l[i],l[ni]]=[l[ni],l[i]];S.tracksSaved=true;save();round()}});
+ el.querySelectorAll("[data-exptrk]").forEach(b=>b.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.tracks,null,2)],{type:"application/json"}));a.download="top2000-nummers.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
  el.querySelectorAll("[data-imptrk]").forEach(b=>b.onclick=()=>$("#impTracksFile").click());
 }
 
 function renderLive(){
- const el=$("#livev");
- const pr=pubRounds();
- const ord=S.teams.map((_,i)=>i).sort((a,b)=>totalPub(b)-totalPub(a));
+ const el=$("#livev"),pr=pubRounds(),ord=S.teams.map((_,i)=>i).sort((a,b)=>totalPub(b)-totalPub(a));
  let rank=0,prev=null;
- el.innerHTML=(pr.length?"":'<div class="card"><p>De quiz begint zo! De scores verschijnen na de eerste ronde.</p></div>')+ord.map((i,pos)=>{const t=totalPub(i);if(t!==prev){rank=pos+1;prev=t}
-  const first=pr.length>0&&rank===1&&t>0;
-  return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${pr.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`}).join("");
+ el.innerHTML=(pr.length?"":'<div class="card"><p>De quiz begint zo! De scores verschijnen na de eerste ronde.</p></div>')+ord.map((i,pos)=>{
+  const t=totalPub(i);if(t!==prev){rank=pos+1;prev=t}const first=pr.length>0&&rank===1&&t>0;
+  return `<div class="lr ${first?"first":""}"><div class="rk">${first?"\u{1F451}":rank}</div><div><div class="nm">${esc(S.teams[i])}</div><div class="rs">${pr.map(r=>`R${r.n}: ${pts(i,r.n)}`).join(" \u00b7 ")}</div></div><div class="pt">${t}<small>pt</small></div></div>`;
+ }).join("");
 }
 
 let lastCdKey="";
 function renderCountdown(){
- const ov=$("#cdov");
- if(!ov)return;
- const cd=S.cd;
- if(!viewLive||!cd||!cd.stopAtTs){
-  ov.hidden=true;lastCdKey="";return;
- }
- const rem=(cd.stopAtTs-Date.now())/1000;
- if(rem>5||rem<=-3.5){
-  ov.hidden=true;lastCdKey="";return;
- }
+ const ov=$("#cdov"),cd=S.cd;
+ if(!viewLive||!cd||!cd.stopAtTs){ov.hidden=true;lastCdKey="";return}
+ const rem=(cd.stopAtTs-serverNow())/1000;
+ if(rem>5||rem<=-3.5){ov.hidden=true;lastCdKey="";return}
  ov.hidden=false;
- const isZero=rem<=0;
- ov.classList.toggle("zero",isZero);
- const digit=isZero?"0":String(Math.min(5,Math.max(1,Math.ceil(rem))));
- const key=cd.id+":"+digit;
+ const isZero=rem<=0;ov.classList.toggle("zero",isZero);
+ const digit=isZero?"0":String(Math.min(5,Math.max(1,Math.ceil(rem)))),key=cd.id+":"+digit;
  if(key!==lastCdKey){
-  lastCdKey=key;
-  const numEl=$("#cdNum");
-  numEl.textContent=digit;
-  numEl.classList.remove("pop");
-  void numEl.offsetWidth;
-  numEl.classList.add("pop");
+  lastCdKey=key;const nEl=$("#cdNum");nEl.textContent=digit;nEl.classList.remove("pop");void nEl.offsetWidth;nEl.classList.add("pop");
   $("#cdTop").textContent=isZero?"Muziek uit!":"Karaoke · muziek stopt over";
-  $("#cdBot").textContent=isZero?"🎤 Zing door!":"Geef het alles wat je hebt!";
+  $("#cdBot").textContent=isZero?"🎤 Zing door!":"Hou de maat vast...";
  }
- const pct=isZero?0:Math.max(0,Math.min(100,(rem/5)*100));
- $("#cdBar").style.width=pct+"%";
+ $("#cdBar").style.width=(isZero?0:Math.max(0,Math.min(100,(rem/5)*100)))+"%";
 }
 setInterval(()=>{if(viewLive)renderCountdown()},50);
 
 // =========================================================================
-// VOLLEDIG SCHERM & WAKE LOCK
+// VOLLEDIG SCHERM, WAKE LOCK & PINCODE
 // =========================================================================
 const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function syncFsUI(){
- $("#fs").hidden=!viewLive;
- $("#fs").textContent=isFs()?"Sluit volledig scherm":"Volledig scherm";
- $("#back").hidden=!viewLive||isFs();
-}
+const syncFsUI=()=>{$("#fs").hidden=!viewLive;$("#fs").textContent=isFs()?"Sluit volledig scherm":"Volledig scherm"};
 async function manageWakeLock(on){
- try{
-  if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.onrelease=()=>{wakeLock=null}}
-  else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}
- }catch(e){}
+ try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.onrelease=()=>{wakeLock=null}}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}
+}
+
+function tryUnlock(){
+ const val=$("#pinIn").value.trim();
+ if(val===HOST_PIN){
+  unlocked=true;try{localStorage.setItem("t2k_pin_ok",HOST_PIN)}catch(e){}
+  $("#pinIn").value="";$("#pinErr").textContent="";render();
+ }else{
+  $("#pinErr").textContent="Onjuiste pincode";$("#pinIn").value="";$("#pinIn").focus();
+ }
 }
 
 function render(){
- $("#host").hidden=viewLive;$("#livev").hidden=!viewLive;
+ const showLock=!viewLive&&!unlocked,showHost=!viewLive&&unlocked;
+ $("#lock").hidden=!showLock;$("#host").hidden=!showHost;$("#livev").hidden=!viewLive;
  $("#main").classList.toggle("live-wide",viewLive);
  $("#designb").classList.toggle("gold",designMode);
  document.querySelector(".sub").textContent=viewLive?"Live score":"Kerstdiner quiz";
- syncFsUI();
- manageWakeLock(viewLive);
+ syncFsUI();manageWakeLock(viewLive);
  if(viewLive){renderLive();renderCountdown()}
- else{$("#cdov").hidden=true;board();round();teamsUI();musicSetupUI();syncPlayerUI()}
+ else if(showHost){$("#cdov").hidden=true;board();round();teamsUI();musicSetupUI();syncPlayerUI()}
+ else{$("#cdov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
 }
-function goLive(v){viewLive=v;try{location.hash=v?"live":""}catch(e){}render()}
 
 // Knoppen koppelen
+$("#pinBtn").onclick=tryUnlock;
+$("#pinIn").onkeydown=e=>{if(e.key==="Enter")tryUnlock()};
+$("#pinLive").onclick=()=>{location.hash="live"};
+$("#lockbtn").onclick=()=>{unlocked=false;try{localStorage.removeItem("t2k_pin_ok")}catch(e){}render()};
 $("#big").onclick=()=>{document.body.classList.toggle("big");$("#big").classList.toggle("on")};
 $("#teamsb").onclick=()=>{showTeams=!showTeams;teamsUI()};
 $("#designb").onclick=()=>{designMode=!designMode;$("#designb").classList.toggle("gold",designMode);round()};
 $("#musicb").onclick=()=>{showMusicSetup=!showMusicSetup;musicSetupUI();if(showMusicSetup&&P.engine==="spotify"&&spAuth())spFetchDevices()};
 $("#livebtn").onclick=()=>window.open(location.pathname+"#live","t2k_live");
-$("#copylive").onclick=async e=>{
- const url=location.origin+location.pathname+"#live";
- try{await navigator.clipboard.writeText(url);e.target.textContent="Live-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer live-link",2000)}
- catch{prompt("Kopieer deze live-link:",url)}
-};
-$("#back").onclick=()=>goLive(false);
-$("#fs").onclick=()=>{
- try{
-  if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);
-  else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement);
- }catch(e){}
-};
+$("#copylive").onclick=async e=>{const u=location.origin+location.pathname+"#live";try{await navigator.clipboard.writeText(u);e.target.textContent="Live-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer live-link",2000)}catch{prompt("Kopieer deze live-link:",u)}};
+$("#fs").onclick=()=>{try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)}catch(e){}};
 $("#reset").onclick=e=>{
- if(e.target.dataset.a){
-  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null};
-  save(true);board();round();
-  e.target.textContent="Alles wissen";delete e.target.dataset.a;
- }else{
-  e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)";
- }
+ if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null};save(true);board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}
+ else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)"}
 };
 $("#impTracksFile").onchange=async e=>{
  const f=e.target.files?.[0];e.target.value="";if(!f)return;
- try{
-  const parsed=JSON.parse(await f.text());
-  S.tracks=normTracks(parsed);S.tracksSaved=true;save();round();
-  setPMsg("Nummers hersteld uit backup ✓");
- }catch{setPMsg("Ongeldig JSON-bestand.")}
+ try{S.tracks=normTracks(JSON.parse(await f.text()));S.tracksSaved=true;save();round();setPMsg("Nummers hersteld uit backup ✓")}catch{setPMsg("Ongeldig JSON-bestand.")}
 };
 
-// Spelerbalk knoppen
-$("#pMode").onclick=toggleAuto;
-$("#pPlay").onclick=togglePlay;
-$("#pStop").onclick=()=>stopNow(true,false);
-$("#pBack").onclick=()=>seekTo(P.pos-5);
-$("#pFwd").onclick=()=>seekTo(P.pos+5);
-$("#pExt").onclick=()=>extendStop(5);
-$("#pCont").onclick=letRun;
+// Spelerbalk
+$("#pMode").onclick=toggleAuto;$("#pPlay").onclick=togglePlay;$("#pStop").onclick=()=>stopNow(true,false);
+$("#pBack").onclick=()=>seekTo(P.pos-5);$("#pFwd").onclick=()=>seekTo(P.pos+5);
+$("#pExt").onclick=()=>extendStop(5);$("#pCont").onclick=letRun;
 $("#pChorus").onclick=()=>{if(P.track)startTrack(P.track.round,P.track.id,true)};
 $("#pSeek").oninput=e=>{P.seeking=true;$("#pTime").textContent=fmt(+e.target.value)};
 $("#pSeek").onchange=e=>{P.seeking=false;seekTo(+e.target.value)};
-
 document.addEventListener("fullscreenchange",syncFsUI);
 document.addEventListener("webkitfullscreenchange",syncFsUI);
 
@@ -1155,12 +866,9 @@ async function init(){
  await spHandleCallback();
  if(fbOn){
   $("#sync").textContent="Verbinden met het live scherm...";
-  fbPoll();
-  let pollTick=0;
-  setInterval(()=>{pollTick++;if(viewLive||pollTick%2===0)fbPoll()},1000);
- }else{
-  $("#sync").textContent="Alleen opgeslagen op dit apparaat";
- }
+  syncClock();fbPoll();
+  let t=0;setInterval(()=>{t++;if(viewLive||t%2===0)fbPoll()},1000);
+ }else{$("#sync").textContent="Alleen opgeslagen op dit apparaat"}
  render();
 }
 init();

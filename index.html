@@ -145,7 +145,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 <script>
 const $=s=>document.querySelector(s);
 window.addEventListener("error",e=>{const el=$("#sync");if(el)el.textContent="Fout in script: "+e.message});
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"\x26"+({"&":"amp;","<":"lt;",">":"gt;",'"':"quot;","'":"#39;"}[c]));
 const fmt=s=>{if(!Number.isFinite(s)||s<0)return "0:00";const m=Math.floor(s/60),r=Math.floor(s%60);return `${m}:${r<10?"0":""}${r}`};
 const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
 

@@ -46,12 +46,11 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .sub{font-family:Oswald,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-size:.95rem}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.6;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 130px 80px,#fff,transparent),radial-gradient(3px 3px at 210px 150px,#fff,transparent),radial-gradient(1.5px 1.5px at 70px 195px,#fff,transparent);background-size:240px 240px;animation:fall 16s linear infinite}
 @keyframes fall{to{background-position:0 240px}}@keyframes tw{from{opacity:.65}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.snow,.lights{animation:none}}
 .big .logo{font-size:4rem}
-.lr{position:relative;will-change:transform;display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.lr{position:relative;will-change:transform;display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:background .85s ease,border-color .85s ease}
 .lr.first{background:linear-gradient(90deg,rgba(228,0,43,.5),var(--card));border-left-color:var(--gold)}
-.lr.bump{animation:lrbump .9s ease-out}
-@keyframes lrbump{0%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(255,210,74,.65)}100%{box-shadow:0 4px 14px rgba(0,0,0,.45)}}
+.lr.bump{animation:lrbump 1.4s ease-out}
+@keyframes lrbump{0%{box-shadow:0 0 0 2px var(--gold),0 0 28px rgba(255,210,74,.65)}100%{box-shadow:0 4px 14px rgba(0,0,0,.45)}}
 .lr .rk{font-family:Anton,Impact,sans-serif;font-size:2.6rem;color:var(--gold);text-align:center}
 .lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
 .lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
@@ -81,19 +80,22 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 
 /* Buzzer hints-overlay op live scherm */
 .bzov{position:fixed;inset:0;z-index:45;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:28px 22px 64px;background:radial-gradient(ellipse at 50% -10%,rgba(110,12,30,.97) 0,rgba(14,5,8,.98) 65%);backdrop-filter:blur(6px)}
+.bzov.show{animation:bzfade .55s ease-out both}
+@keyframes bzfade{0%{opacity:0}100%{opacity:1}}
 .bz-in{width:min(980px,100%);margin:auto}
-.bz-head{text-align:center;margin-bottom:20px}
+.bz-head{text-align:center;margin-bottom:20px;will-change:transform}
 .bz-kicker{font-family:Oswald,sans-serif;font-size:clamp(1rem,2.2vw,1.4rem);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .bz-title{font-family:Anton,Impact,sans-serif;font-size:clamp(2.2rem,5.5vw,4rem);letter-spacing:.04em;text-transform:uppercase;line-height:1.05;margin:4px 0}
 .bz-sub{color:var(--mut);font-size:clamp(1rem,2vw,1.3rem);letter-spacing:.08em;text-transform:uppercase}
 .bz-list{display:flex;flex-direction:column;gap:14px}
-.bz-hint{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:16px 22px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.bz-hint{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:16px 22px;box-shadow:0 6px 22px rgba(0,0,0,.5);transition:background .8s ease,border-color .8s ease;will-change:transform}
 .bz-hint.latest{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(228,0,43,.32),var(--card))}
-.bz-hint.new{animation:bzin .45s cubic-bezier(.22,1,.36,1)}
-@keyframes bzin{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:none}}
+.bz-hint.new{animation:bzin .85s cubic-bezier(.16,1,.3,1) both}
+@keyframes bzin{0%{opacity:0;transform:translateY(34px) scale(.96)}100%{opacity:1;transform:none}}
 .bz-nr{font-family:Anton,Impact,sans-serif;font-size:clamp(1.8rem,3.6vw,2.8rem);color:var(--gold);min-width:1.4em;text-align:center;line-height:1}
 .bz-txt{font-size:clamp(1.35rem,3vw,2.35rem);line-height:1.25;overflow-wrap:anywhere}
-.bz-ans{margin-top:22px;text-align:center;padding:20px 24px;border-radius:16px;background:linear-gradient(135deg,var(--gold),#ffae00);color:#1a0508;box-shadow:0 10px 32px rgba(255,210,74,.38);animation:cdpop .4s cubic-bezier(.2,1.4,.4,1)}
+.bz-ans{margin-top:22px;text-align:center;padding:20px 24px;border-radius:16px;background:linear-gradient(135deg,var(--gold),#ffae00);color:#1a0508;box-shadow:0 10px 32px rgba(255,210,74,.38);animation:bzans .85s cubic-bezier(.16,1,.3,1) both}
+@keyframes bzans{0%{opacity:0;transform:translateY(28px) scale(.94)}100%{opacity:1;transform:none}}
 .bz-ans small{display:block;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.25em;text-transform:uppercase;font-size:clamp(.9rem,1.8vw,1.15rem);opacity:.8}
 .bz-ans b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(2rem,5vw,3.8rem);line-height:1.08;letter-spacing:.03em;text-transform:uppercase;margin-top:4px}
 .bh-prev{display:flex;flex-direction:column;gap:4px;margin:8px 0;padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--bd)}
@@ -101,6 +103,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .bh-row.vis{color:#fff;background:rgba(228,0,43,.22)}
 .bh-row.nxt{color:var(--gold)}
 .bh-row.hid{color:var(--mut);opacity:.65}
+@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.lr.bump{animation:none!important}}
 
 /* Muziekspeler, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -352,7 +355,7 @@ function board(){
   const dy=ot-tr.getBoundingClientRect().top;
   if(Math.abs(dy)>0.5){tr.style.transition="none";tr.style.transform=`translateY(${dy}px)`;mv.push(tr)}
  });
- if(mv.length){void $("#board").offsetHeight;requestAnimationFrame(()=>mv.forEach(tr=>{tr.style.transition="transform .55s cubic-bezier(.22,1,.36,1)";tr.style.transform=""}))}
+ if(mv.length){void $("#board").offsetHeight;requestAnimationFrame(()=>mv.forEach(tr=>{tr.style.transition="transform .9s cubic-bezier(.16,1,.3,1)";tr.style.transform=""}))}
 }
 function teamsUI(){
  const el=$("#teams");if(!showTeams){el.innerHTML="";return}
@@ -415,8 +418,10 @@ function stepBuzzer(delta){
 function toggleBuzzAnswer(){
  if(!S.buzz)return;
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);if(idx<0)return;
- S.buzz=buildBuzzObj(list[idx],idx,S.buzz.shown,!S.buzz.reveal);
+ const t=list[idx],nextRev=!S.buzz.reveal;
+ S.buzz=buildBuzzObj(t,idx,S.buzz.shown,nextRev);
  save(true);round();
+ if(nextRev&&hasSource(t))startTrack(6,t.id,t.chorus!=null);
 }
 function stopBuzzer(){
  if(!S.buzz)return;
@@ -756,6 +761,10 @@ function renderBuzzerControl(){
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);
  const t=idx>=0?list[idx]:null,allH=t?cleanHints(t):(S.buzz.hints||[]);
  const shown=S.buzz.shown||0,total=allH.length;
+ const hasMus=!!(t&&hasSource(t));
+ const revLabel=S.buzz.reveal
+  ?"✓ Antwoord zichtbaar (verberg)"
+  :(hasMus?(t.chorus!=null?"👁 Toon antwoord + 🎤 refrein":"👁 Toon antwoord + ▶ muziek"):"👁 Toon antwoord");
  const preview=allH.map((h,i)=>{
   const cls=i<shown?"vis":(i===shown?"nxt":"hid");
   const icon=i<shown?"✓":(i===shown?"→":"·");
@@ -770,9 +779,7 @@ function renderBuzzerControl(){
   <div class="row" style="margin:6px 0 0">
    <button class="sm" data-bzstep="-1" ${shown<=0?"disabled":""}>← Vorige</button>
    <button class="sm p" data-bzstep="1" ${shown>=total?"disabled":""}>+ Volgende hint${shown<total?` (${shown+1}/${total})`:""}</button>
-   <button class="sm ${S.buzz.reveal?"ok":"gold"}" data-bzrev="1">${S.buzz.reveal?"✓ Antwoord zichtbaar (verberg)":"👁 Toon antwoord"}</button>
-   ${t&&hasSource(t)?`<button class="sm" data-play="6:${esc(t.id)}">▶ Muziek</button>`:""}
-   ${t&&t.chorus!=null?`<button class="sm" data-chorus="6:${esc(t.id)}">🎤 Refrein</button>`:""}
+   <button class="sm ${S.buzz.reveal?"ok":"gold"}" data-bzrev="1">${revLabel}</button>
    <button class="sm" data-bzstop="1">✕ Terug naar scorebord</button>
   </div>
  </div>`;
@@ -833,7 +840,7 @@ Hint 3: Staat bijna elk jaar op nummer 1..." data-df="${rNr}:${esc(t.id)}:hints"
  });
  return `<div class="card design-card">
   <div class="row" style="margin:0"><b class="g" style="color:var(--gold)">🛠 Quiz ontwerpen — Ronde ${rNr}</b><button class="sm" data-exptrk="1">⬇ Backup</button><button class="sm" data-imptrk="1">⬆ Herstel</button><button class="sm gold" data-exit-design="1">✓ Klaar</button></div>
-  <p class="mut" style="margin:6px 0">${isR6?"Vul per raadsel het antwoord en de hints (1 per regel) in. Tijdens het spelen klik je op <b>Op scherm</b> om hints één voor één te tonen. ":gr?`Nummers worden automatisch gegroepeerd per ${gr.n} (${gr.l} 1, ${gr.l} 2, ...). `:""}Zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> voor exacte tijdcodes.</p>
+  <p class="mut" style="margin:6px 0">${isR6?"Vul per raadsel het antwoord en de hints (1 per regel) in. Tijdens het spelen start 'Toon antwoord' meteen ook de muziek/het refrein. ":gr?`Nummers worden automatisch gegroepeerd per ${gr.n} (${gr.l} 1, ${gr.l} 2, ...). `:""}Zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> voor exacte tijdcodes.</p>
   <div class="trk-list">${body||`<div class="mut">Nog geen ${isR6?"raadsels":"nummers"} in deze ronde.</div>`}</div>
   <div class="row" style="margin-top:10px">
    <button class="p" data-addtrk="${rNr}:1">+ ${isR6?"Raadsel":"Nummer"} toevoegen</button>
@@ -843,7 +850,7 @@ Hint 3: Staat bijna elk jaar op nummer 1..." data-df="${rNr}:${esc(t.id)}:hints"
 }
 
 // =========================================================================
-// RONDES, LIVE SCHERM (MET FLIP-ANIMATIE), BUZZER & KARAOKE
+// RONDES, LIVE SCHERM (SOEPELE FLIP-ANIMATIES), BUZZER & KARAOKE
 // =========================================================================
 function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
@@ -910,9 +917,9 @@ const liveAnim=new Map();
 function animPts(el,from,to){
  if(from===to){el.textContent=to;return}
  if(liveAnim.has(el))cancelAnimationFrame(liveAnim.get(el));
- const t0=performance.now(),dur=650;
+ const t0=performance.now(),dur=1100;
  const step=now=>{
-  const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+  const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3.5);
   el.textContent=Math.round(from+(to-from)*e);
   if(p<1)liveAnim.set(el,requestAnimationFrame(step));
   else{el.textContent=to;liveAnim.delete(el)}
@@ -930,7 +937,7 @@ function renderLive(){
  }
  const oldTop=new Map(),rows=new Map();
  listEl.querySelectorAll(".lr[data-ti]").forEach(r=>{const id=+r.dataset.ti;oldTop.set(id,r.getBoundingClientRect().top);rows.set(id,r)});
- rows.forEach(r=>{r.style.transition="none";r.style.transform=""});
+ rows.forEach(r=>{clearTimeout(r._zt);r.style.transition="none";r.style.transform=""});
  emptyEl.hidden=pr.length>0;
  const active=new Set(ord);
  rows.forEach((r,id)=>{if(!active.has(id))r.remove()});
@@ -961,32 +968,96 @@ function renderLive(){
  });
  if(moving.length){
   void listEl.offsetHeight;
-  requestAnimationFrame(()=>moving.forEach(r=>{r.style.transition="transform .75s cubic-bezier(.22,1,.36,1)";r.style.transform="";clearTimeout(r._zt);r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},800)}));
+  requestAnimationFrame(()=>moving.forEach(r=>{
+   r.style.transition="transform 1.15s cubic-bezier(.16,1,.3,1), background .85s ease, border-color .85s ease";
+   r.style.transform="";
+   clearTimeout(r._zt);
+   r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},1200);
+  }));
  }
 }
 
 let lastBuzzSig="",lastBuzzId="",lastBuzzShown=0;
 function renderBuzzer(){
  const ov=$("#bzov"),b=S.buzz;
- if(!viewLive||!b){ov.hidden=true;lastBuzzSig="";lastBuzzId="";lastBuzzShown=0;return}
+ if(!viewLive||!b){ov.hidden=true;ov.classList.remove("show");lastBuzzSig="";lastBuzzId="";lastBuzzShown=0;return}
+ const wasHidden=ov.hidden;
  ov.hidden=false;
+ if(wasHidden){ov.classList.remove("show");void ov.offsetWidth;ov.classList.add("show")}
  const hs=Array.isArray(b.hints)?b.hints:[];
  const sig=JSON.stringify([b.id,b.nr,b.shown,b.total,hs,!!b.reveal,b.answer||""]);
  if(sig===lastBuzzSig)return;
+ const noAnim=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const sameId=b.id===lastBuzzId;
  const prevShown=sameId?lastBuzzShown:0;
  lastBuzzSig=sig;lastBuzzId=b.id;lastBuzzShown=hs.length;
- $("#bzIn").innerHTML=`
-  <div class="bz-head">
-   <div class="bz-kicker">Ronde 6 · Buzzer</div>
-   <div class="bz-title">Raadsel #${b.nr||1}</div>
-   <div class="bz-sub">${hs.length?`Hint ${hs.length} van ${b.total||hs.length}`:"Klaar voor de buzzer..."}</div>
-  </div>
-  <div class="bz-list">${hs.map((h,i)=>{
-   const isLatest=i===hs.length-1,isNew=i>=prevShown;
-   return `<div class="bz-hint ${isLatest?"latest":""} ${isNew?"new":""}"><div class="bz-nr">${i+1}</div><div class="bz-txt">${esc(h)}</div></div>`;
-  }).join("")}</div>
-  ${b.reveal&&b.answer?`<div class="bz-ans"><small>Antwoord</small><b>${esc(b.answer)}</b></div>`:""}`;
+
+ const root=$("#bzIn");
+ if(!sameId||!root.querySelector(".bz-list")){
+  root.innerHTML=`
+   <div class="bz-head">
+    <div class="bz-kicker">Ronde 6 · Buzzer</div>
+    <div class="bz-title"></div>
+    <div class="bz-sub"></div>
+   </div>
+   <div class="bz-list"></div>
+   <div class="bz-ans-slot"></div>`;
+ }
+ const headEl=root.querySelector(".bz-head"),listEl=root.querySelector(".bz-list"),ansSlot=root.querySelector(".bz-ans-slot");
+ const oldTops=new Map(),oldHeadTop=sameId&&!noAnim?headEl.getBoundingClientRect().top:null;
+ if(sameId&&!noAnim){
+  listEl.querySelectorAll(".bz-hint[data-hi]").forEach(el=>oldTops.set(+el.dataset.hi,el.getBoundingClientRect().top));
+  listEl.querySelectorAll(".bz-hint").forEach(el=>{clearTimeout(el._bt);el.style.transition="none";el.style.transform=""});
+  clearTimeout(headEl._bt);headEl.style.transition="none";headEl.style.transform="";
+ }
+
+ root.querySelector(".bz-title").textContent=`Raadsel #${b.nr||1}`;
+ root.querySelector(".bz-sub").textContent=hs.length?`Hint ${hs.length} van ${b.total||hs.length}`:"Klaar voor de buzzer...";
+
+ const existing=new Map();
+ listEl.querySelectorAll(".bz-hint[data-hi]").forEach(el=>existing.set(+el.dataset.hi,el));
+ existing.forEach((el,i)=>{if(i>=hs.length)el.remove()});
+ hs.forEach((h,i)=>{
+  let el=existing.get(i);
+  const isNew=!el||i>=prevShown;
+  if(!el){
+   el=document.createElement("div");el.className="bz-hint";el.dataset.hi=i;
+   el.innerHTML='<div class="bz-nr"></div><div class="bz-txt"></div>';
+   listEl.appendChild(el);
+  }
+  el.querySelector(".bz-nr").textContent=i+1;
+  el.querySelector(".bz-txt").textContent=h;
+  el.classList.toggle("latest",i===hs.length-1);
+  if(isNew&&!noAnim){el.classList.remove("new");void el.offsetWidth;el.classList.add("new")}
+ });
+
+ const hadAns=!!ansSlot.querySelector(".bz-ans");
+ if(b.reveal&&b.answer){
+  if(!hadAns)ansSlot.innerHTML=`<div class="bz-ans"><small>Antwoord</small><b>${esc(b.answer)}</b></div>`;
+  else ansSlot.querySelector("b").textContent=b.answer;
+ }else{ansSlot.innerHTML=""}
+
+ if(sameId&&!noAnim){
+  const moving=[];
+  if(oldHeadTop!=null){
+   const dy=oldHeadTop-headEl.getBoundingClientRect().top;
+   if(Math.abs(dy)>0.5){headEl.style.transform=`translateY(${dy}px)`;moving.push(headEl)}
+  }
+  listEl.querySelectorAll(".bz-hint[data-hi]").forEach(el=>{
+   const ot=oldTops.get(+el.dataset.hi);if(ot==null)return;
+   const dy=ot-el.getBoundingClientRect().top;
+   if(Math.abs(dy)>0.5){el.style.transform=`translateY(${dy}px)`;moving.push(el)}
+  });
+  if(moving.length){
+   void root.offsetHeight;
+   requestAnimationFrame(()=>moving.forEach(el=>{
+    el.style.transition="transform .85s cubic-bezier(.16,1,.3,1), background .8s ease, border-color .8s ease";
+    el.style.transform="";
+    clearTimeout(el._bt);
+    el._bt=setTimeout(()=>{el.style.transition=""},900);
+   }));
+  }
+ }
 }
 
 let lastCdKey="";

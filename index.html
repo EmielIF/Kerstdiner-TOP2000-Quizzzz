@@ -14,7 +14,7 @@ main.live-wide{max-width:1120px}
 #host{padding-bottom:175px}
 h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:1.25rem;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 6px;padding-left:10px;border-left:6px solid var(--acc)}
 .card{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;padding:12px;margin:10px 0}
-.card.design-card{border-top-color:var(--gold)}
+.card.design-card,.card.buzz-ctrl{border-top-color:var(--gold)}
 button{font:inherit;font-weight:600;letter-spacing:.03em;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:9px 13px;border-radius:10px;cursor:pointer}
 button.p,button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.gold{background:var(--gold);color:#1a0b05;border-color:var(--gold)}
@@ -22,7 +22,8 @@ button.ok{background:var(--ok);color:#08160c;border-color:var(--ok)}
 button.sm{padding:5px 9px;font-size:.9rem;border-radius:8px}
 button.xs{padding:3px 7px;font-size:.82rem;border-radius:6px}
 button:disabled{opacity:.4;cursor:not-allowed}
-input,select{font:inherit;padding:8px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%}
+input,select,textarea{font:inherit;padding:8px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%}
+textarea{width:100%;min-height:92px;resize:vertical;line-height:1.35}
 input[type=number]{width:78px}
 .row{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}.row .g{flex:1;min-width:120px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -47,16 +48,15 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 @keyframes fall{to{background-position:0 240px}}@keyframes tw{from{opacity:.65}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.snow,.lights{animation:none}}
 .big .logo{font-size:4rem}
-.lr{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.lr{position:relative;will-change:transform;display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .lr.first{background:linear-gradient(90deg,rgba(228,0,43,.5),var(--card));border-left-color:var(--gold)}
+.lr.bump{animation:lrbump .9s ease-out}
+@keyframes lrbump{0%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(255,210,74,.65)}100%{box-shadow:0 4px 14px rgba(0,0,0,.45)}}
 .lr .rk{font-family:Anton,Impact,sans-serif;font-size:2.6rem;color:var(--gold);text-align:center}
 .lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
 .lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
 .lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
-.lr{position:relative;will-change:transform}
-.lr.bump{animation:lrbump .9s ease-out}
-@keyframes lrbump{0%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(255,210,74,.65)}100%{box-shadow:0 4px 14px rgba(0,0,0,.45)}}
- .fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;opacity:.55}
+.fs{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;opacity:.55}
 
 /* Pincode-scherm */
 .lock-card{max-width:360px;margin:28px auto;text-align:center;padding:22px 18px}
@@ -78,6 +78,29 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .cdov.zero .cd-bar-wrap{background:rgba(26,5,8,.25)}
 .cd-bot{font-family:Anton,Impact,sans-serif;font-size:clamp(1.6rem,4.5vw,3.2rem);letter-spacing:.08em;text-transform:uppercase;color:#fff}
 .cdov.zero .cd-bot{color:#1a0508}
+
+/* Buzzer hints-overlay op live scherm */
+.bzov{position:fixed;inset:0;z-index:45;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:28px 22px 64px;background:radial-gradient(ellipse at 50% -10%,rgba(110,12,30,.97) 0,rgba(14,5,8,.98) 65%);backdrop-filter:blur(6px)}
+.bz-in{width:min(980px,100%);margin:auto}
+.bz-head{text-align:center;margin-bottom:20px}
+.bz-kicker{font-family:Oswald,sans-serif;font-size:clamp(1rem,2.2vw,1.4rem);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.bz-title{font-family:Anton,Impact,sans-serif;font-size:clamp(2.2rem,5.5vw,4rem);letter-spacing:.04em;text-transform:uppercase;line-height:1.05;margin:4px 0}
+.bz-sub{color:var(--mut);font-size:clamp(1rem,2vw,1.3rem);letter-spacing:.08em;text-transform:uppercase}
+.bz-list{display:flex;flex-direction:column;gap:14px}
+.bz-hint{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--acc);border-radius:14px;padding:16px 22px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.bz-hint.latest{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(228,0,43,.32),var(--card))}
+.bz-hint.new{animation:bzin .45s cubic-bezier(.22,1,.36,1)}
+@keyframes bzin{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:none}}
+.bz-nr{font-family:Anton,Impact,sans-serif;font-size:clamp(1.8rem,3.6vw,2.8rem);color:var(--gold);min-width:1.4em;text-align:center;line-height:1}
+.bz-txt{font-size:clamp(1.35rem,3vw,2.35rem);line-height:1.25;overflow-wrap:anywhere}
+.bz-ans{margin-top:22px;text-align:center;padding:20px 24px;border-radius:16px;background:linear-gradient(135deg,var(--gold),#ffae00);color:#1a0508;box-shadow:0 10px 32px rgba(255,210,74,.38);animation:cdpop .4s cubic-bezier(.2,1.4,.4,1)}
+.bz-ans small{display:block;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.25em;text-transform:uppercase;font-size:clamp(.9rem,1.8vw,1.15rem);opacity:.8}
+.bz-ans b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(2rem,5vw,3.8rem);line-height:1.08;letter-spacing:.03em;text-transform:uppercase;margin-top:4px}
+.bh-prev{display:flex;flex-direction:column;gap:4px;margin:8px 0;padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--bd)}
+.bh-row{display:flex;gap:8px;align-items:baseline;font-size:.95rem;padding:3px 4px;border-radius:6px}
+.bh-row.vis{color:#fff;background:rgba(228,0,43,.22)}
+.bh-row.nxt{color:var(--gold)}
+.bh-row.hid{color:var(--mut);opacity:.65}
 
 /* Muziekspeler, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -113,6 +136,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 @media(max-width:560px){
  .lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}
  .dgrid{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:215px}
+ .bz-hint{padding:12px 14px;gap:12px}
 }
 </style>
 </head>
@@ -180,12 +204,18 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 </div>
 <div id="livev" hidden></div>
 </main>
+
+<div class="bzov" id="bzov" hidden>
+ <div class="bz-in" id="bzIn"></div>
+</div>
+
 <div class="cdov" id="cdov" hidden>
  <div class="cd-top" id="cdTop">Karaoke · muziek stopt over</div>
  <div class="cd-num" id="cdNum">5</div>
  <div class="cd-bar-wrap"><div class="cd-bar" id="cdBar"></div></div>
  <div class="cd-bot" id="cdBot">Hou de maat vast...</div>
 </div>
+
 <button class="fs" id="fs" hidden>Volledig scherm</button>
 <audio id="aud" preload="auto"></audio>
 <datalist id="localFilesList"></datalist>
@@ -200,7 +230,7 @@ const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(
 // =========================================================================
 // CONFIGURATIE: PINCODE, FIREBASE & SPOTIFY
 // =========================================================================
-const HOST_PIN="081305"; // <-- Pas hier je eigen pincode aan
+const HOST_PIN="2000"; // <-- Pas hier je eigen pincode aan
 const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
 const FB_PATH="quiz-2f03c98b5fea";
 const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
@@ -209,8 +239,8 @@ const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max
 const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
 const DEFAULT_TRACKS={
  r1:[
-  {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55},
-  {id:"d1_2",title:"Toto - Africa",uri:"spotify:track:2374M0fQpWi3dLnB54qaLX",file:"r1-02.mp3",start:0,end:14,chorus:82}
+  {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55,hints:[]},
+  {id:"d1_2",title:"Toto - Africa",uri:"spotify:track:2374M0fQpWi3dLnB54qaLX",file:"r1-02.mp3",start:0,end:14,chorus:82,hints:[]}
  ],
  r2:[],r3:[],r4:[],r5:[],r6:[]
 };
@@ -222,16 +252,18 @@ function normTracks(raw){
   const k="r"+r.n,arr=raw?.[k]??raw?.[r.n];
   out[k]=Array.isArray(arr)?arr.filter(Boolean).map(t=>({
    id:t.id||uid(),title:String(t.title??""),uri:String(t.uri??""),file:String(t.file??""),
-   start:normNumOrNull(t.start)??0,end:normNumOrNull(t.end),chorus:normNumOrNull(t.chorus)
+   start:normNumOrNull(t.start)??0,end:normNumOrNull(t.end),chorus:normNumOrNull(t.chorus),
+   hints:Array.isArray(t.hints)?t.hints.map(h=>String(h??"")):[]
   })):[];
  });
  return out;
 }
+const cleanHints=t=>(t?.hints||[]).map(x=>x.trim()).filter(Boolean);
 
 // =========================================================================
 // STATE, PINCODE & FIREBASE SYNC
 // =========================================================================
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null};
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null};
 let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false,unlocked=false;
 try{unlocked=localStorage.getItem("t2k_pin_ok")===HOST_PIN}catch(e){}
 try{
@@ -241,6 +273,7 @@ try{
   S.teams=Array.isArray(p.teams)?p.teams:S.teams;S.v=p.v||{};S.pub=p.pub||{};
   if(p.tracks){S.tracks=normTracks(p.tracks);S.tracksSaved=!!p.tracksSaved}
   if(p.cd)S.cd=p.cd;
+  if(p.buzz)S.buzz=p.buzz;
  }
 }catch(e){}
 
@@ -248,7 +281,7 @@ const fbOn=!!FB_URL;
 let viewLive=false,dbT=null,pending=false,seq=0,wakeLock=null,clockOffset=0;
 const canHost=()=>!viewLive&&unlocked;
 const serverNow=()=>Date.now()+clockOffset;
-const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null});
+const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null});
 const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(payload()))}catch(e){}};
 const save=(imm=false)=>{saveLocal();if(fbOn&&canHost()){seq++;pending=true;clearTimeout(dbT);if(imm)pushFb();else dbT=setTimeout(pushFb,400)}};
 const fbU=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+".json";
@@ -273,7 +306,14 @@ function fbPoll(){
   if(pending||q!==seq)return;
   if(d==null){if(canHost())pushFb();return}
   const hasT=!!d.tracksSaved||d.tracks!=null;
-  const n={teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],v:normO(d.v),pub:normO(d.pub),tracks:hasT?normTracks(d.tracks):S.tracks,tracksSaved:hasT?true:S.tracksSaved,cd:d.cd||null};
+  const n={
+   teams:Array.isArray(d.teams)?d.teams.filter(x=>x!=null):[],
+   v:normO(d.v),pub:normO(d.pub),
+   tracks:hasT?normTracks(d.tracks):S.tracks,
+   tracksSaved:hasT?true:S.tracksSaved,
+   cd:d.cd||null,
+   buzz:d.buzz||null
+  };
   if(canon(n)!==canon(payload())){
    S=n;saveLocal();
    const ae=document.activeElement;
@@ -351,6 +391,37 @@ function bind4(){
 }
 const stp=(i,k,mx)=>`<span class="st"><button data-st="${i}:${k}:-1:${mx}">−</button><b>${num(g(i,k),mx)}</b><button data-st="${i}:${k}:1:${mx}">+</button></span>`;
 const sg=(i,k,opts)=>`<div class="sgs">${opts.map(([v,l])=>`<button class="sg ${+g(i,k)===v?"on":""}" data-sg="${i}:${k}:${v}">${l}</button>`).join("")}</div>`;
+
+// =========================================================================
+// BUZZER HINTS LIVE-BEDIENING (RONDE 6)
+// =========================================================================
+function buildBuzzObj(t,idx,shown,reveal){
+ const hs=cleanHints(t);
+ const s=Math.max(0,Math.min(hs.length,shown));
+ return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):""};
+}
+function startBuzzer(id){
+ const list=roundTracks(6),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
+ const t=list[idx],hs=cleanHints(t);
+ S.buzz=buildBuzzObj(t,idx,hs.length?1:0,false);
+ save(true);round();
+}
+function stepBuzzer(delta){
+ if(!S.buzz)return;
+ const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);if(idx<0)return;
+ S.buzz=buildBuzzObj(list[idx],idx,(S.buzz.shown||0)+delta,S.buzz.reveal);
+ save(true);round();
+}
+function toggleBuzzAnswer(){
+ if(!S.buzz)return;
+ const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);if(idx<0)return;
+ S.buzz=buildBuzzObj(list[idx],idx,S.buzz.shown,!S.buzz.reveal);
+ save(true);round();
+}
+function stopBuzzer(){
+ if(!S.buzz)return;
+ S.buzz=null;save(true);round();
+}
 
 // =========================================================================
 // MUZIEKSPELER (SPOTIFY CONNECT + LOKALE MP3'S)
@@ -649,15 +720,18 @@ function musicSetupUI(){
 }
 
 // =========================================================================
-// MUZIEKBLOK (MET GROEPERING R2=3, R4=2) & QUIZ ONTWERPEN
+// MUZIEKBLOK (GROEPERING R2=3, R4=2, BUZZER HINTS R6) & QUIZ ONTWERPEN
 // =========================================================================
 function updateTrackField(rNr,id,field,val){
  const list=roundTracks(rNr),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
  const t=list[idx];
  if(field==="start")t.start=normNumOrNull(val)??0;
  else if(field==="end"||field==="chorus")t[field]=normNumOrNull(val);
+ else if(field==="hints")t.hints=String(val).split(/\r?\n/);
  else t[field]=val;
- S.tracksSaved=true;save();
+ S.tracksSaved=true;
+ if(rNr===6&&S.buzz&&S.buzz.id===id)S.buzz=buildBuzzObj(t,idx,S.buzz.shown,S.buzz.reveal);
+ save();
  if(P.track&&P.track.id===id){
   P.track={...t,round:rNr,idx};
   if(field==="end"&&P.auto&&!P.isChorus){P.stopAt=(t.end!=null&&t.end>P.pos)?t.end:null;syncKaraokeCd(true)}
@@ -677,37 +751,77 @@ function renderGrouped(rNr,list,renderItem){
  return html;
 }
 
+function renderBuzzerControl(){
+ if(!S.buzz)return "";
+ const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);
+ const t=idx>=0?list[idx]:null,allH=t?cleanHints(t):(S.buzz.hints||[]);
+ const shown=S.buzz.shown||0,total=allH.length;
+ const preview=allH.map((h,i)=>{
+  const cls=i<shown?"vis":(i===shown?"nxt":"hid");
+  const icon=i<shown?"✓":(i===shown?"→":"·");
+  return `<div class="bh-row ${cls}"><span>${icon} <b>${i+1}.</b></span><span>${esc(h)}</span></div>`;
+ }).join("")||'<div class="mut">Geen hints ingevuld bij dit raadsel.</div>';
+ return `<div class="card buzz-ctrl">
+  <div class="row" style="margin:0">
+   <b class="g" style="color:var(--gold)">📺 LIVE OP SCHERM: Raadsel #${S.buzz.nr}${t?.title?` — ${esc(t.title)}`:""}</b>
+   <span class="badge auto">Hint ${shown}/${total}</span>
+  </div>
+  <div class="bh-prev">${preview}</div>
+  <div class="row" style="margin:6px 0 0">
+   <button class="sm" data-bzstep="-1" ${shown<=0?"disabled":""}>← Vorige</button>
+   <button class="sm p" data-bzstep="1" ${shown>=total?"disabled":""}>+ Volgende hint${shown<total?` (${shown+1}/${total})`:""}</button>
+   <button class="sm ${S.buzz.reveal?"ok":"gold"}" data-bzrev="1">${S.buzz.reveal?"✓ Antwoord zichtbaar (verberg)":"👁 Toon antwoord"}</button>
+   ${t&&hasSource(t)?`<button class="sm" data-play="6:${esc(t.id)}">▶ Muziek</button>`:""}
+   ${t&&t.chorus!=null?`<button class="sm" data-chorus="6:${esc(t.id)}">🎤 Refrein</button>`:""}
+   <button class="sm" data-bzstop="1">✕ Terug naar scorebord</button>
+  </div>
+ </div>`;
+}
+
 function renderTracksBlock(rNr){
- const list=roundTracks(rNr),gr=GRP[rNr];
+ const list=roundTracks(rNr),gr=GRP[rNr],isR6=rNr===6;
  if(!designMode){
-  if(!list.length)return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen nummers ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ Nummers toevoegen</button></div></div>`;
+  if(!list.length)return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen ${isR6?"raadsels":"nummers"} ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ ${isR6?"Raadsels":"Nummers"} toevoegen</button></div></div>`;
   const body=renderGrouped(rNr,list,(t,idx,dispNr)=>{
-   const ok=hasSource(t),act=P.track&&P.track.id===t.id;
-   const span=t.end!=null?`${fmt(t.start||0)} – ${fmt(t.end)}`:`vanaf ${fmt(t.start||0)} (doorlopend)`;
+   const ok=isR6?(cleanHints(t).length>0||hasSource(t)):hasSource(t);
+   const isLiveBuzz=isR6&&S.buzz&&S.buzz.id===t.id;
+   const act=isLiveBuzz||(P.track&&P.track.id===t.id);
+   const hCnt=cleanHints(t).length;
+   const span=isR6
+    ?`${hCnt} hint${hCnt===1?"":"s"}${hasSource(t)?" · muziek klaar":""}`
+    :(t.end!=null?`${fmt(t.start||0)} – ${fmt(t.end)}`:`vanaf ${fmt(t.start||0)} (doorlopend)`);
    return `<div class="trk ${act?"act":""}" data-trkrow="${esc(t.id)}">
     <span class="tn">${dispNr}</span>
-    <div class="ti"><span class="dot ${ok?"ok":""}"></span><b>${esc(t.title||"Naamloos nummer")}</b><small>${span}${t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
-    <button class="sm p" data-play="${rNr}:${esc(t.id)}">▶ Start</button>
+    <div class="ti"><span class="dot ${ok?"ok":""}"></span><b>${esc(t.title||(isR6?"Naamloos raadsel":"Naamloos nummer"))}</b><small>${span}${!isR6&&t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
+    ${isR6?`<button class="sm ${isLiveBuzz?"gold":"p"}" data-bzstart="${esc(t.id)}">${isLiveBuzz?"📺 Live":"📺 Op scherm"}</button>`:""}
+    ${(!isR6||hasSource(t))?`<button class="sm ${isR6?"":"p"}" data-play="${rNr}:${esc(t.id)}">▶ Start</button>`:""}
     ${t.chorus!=null?`<button class="sm" data-chorus="${rNr}:${esc(t.id)}">🎤 Refrein</button>`:""}
    </div>`;
   });
-  return `<div class="card"><div class="row" style="margin:0"><b class="g">🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})</b><button class="sm" data-enter-design="1">✏ Bewerken</button><button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button></div>${showTracks?`<div class="trk-list">${body}</div>`:""}</div>`;
+  return (isR6?renderBuzzerControl():"")+`<div class="card"><div class="row" style="margin:0"><b class="g">${isR6?"🔔 Raadsels Ronde 6":`🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})`}</b><button class="sm" data-enter-design="1">✏ Bewerken</button><button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button></div>${showTracks?`<div class="trk-list">${body}</div>`:""}</div>`;
  }
 
  const body=renderGrouped(rNr,list,(t,idx,dispNr)=>{
-  const ok=hasSource(t),act=P.track&&P.track.id===t.id;
+  const ok=isR6?(cleanHints(t).length>0||hasSource(t)):hasSource(t),act=P.track&&P.track.id===t.id;
   return `<div class="dtrk ${act?"act":""}" data-trkrow="${esc(t.id)}">
    <div class="row" style="margin:0">
     <span class="tn" style="font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:22px">#${dispNr}</span>
     <span class="dot ${ok?"ok":""}"></span>
-    <input class="g" placeholder="Artiest - Titel (spiekbriefje)" value="${esc(t.title)}" data-df="${rNr}:${esc(t.id)}:title">
-    <button class="xs p" data-play="${rNr}:${esc(t.id)}" title="Test">▶</button>
+    <input class="g" placeholder="${isR6?"Antwoord: Artiest - Titel (spiekbriefje / onthulling)":"Artiest - Titel (spiekbriefje)"}" value="${esc(t.title)}" data-df="${rNr}:${esc(t.id)}:title">
+    ${isR6?`<button class="xs gold" data-bzstart="${esc(t.id)}" title="Test op live scherm">📺</button>`:""}
+    <button class="xs p" data-play="${rNr}:${esc(t.id)}" title="Test muziek">▶</button>
     <button class="xs" data-mv="${rNr}:${esc(t.id)}:-1" ${idx===0?"disabled":""}>↑</button>
     <button class="xs" data-mv="${rNr}:${esc(t.id)}:1" ${idx===list.length-1?"disabled":""}>↓</button>
     <button class="xs" data-deltrk="${rNr}:${esc(t.id)}">✕</button>
    </div>
+   ${isR6?`<div class="dfld" style="margin-top:8px">
+    <label>Hints voor op het live scherm (1 hint per regel, van moeilijk naar makkelijk)</label>
+    <textarea placeholder="Hint 1: Uitgebracht in 1975
+Hint 2: Duurt bijna 6 minuten
+Hint 3: Staat bijna elk jaar op nummer 1..." data-df="${rNr}:${esc(t.id)}:hints">${esc((t.hints||[]).join("\n"))}</textarea>
+   </div>`:""}
    <div class="dgrid">
-    <div class="dfld"><label>Spotify-link of URI</label><input placeholder="https://open.spotify.com/track/..." value="${esc(t.uri)}" data-df="${rNr}:${esc(t.id)}:uri"></div>
+    <div class="dfld"><label>Spotify-link of URI${isR6?" (optioneel)":""}</label><input placeholder="https://open.spotify.com/track/..." value="${esc(t.uri)}" data-df="${rNr}:${esc(t.id)}:uri"></div>
     <div class="dfld"><label>Lokale MP3 (optioneel)</label><input list="localFilesList" placeholder="bijv. r${rNr}-0${idx+1}.mp3" value="${esc(t.file)}" data-df="${rNr}:${esc(t.id)}:file"></div>
    </div>
    <div class="dtimes">
@@ -719,25 +833,25 @@ function renderTracksBlock(rNr){
  });
  return `<div class="card design-card">
   <div class="row" style="margin:0"><b class="g" style="color:var(--gold)">🛠 Quiz ontwerpen — Ronde ${rNr}</b><button class="sm" data-exptrk="1">⬇ Backup</button><button class="sm" data-imptrk="1">⬆ Herstel</button><button class="sm gold" data-exit-design="1">✓ Klaar</button></div>
-  <p class="mut" style="margin:6px 0">${gr?`Nummers worden automatisch gegroepeerd per ${gr.n} (${gr.l} 1, ${gr.l} 2, ...). `:""}Zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> voor de exacte tijdcode.</p>
-  <div class="trk-list">${body||'<div class="mut">Nog geen nummers in deze ronde.</div>'}</div>
+  <p class="mut" style="margin:6px 0">${isR6?"Vul per raadsel het antwoord en de hints (1 per regel) in. Tijdens het spelen klik je op <b>Op scherm</b> om hints één voor één te tonen. ":gr?`Nummers worden automatisch gegroepeerd per ${gr.n} (${gr.l} 1, ${gr.l} 2, ...). `:""}Zet de spelerbalk op <b>Handmatig</b>, druk op ▶ en klik op <b>= nu</b> voor exacte tijdcodes.</p>
+  <div class="trk-list">${body||`<div class="mut">Nog geen ${isR6?"raadsels":"nummers"} in deze ronde.</div>`}</div>
   <div class="row" style="margin-top:10px">
-   <button class="p" data-addtrk="${rNr}:1">+ Nummer toevoegen</button>
+   <button class="p" data-addtrk="${rNr}:1">+ ${isR6?"Raadsel":"Nummer"} toevoegen</button>
    ${gr?`<button data-addtrk="${rNr}:${gr.n}">+ ${gr.l} (${gr.n} nummers)</button>`:""}
   </div>
  </div>`;
 }
 
 // =========================================================================
-// RONDES, LIVE SCHERM & KARAOKE AFTELKLOK
+// RONDES, LIVE SCHERM (MET FLIP-ANIMATIE), BUZZER & KARAOKE
 // =========================================================================
 function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
- const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje (3 nummers): volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Gedeelde plek? Zet \"Gedeelde plek\" aan. Tik op een geplaatst blok om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel."}[cur];
+ const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord.",2:"Per setje (3 nummers): volgorde 3 punten (alles goed), 1 punt (één nummer goed), anders 0. Bonus: aantal nummers met artiest én titel goed (max 12).",3:"Geef per beurt een cijfer (max 10 per beurt, 20 in totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik een blok en daarna een team). Gedeelde plek? Zet \"Gedeelde plek\" aan. Tik op een geplaatst blok om het terug te zetten.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel. Klik op 'Op scherm' om hints één voor één op het live scherm te tonen."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
- h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button></div>`;
+ h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm (tik om te verbergen)":"Verborgen op live scherm (tik om te tonen)"}</button>${S.buzz&&cur!==6?`<button class="gold sm" data-bzstop="1">📺 Buzzer-hints actief — sluit op live scherm</button>`:""}</div>`;
  h+=renderTracksBlock(cur);
  if(!designMode){
   if(cur===4)h+=pal();
@@ -758,11 +872,18 @@ function round(){
  el.querySelectorAll("[data-exit-design]").forEach(b=>b.onclick=()=>{designMode=false;$("#designb").classList.remove("gold");round()});
  el.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.play.split(":");startTrack(+rn,id,false)});
  el.querySelectorAll("[data-chorus]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.chorus.split(":");startTrack(+rn,id,true)});
+ el.querySelectorAll("[data-bzstart]").forEach(b=>b.onclick=()=>startBuzzer(b.dataset.bzstart));
+ el.querySelectorAll("[data-bzstep]").forEach(b=>b.onclick=()=>stepBuzzer(+b.dataset.bzstep));
+ el.querySelectorAll("[data-bzrev]").forEach(b=>b.onclick=toggleBuzzAnswer);
+ el.querySelectorAll("[data-bzstop]").forEach(b=>b.onclick=stopBuzzer);
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
  el.querySelectorAll("[data-df]").forEach(inp=>inp.oninput=()=>{
   const [rn,id,field]=inp.dataset.df.split(":");updateTrackField(+rn,id,field,inp.value);
-  if(field==="uri"||field==="file"){const t=roundTracks(+rn).find(x=>x.id===id),dot=inp.closest(".dtrk")?.querySelector(".dot");if(dot&&t)dot.classList.toggle("ok",hasSource(t))}
+  if(field==="uri"||field==="file"||field==="hints"){
+   const t=roundTracks(+rn).find(x=>x.id===id),dot=inp.closest(".dtrk")?.querySelector(".dot");
+   if(dot&&t)dot.classList.toggle("ok",+rn===6?(cleanHints(t).length>0||hasSource(t)):hasSource(t));
+  }
  });
  el.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{
   const [rn,id,field]=b.dataset.cap.split(":");
@@ -773,10 +894,13 @@ function round(){
  });
  el.querySelectorAll("[data-addtrk]").forEach(b=>b.onclick=()=>{
   const [rn,cnt]=b.dataset.addtrk.split(":").map(Number);
-  for(let k=0;k<cnt;k++)roundTracks(rn).push({id:uid(),title:"",uri:"",file:"",start:0,end:rn===1?15:null,chorus:null});
+  for(let k=0;k<cnt;k++)roundTracks(rn).push({id:uid(),title:"",uri:"",file:"",start:0,end:rn===1?15:null,chorus:null,hints:[]});
   S.tracksSaved=true;save();round();
  });
- el.querySelectorAll("[data-deltrk]").forEach(b=>b.onclick=()=>{const [rn,id]=b.dataset.deltrk.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id);if(i>=0){l.splice(i,1);S.tracksSaved=true;save();round()}});
+ el.querySelectorAll("[data-deltrk]").forEach(b=>b.onclick=()=>{
+  const [rn,id]=b.dataset.deltrk.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id);
+  if(i>=0){l.splice(i,1);if(+rn===6&&S.buzz&&S.buzz.id===id)S.buzz=null;S.tracksSaved=true;save(true);round()}
+ });
  el.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [rn,id,dir]=b.dataset.mv.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id),ni=i+ +dir;if(i>=0&&ni>=0&&ni<l.length){[l[i],l[ni]]=[l[ni],l[i]];S.tracksSaved=true;save();round()}});
  el.querySelectorAll("[data-exptrk]").forEach(b=>b.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.tracks,null,2)],{type:"application/json"}));a.download="top2000-nummers.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
  el.querySelectorAll("[data-imptrk]").forEach(b=>b.onclick=()=>$("#impTracksFile").click());
@@ -804,81 +928,65 @@ function renderLive(){
   el.innerHTML='<div class="card live-empty"><p>De quiz begint zo! De scores verschijnen na de eerste ronde.</p></div><div class="live-list"></div>';
   emptyEl=el.querySelector(".live-empty");listEl=el.querySelector(".live-list");
  }
-
- // 1. Huidige posities meten
  const oldTop=new Map(),rows=new Map();
- listEl.querySelectorAll(".lr[data-ti]").forEach(r=>{
-  const id=+r.dataset.ti;
-  oldTop.set(id,r.getBoundingClientRect().top);
-  rows.set(id,r);
- });
+ listEl.querySelectorAll(".lr[data-ti]").forEach(r=>{const id=+r.dataset.ti;oldTop.set(id,r.getBoundingClientRect().top);rows.set(id,r)});
  rows.forEach(r=>{r.style.transition="none";r.style.transform=""});
-
- // 2. Rijen updaten en in nieuwe volgorde plaatsen
  emptyEl.hidden=pr.length>0;
  const active=new Set(ord);
  rows.forEach((r,id)=>{if(!active.has(id))r.remove()});
-
  let rank=0,prev=null;
  const changed=[];
  ord.forEach((i,pos)=>{
-  const t=totalPub(i);
-  if(t!==prev){rank=pos+1;prev=t}
+  const t=totalPub(i);if(t!==prev){rank=pos+1;prev=t}
   const first=pr.length>0&&rank===1&&t>0;
   let r=rows.get(i),isNew=false;
-  if(!r){
-   isNew=true;
-   r=document.createElement("div");
-   r.className="lr";
-   r.dataset.ti=i;
-   r.innerHTML='<div class="rk"></div><div><div class="nm"></div><div class="rs"></div></div><div class="pt"><span class="pv">0</span><small>pt</small></div>';
-  }
-  const oldScore=isNew?t:+(r.dataset.sc??t);
-  const oldRank=isNew?rank:+(r.dataset.rk??rank);
+  if(!r){isNew=true;r=document.createElement("div");r.className="lr";r.dataset.ti=i;r.innerHTML='<div class="rk"></div><div><div class="nm"></div><div class="rs"></div></div><div class="pt"><span class="pv">0</span><small>pt</small></div>'}
+  const oldScore=isNew?t:+(r.dataset.sc??t),oldRank=isNew?rank:+(r.dataset.rk??rank);
   r.classList.toggle("first",first);
   r.querySelector(".rk").textContent=first?"\u{1F451}":rank;
   r.querySelector(".nm").textContent=S.teams[i];
   r.querySelector(".rs").textContent=pr.map(rd=>`R${rd.n}: ${pts(i,rd.n)}`).join(" \u00b7 ");
-  const pv=r.querySelector(".pv");
-  const shown=isNew?t:+(pv.textContent)||0;
-  if(isNew||noAnim)pv.textContent=t;
-  else animPts(pv,shown,t);
-
-  if(!isNew&&!noAnim&&(t>oldScore||rank<oldRank)){
-   r.classList.remove("bump");
-   void r.offsetWidth;
-   r.classList.add("bump");
-  }
-  r.dataset.sc=t;
-  r.dataset.rk=rank;
-  listEl.appendChild(r);
-  changed.push({r,i});
+  const pv=r.querySelector(".pv"),shown=isNew?t:+(pv.textContent)||0;
+  if(isNew||noAnim)pv.textContent=t;else animPts(pv,shown,t);
+  if(!isNew&&!noAnim&&(t>oldScore||rank<oldRank)){r.classList.remove("bump");void r.offsetWidth;r.classList.add("bump")}
+  r.dataset.sc=t;r.dataset.rk=rank;
+  listEl.appendChild(r);changed.push({r,i});
  });
-
- // 3. Verschil berekenen en vloeiend animeren
  if(noAnim)return;
  const moving=[];
  changed.forEach(({r,i})=>{
-  const ot=oldTop.get(i);
-  if(ot==null)return;
+  const ot=oldTop.get(i);if(ot==null)return;
   const dy=ot-r.getBoundingClientRect().top;
-  if(Math.abs(dy)>0.5){
-   r.style.transform=`translateY(${dy}px)`;
-   r.style.zIndex=dy>0?"3":"1";
-   moving.push(r);
-  }
+  if(Math.abs(dy)>0.5){r.style.transform=`translateY(${dy}px)`;r.style.zIndex=dy>0?"3":"1";moving.push(r)}
  });
  if(moving.length){
   void listEl.offsetHeight;
-  requestAnimationFrame(()=>{
-   moving.forEach(r=>{
-    r.style.transition="transform 2s cubic-bezier(.22,1,.36,1)";
-    r.style.transform="";
-    clearTimeout(r._zt);
-    r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},800);
-   });
-  });
+  requestAnimationFrame(()=>moving.forEach(r=>{r.style.transition="transform .75s cubic-bezier(.22,1,.36,1)";r.style.transform="";clearTimeout(r._zt);r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},800)}));
  }
+}
+
+let lastBuzzSig="",lastBuzzId="",lastBuzzShown=0;
+function renderBuzzer(){
+ const ov=$("#bzov"),b=S.buzz;
+ if(!viewLive||!b){ov.hidden=true;lastBuzzSig="";lastBuzzId="";lastBuzzShown=0;return}
+ ov.hidden=false;
+ const hs=Array.isArray(b.hints)?b.hints:[];
+ const sig=JSON.stringify([b.id,b.nr,b.shown,b.total,hs,!!b.reveal,b.answer||""]);
+ if(sig===lastBuzzSig)return;
+ const sameId=b.id===lastBuzzId;
+ const prevShown=sameId?lastBuzzShown:0;
+ lastBuzzSig=sig;lastBuzzId=b.id;lastBuzzShown=hs.length;
+ $("#bzIn").innerHTML=`
+  <div class="bz-head">
+   <div class="bz-kicker">Ronde 6 · Buzzer</div>
+   <div class="bz-title">Raadsel #${b.nr||1}</div>
+   <div class="bz-sub">${hs.length?`Hint ${hs.length} van ${b.total||hs.length}`:"Klaar voor de buzzer..."}</div>
+  </div>
+  <div class="bz-list">${hs.map((h,i)=>{
+   const isLatest=i===hs.length-1,isNew=i>=prevShown;
+   return `<div class="bz-hint ${isLatest?"latest":""} ${isNew?"new":""}"><div class="bz-nr">${i+1}</div><div class="bz-txt">${esc(h)}</div></div>`;
+  }).join("")}</div>
+  ${b.reveal&&b.answer?`<div class="bz-ans"><small>Antwoord</small><b>${esc(b.answer)}</b></div>`:""}`;
 }
 
 let lastCdKey="";
@@ -925,9 +1033,9 @@ function render(){
  $("#designb").classList.toggle("gold",designMode);
  document.querySelector(".sub").textContent=viewLive?"Live score":"Kerstdiner quiz";
  syncFsUI();manageWakeLock(viewLive);
- if(viewLive){renderLive();renderCountdown()}
- else if(showHost){$("#cdov").hidden=true;board();round();teamsUI();musicSetupUI();syncPlayerUI()}
- else{$("#cdov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
+ if(viewLive){renderLive();renderBuzzer();renderCountdown()}
+ else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;board();round();teamsUI();musicSetupUI();syncPlayerUI()}
+ else{$("#cdov").hidden=true;$("#bzov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
 }
 
 // Knoppen koppelen
@@ -943,7 +1051,7 @@ $("#livebtn").onclick=()=>window.open(location.pathname+"#live","t2k_live");
 $("#copylive").onclick=async e=>{const u=location.origin+location.pathname+"#live";try{await navigator.clipboard.writeText(u);e.target.textContent="Live-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer live-link",2000)}catch{prompt("Kopieer deze live-link:",u)}};
 $("#fs").onclick=()=>{try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)}catch(e){}};
 $("#reset").onclick=e=>{
- if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null};save(true);board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}
+ if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null};save(true);board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}
  else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)"}
 };
 $("#impTracksFile").onchange=async e=>{

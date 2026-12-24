@@ -23,6 +23,7 @@ button.sm{padding:5px 9px;font-size:.9rem;border-radius:8px}
 button.xs{padding:3px 7px;font-size:.82rem;border-radius:6px}
 button:disabled{opacity:.4;cursor:not-allowed}
 input,select,textarea{font:inherit;padding:8px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%}
+select.sm{padding:5px 8px;font-size:.9rem}
 textarea{width:100%;min-height:92px;resize:vertical;line-height:1.35}
 input[type=number]{width:78px}
 .row{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}.row .g{flex:1;min-width:120px}
@@ -313,6 +314,7 @@ const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
+const BUZZ_STYLES=[["quiz","TV-quiz (di-DING)"],["bel","Baliebel"],["knop","Show-knop"],["hoorn","Quiz-toeter"]];
 const DEFAULT_TRACKS={
  r1:[
   {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55,rank:null,hints:[]},
@@ -323,6 +325,14 @@ const DEFAULT_TRACKS={
 
 const normNumOrNull=v=>{if(v===""||v==null)return null;const n=+String(v).replace(",",".");return Number.isFinite(n)?Math.max(0,Math.round(n*10)/10):null};
 const normRank=v=>{if(v===""||v==null)return null;const n=Math.round(+String(v).replace(/[^0-9]/g,""));return Number.isFinite(n)&&n>0?Math.min(2000,n):null};
+const getTrackRank=t=>{
+ const r=normRank(t?.rank);
+ if(r!=null)return r;
+ const m=String(t?.title||"").match(/#\s*(\d{1,4})\b/);
+ return m?normRank(m[1]):null;
+};
+const stripRankTag=s=>String(s||"").replace(/\s*\(\s*#\s*\d{1,4}\s*\)\s*/g," ").replace(/\s+#\s*\d{1,4}\b/g,"").trim();
+
 function normTracks(raw){
  const out={};
  R.forEach(r=>{
@@ -339,11 +349,12 @@ function normTracks(raw){
 const cleanHints=t=>(t?.hints||[]).map(x=>x.trim()).filter(Boolean);
 
 // =========================================================================
-// BUZZER GELUID (WEB AUDIO API — TYPISCHE SPELSHOW-BUZZER)
+// BUZZER GELUIDEN (WEB AUDIO API — KIEZEN VIA DROPDOWN IN RONDE 6)
 // =========================================================================
 let audioCtx=null;
 let hostSndOn=localStorage.getItem("t2k_hsnd")!=="0";
 let liveSndOn=localStorage.getItem("t2k_lsnd")!=="0";
+let buzzStyle=localStorage.getItem("t2k_bstyle")||"quiz";
 
 function unlockAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;
@@ -355,11 +366,10 @@ function unlockAudio(){
 document.addEventListener("pointerdown",()=>{unlockAudio();syncLiveSndUI()},{passive:true});
 document.addEventListener("keydown",()=>{unlockAudio();syncLiveSndUI()},{passive:true});
 
-const BUZZ_STYLE="quiz"; // Kies: "quiz", "bel", "knop" of "hoorn"
-
-function playBuzzerSound(){
+function playBuzzerSound(forceStyle=null){
  const ctx=unlockAudio();
  if(!ctx)return;
+ const st=forceStyle||S.buzz?.style||buzzStyle;
  const go=()=>{
   const now=ctx.currentTime;
   const tone=(freq,type,t0,dur,vol,endFreq=null)=>{
@@ -374,36 +384,25 @@ function playBuzzerSound(){
    o.start(t0);o.stop(t0+dur+0.03);
   };
 
-  if(BUZZ_STYLE==="bel"){
-   // Klassieke hotel-/baliebel
-   [[1180,0.42,0.95],[2360,0.22,0.65],[3256,0.16,0.42],[4820,0.08,0.22]].forEach(([f,v,d])=>{
-    tone(f,"sine",now,d,v);
-   });
+  if(st==="bel"){
+   [[1180,0.42,0.95],[2360,0.22,0.65],[3256,0.16,0.42],[4820,0.08,0.22]].forEach(([f,v,d])=>tone(f,"sine",now,d,v));
    tone(2600,"triangle",now,0.03,0.2);
-  }else if(BUZZ_STYLE==="knop"){
-   // Moderne tv-show lock-in drukknop
+  }else if(st==="knop"){
    tone(160,"sine",now,0.12,0.45,75);
-   [[523.25,0.28],[659.25,0.22],[783.99,0.22],[1046.5,0.18]].forEach(([f,v])=>{
-    tone(f,"triangle",now+0.01,0.48,v);
-   });
-  }else if(BUZZ_STYLE==="hoorn"){
-   // Korte quiz-toeter met lichte aanzet
+   [[523.25,0.28],[659.25,0.22],[783.99,0.22],[1046.5,0.18]].forEach(([f,v])=>tone(f,"triangle",now+0.01,0.48,v));
+  }else if(st==="hoorn"){
    const f=ctx.createBiquadFilter(),m=ctx.createGain();
    f.type="lowpass";f.frequency.setValueAtTime(2200,now);f.Q.value=2.5;
-   m.gain.setValueAtTime(0.001,now);
-   m.gain.linearRampToValueAtTime(0.38,now+0.02);
-   m.gain.setValueAtTime(0.34,now+0.26);
-   m.gain.exponentialRampToValueAtTime(0.001,now+0.38);
+   m.gain.setValueAtTime(0.001,now);m.gain.linearRampToValueAtTime(0.38,now+0.02);
+   m.gain.setValueAtTime(0.34,now+0.26);m.gain.exponentialRampToValueAtTime(0.001,now+0.38);
    f.connect(m);m.connect(ctx.destination);
    [392,395,587.33].forEach((fr,i)=>{
     const o=ctx.createOscillator(),g=ctx.createGain();
     o.type="sawtooth";o.frequency.setValueAtTime(fr*0.88,now);
     o.frequency.exponentialRampToValueAtTime(fr,now+0.05);
-    g.gain.value=i===2?0.25:0.45;
-    o.connect(g);g.connect(f);o.start(now);o.stop(now+0.4);
+    g.gain.value=i===2?0.25:0.45;o.connect(g);g.connect(f);o.start(now);o.stop(now+0.4);
    });
   }else{
-   // Standaard "quiz": heldere TV-quiz "di-DING!"
    tone(783.99,"triangle",now,0.16,0.38);
    tone(1567.98,"sine",now,0.14,0.18);
    tone(1046.5,"triangle",now+0.075,0.58,0.42);
@@ -426,7 +425,7 @@ function syncLiveSndUI(){
 // STATE, PINCODE & FIREBASE SYNC
 // =========================================================================
 let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null,rev:null,podium:null};
-let buzzList=[]; // Live buzzer-drukken binnen ${FB_PATH}/_buzz/{key}
+let buzzList=[];
 let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false,unlocked=false;
 try{unlocked=localStorage.getItem("t2k_pin_ok")===HOST_PIN}catch(e){}
 try{
@@ -441,7 +440,7 @@ try{
 }catch(e){}
 
 const fbOn=!!FB_URL;
-let mode="host"; // "host" | "live" | "play"
+let mode="host";
 let dbT=null,pending=false,seq=0,wakeLock=null,clockOffset=0;
 const isLive=()=>mode==="live",isPlay=()=>mode==="play",canHost=()=>mode==="host"&&unlocked;
 const serverNow=()=>Date.now()+clockOffset;
@@ -605,15 +604,25 @@ function syncRevBanner(){
  $("#revCloseBtn").onclick=()=>{S.rev=null;save(true);syncRevBanner()};
 }
 
+function buildPodiumItems(rNr,groupIdx){
+ const gr=GRP[rNr];if(!gr)return {items:[],hasRanks:false};
+ const list=roundTracks(rNr),start=(groupIdx-1)*gr.n,chunk=list.slice(start,start+gr.n);
+ const items=chunk.map((t,j)=>{
+  const rk=getTrackRank(t);
+  const clean=rk!=null?stripRankTag(t.title):String(t.title||"");
+  return {id:t.id,title:clean||`Nummer ${j+1}`,rank:rk,nrInGrp:j+1};
+ });
+ const anyRank=items.some(x=>x.rank!=null);
+ // Van laagst genoteerd (bijv. #1800 = slechtst) naar hoogst genoteerd (bijv. #1 = best)
+ if(anyRank)items.sort((a,b)=>(b.rank??99999)-(a.rank??99999));
+ return {items,hasRanks:anyRank};
+}
 function startPodium(rNr,groupIdx){
  const gr=GRP[rNr];if(!gr)return;
- const list=roundTracks(rNr),start=(groupIdx-1)*gr.n,chunk=list.slice(start,start+gr.n);
- if(!chunk.length)return;
- const items=chunk.map((t,j)=>({id:t.id,title:t.title||`Nummer ${j+1}`,rank:normRank(t.rank),nrInGrp:j+1}));
- const anyRank=items.some(x=>x.rank!=null);
- if(anyRank)items.sort((a,b)=>(b.rank??99999)-(a.rank??99999));
+ const {items,hasRanks}=buildPodiumItems(rNr,groupIdx);
+ if(!items.length)return;
  S.rev=null;S.buzz=null;syncRevBanner();
- S.podium={round:rNr,roundName:R[rNr-1].t,groupIdx,label:`${gr.l} ${groupIdx}`,step:0,items,hasRanks:anyRank};
+ S.podium={round:rNr,roundName:R[rNr-1].t,groupIdx,label:`${gr.l} ${groupIdx}`,step:0,items,hasRanks};
  save(true);round();
 }
 function stepPodium(delta,playAudio=false){
@@ -635,7 +644,7 @@ function stopPodium(){
 
 function buildBuzzObj(t,idx,shown,reveal,buzzSeq=1){
  const hs=cleanHints(t),s=Math.max(0,Math.min(hs.length,shown));
- return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):"",buzzSeq};
+ return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):"",buzzSeq,style:buzzStyle};
 }
 function startBuzzer(id){
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
@@ -993,6 +1002,10 @@ function updateTrackField(rNr,id,field,val){
  S.tracksSaved=true;
  if(rNr===6&&S.buzz&&S.buzz.id===id)S.buzz=buildBuzzObj(t,idx,S.buzz.shown,S.buzz.reveal,S.buzz.buzzSeq||1);
  if(S.rev&&S.rev.id===id&&field==="title"){S.rev.title=t.title||"Naamloos nummer";syncRevBanner()}
+ if(S.podium&&S.podium.round===rNr&&(field==="rank"||field==="title")){
+  const {items,hasRanks}=buildPodiumItems(rNr,S.podium.groupIdx);
+  S.podium.items=items;S.podium.hasRanks=hasRanks;S.podium.step=Math.min(S.podium.step||0,items.length);
+ }
  save();
  if(P.track&&P.track.id===id){
   P.track={...t,round:rNr,idx};
@@ -1022,14 +1035,14 @@ function renderPodiumControl(rNr){
  const nextItem=step<total?pod.items[step]:null;
  const nextTrack=nextItem?roundTracks(rNr).find(x=>x.id===nextItem.id):null;
  const nextHasMus=!!(nextTrack&&hasSource(nextTrack));
- const placeName=i=>rNr===4?(i===0?"Lager":"Hoger (1e)"):`${total-i}e plek${i===0?" (laagst)":i===total-1?" (hoogst)":""}`;
+ const placeName=i=>rNr===4?(i===0?"Lager in lijst":"Hoger in lijst (1e)"):`${total-i}e plek${i===0?" (laagst in lijst)":i===total-1?" (hoogst in lijst)":""}`;
  const rows=pod.items.map((it,i)=>{
   const cls=i<step?"vis":(i===step?"nxt":"hid"),icon=i<step?"✓":(i===step?"→":"·");
   return `<div class="bh-row ${cls}"><span>${icon} <b>${placeName(i)}:</b></span><span>Nr. ${it.nrInGrp} — ${esc(it.title)}${it.rank!=null?` (#${it.rank})`:""}</span></div>`;
  }).join("");
  return `<div class="card buzz-ctrl">
   <div class="row" style="margin:0"><b class="g" style="color:var(--gold)">🏆 PODIUM LIVE: Ronde ${rNr} · ${esc(pod.label)}</b><span class="badge auto">${step}/${total} onthuld</span></div>
-  ${!pod.hasRanks?'<p class="mut" style="margin:4px 0">Tip: vul bij Quiz ontwerpen de <b>Top 2000 plek</b> in, dan sorteert het podium automatisch van laagst naar hoogst.</p>':""}
+  ${!pod.hasRanks?'<p class="mut" style="margin:4px 0">Let op: nog geen Top 2000-notering ingevuld. Vul bij Quiz ontwerpen <b>Top 2000 plek (#)</b> in (bijv. 1 = hoogst, 2000 = laagst), dan sorteert het podium automatisch.</p>':""}
   <div class="bh-prev">${rows}</div>
   <div class="row" style="margin:6px 0 0">
    <button class="sm" data-podstep="-1:0" ${step<=0?"disabled":""}>← Vorige</button>
@@ -1053,6 +1066,8 @@ function renderHostBuzzPresses(){
   (buzzList.length>1?`<div class="mut" style="margin-top:3px">${buzzList.slice(1).map((x,i)=>`${i+2}e: ${esc(x.name||S.teams[x.team])} (+${((x.ts-t0)/1000).toFixed(2)}s)`).join(" · ")}</div>`:"");
 }
 
+const buzzSoundBar=()=>`<div class="row" style="margin:4px 0 0"><span class="mut">Buzzergeluid:</span><select class="sm" data-bzstyle="1">${BUZZ_STYLES.map(([v,l])=>`<option value="${v}" ${buzzStyle===v?"selected":""}>${l}</option>`).join("")}</select><button class="sm" data-bztest="1">🔔 Test</button><button class="sm ${hostSndOn?"on":""}" data-hsnd="1">${hostSndOn?"🔊 Geluid: AAN":"🔇 Geluid: UIT"}</button></div>`;
+
 function renderBuzzerControl(){
  if(!S.buzz)return "";
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);
@@ -1072,8 +1087,6 @@ function renderBuzzerControl(){
    <button class="sm p" data-bzstep="1" ${shown>=total?"disabled":""}>+ Volgende hint${shown<total?` (${shown+1}/${total})`:""}</button>
    <button class="sm ${S.buzz.reveal?"ok":"gold"}" data-bzrev="1">${revLabel}</button>
    <button class="sm" data-bzreset="1">🔄 Reset buzzer</button>
-   <button class="sm ${hostSndOn?"on":""}" data-hsnd="1">${hostSndOn?"🔊 Geluid: AAN":"🔇 Geluid: UIT"}</button>
-   <button class="sm" data-bztest="1">🔔 Test</button>
    <button class="sm" data-bzstop="1">✕ Terug naar scorebord</button>
   </div>
  </div>`;
@@ -1082,15 +1095,15 @@ function renderBuzzerControl(){
 function renderTracksBlock(rNr){
  const list=roundTracks(rNr),gr=GRP[rNr],isR6=rNr===6;
  if(!designMode){
-  if(!list.length)return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen ${isR6?"raadsels":"nummers"} ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ ${isR6?"Raadsels":"Nummers"} toevoegen</button></div></div>`;
+  if(!list.length)return `<div class="card"><div class="row" style="margin:0"><span class="mut g">Geen ${isR6?"raadsels":"nummers"} ingesteld voor Ronde ${rNr}</span><button class="sm" data-enter-design="1">✏ ${isR6?"Raadsels":"Nummers"} toevoegen</button></div>${isR6?buzzSoundBar():""}</div>`;
   const body=renderGrouped(rNr,list,(t,idx,dispNr)=>{
    const ok=isR6?(cleanHints(t).length>0||hasSource(t)):hasSource(t);
    const isLiveBuzz=isR6&&S.buzz&&S.buzz.id===t.id;
    const act=isLiveBuzz||(P.track&&P.track.id===t.id);
-   const hCnt=cleanHints(t).length;
+   const hCnt=cleanHints(t).length,rk=getTrackRank(t);
    const span=isR6
     ?`${hCnt} hint${hCnt===1?"":"s"}${hasSource(t)?" · muziek klaar":""}`
-    :`${t.end!=null?`${fmt(t.start||0)} – ${fmt(t.end)}`:`vanaf ${fmt(t.start||0)}`}${t.rank!=null?` · Top 2000 #${t.rank}`:""}`;
+    :`${t.end!=null?`${fmt(t.start||0)} – ${fmt(t.end)}`:`vanaf ${fmt(t.start||0)}`}${rk!=null?` · Top 2000 #${rk}`:""}`;
    return `<div class="trk ${act?"act":""}" data-trkrow="${esc(t.id)}">
     <span class="tn">${dispNr}</span>
     <div class="ti"><span class="dot ${ok?"ok":""}"></span><b>${esc(t.title||(isR6?"Naamloos raadsel":"Naamloos nummer"))}</b><small>${span}${!isR6&&t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
@@ -1099,7 +1112,7 @@ function renderTracksBlock(rNr){
     ${!isR6&&t.chorus!=null?`<button class="sm" data-chorus="${rNr}:${esc(t.id)}">🎤 Refrein</button>`:""}
    </div>`;
   },rNr===2||rNr===4);
-  return (isR6?renderBuzzerControl():renderPodiumControl(rNr))+`<div class="card"><div class="row" style="margin:0"><b class="g">${isR6?"🔔 Raadsels Ronde 6":`🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})`}</b><button class="sm" data-enter-design="1">✏ Bewerken</button><button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button></div>${showTracks?`<div class="trk-list">${body}</div>`:""}</div>`;
+  return (isR6?renderBuzzerControl():renderPodiumControl(rNr))+`<div class="card"><div class="row" style="margin:0"><b class="g">${isR6?"🔔 Raadsels Ronde 6":`🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})`}</b><button class="sm" data-enter-design="1">✏ Bewerken</button><button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button></div>${isR6?buzzSoundBar():""}${showTracks?`<div class="trk-list">${body}</div>`:""}</div>`;
  }
 
  const body=renderGrouped(rNr,list,(t,idx,dispNr)=>{
@@ -1125,13 +1138,13 @@ Hint 2..." data-df="${rNr}:${esc(t.id)}:hints">${esc((t.hints||[]).join("\n"))}<
     <div class="dfld"><label>Start (sec)</label><div class="dfld-in"><input type="number" step="0.5" min="0" value="${t.start??0}" data-df="${rNr}:${esc(t.id)}:start"><button class="xs" data-cap="${rNr}:${esc(t.id)}:start">= nu</button></div></div>
     <div class="dfld"><label>Auto-stop (sec, leeg=door)</label><div class="dfld-in"><input type="number" step="0.5" min="0" placeholder="—" value="${t.end??""}" data-df="${rNr}:${esc(t.id)}:end"><button class="xs" data-cap="${rNr}:${esc(t.id)}:end">= nu</button></div></div>
     <div class="dfld"><label>Refrein (sec, optioneel)</label><div class="dfld-in"><input type="number" step="0.5" min="0" placeholder="—" value="${t.chorus??""}" data-df="${rNr}:${esc(t.id)}:chorus"><button class="xs" data-cap="${rNr}:${esc(t.id)}:chorus">= nu</button></div></div>
-    ${(rNr===2||rNr===4)?`<div class="dfld"><label>Top 2000 plek (#)</label><input type="number" min="1" max="2000" placeholder="#" value="${t.rank??""}" data-df="${rNr}:${esc(t.id)}:rank"></div>`:""}
+    ${(rNr===2||rNr===4)?`<div class="dfld"><label>Top 2000 plek (1=best, 2000=laagst)</label><input type="number" min="1" max="2000" placeholder="#" value="${t.rank??""}" data-df="${rNr}:${esc(t.id)}:rank"></div>`:""}
    </div>
   </div>`;
  });
  return `<div class="card design-card">
   <div class="row" style="margin:0"><b class="g" style="color:var(--gold)">🛠 Quiz ontwerpen — Ronde ${rNr}</b><button class="sm" data-exptrk="1">⬇ Backup</button><button class="sm" data-imptrk="1">⬆ Herstel</button><button class="sm gold" data-exit-design="1">✓ Klaar</button></div>
-  <p class="mut" style="margin:6px 0">${isR6?"Vul per raadsel het antwoord en de hints (1 per regel) in. ":gr?`Nummers worden per ${gr.n} gegroepeerd (${gr.l} 1, ${gr.l} 2, ...). Vul bij elk nummer de <b>Top 2000 plek</b> in voor het automatische podium. `:""}Zet de spelerbalk op <b>Handmatig</b> en gebruik <b>= nu</b> voor exacte tijdcodes.</p>
+  <p class="mut" style="margin:6px 0">${isR6?"Vul per raadsel het antwoord en de hints (1 per regel) in. ":gr?`Nummers worden per ${gr.n} gegroepeerd (${gr.l} 1, ${gr.l} 2, ...). Vul de <b>Top 2000 plek</b> in (1 = hoogst / best, 2000 = laagst). `:""}Zet de spelerbalk op <b>Handmatig</b> en gebruik <b>= nu</b> voor exacte tijdcodes.</p>
   <div class="trk-list">${body||`<div class="mut">Nog geen ${isR6?"raadsels":"nummers"} in deze ronde.</div>`}</div>
   <div class="row" style="margin-top:10px">
    <button class="p" data-addtrk="${rNr}:1">+ ${isR6?"Raadsel":"Nummer"} toevoegen</button>
@@ -1147,7 +1160,7 @@ function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
- const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",2:"Per setje (3 nummers): volgorde 3 pt (alles goed), 1 pt (één goed), anders 0. Bonus: goede nummers (max 12). Gebruik 'Podium op scherm' om van laagst naar hoogst te onthullen.",3:"Geef per beurt een cijfer (max 10 per beurt, 20 totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik blok → team). Gebruik 'Podium op scherm' per duel om Lager → Hoger te onthullen.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel. Klik op 'Op scherm' om hints te tonen en de buzzer te openen."}[cur];
+ const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",2:"Per setje (3 nummers): volgorde 3 pt (alles goed), 1 pt (één goed), anders 0. Bonus: goede nummers (max 12). Gebruik 'Podium op scherm' om van laagst (#2000) naar hoogst (#1) te onthullen.",3:"Geef per beurt een cijfer (max 10 per beurt, 20 totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik blok → team). Gebruik 'Podium op scherm' per duel om Lager (#2000-kant) → Hoger (#1-kant) te onthullen.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel. Klik op 'Op scherm' om hints te tonen en de buzzer te openen."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
  h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm":"Verborgen op live scherm (tik om te tonen)"}</button>`;
  if(S.buzz&&cur!==6)h+=`<button class="gold sm" data-bzstop="1">📺 Buzzer actief — sluit op live scherm</button>`;
@@ -1183,7 +1196,12 @@ function round(){
  el.querySelectorAll("[data-bzreset]").forEach(b=>b.onclick=resetBuzzerQueue);
  el.querySelectorAll("[data-bzstop]").forEach(b=>b.onclick=stopBuzzer);
  el.querySelectorAll("[data-hsnd]").forEach(b=>b.onclick=()=>{hostSndOn=!hostSndOn;localStorage.setItem("t2k_hsnd",hostSndOn?"1":"0");round()});
- el.querySelectorAll("[data-bztest]").forEach(b=>b.onclick=playBuzzerSound);
+ el.querySelectorAll("[data-bztest]").forEach(b=>b.onclick=()=>playBuzzerSound(buzzStyle));
+ el.querySelectorAll("[data-bzstyle]").forEach(sel=>sel.onchange=()=>{
+  buzzStyle=sel.value;localStorage.setItem("t2k_bstyle",buzzStyle);
+  if(S.buzz){S.buzz.style=buzzStyle;save(true)}
+  playBuzzerSound(buzzStyle);
+ });
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
  el.querySelectorAll("[data-df]").forEach(inp=>inp.oninput=()=>{
@@ -1305,15 +1323,16 @@ function renderPodium(){
  const items=Array.isArray(pod.items)?pod.items:[];
  const key=JSON.stringify([pod.round,pod.groupIdx,items]);
  const step=pod.step||0;
+ // items[0] = hoogste getal (laagst in Top 2000), laatste item = laagste getal (hoogst in Top 2000)
  const slots=items.length===3
-  ?[{cls:"p2",idx:1,base:"🥈 2e",sub:"Midden"},{cls:"p1",idx:2,base:"👑 1e",sub:"Hoogst in Top 2000"},{cls:"p3",idx:0,base:"🥉 3e",sub:"Laagst"}]
+  ?[{cls:"p2",idx:1,base:"🥈 2e",sub:"Midden"},{cls:"p1",idx:2,base:"👑 1e",sub:"Hoogst in Top 2000"},{cls:"p3",idx:0,base:"🥉 3e",sub:"Laagst in Top 2000"}]
   :items.length===2
-   ?[{cls:"p2",idx:0,base:"⬇ Lager",sub:"Lager geplaatst"},{cls:"p1",idx:1,base:"👑 Hoger",sub:"Hoogst in Top 2000"}]
+   ?[{cls:"p2",idx:0,base:"⬇ Lager",sub:"Lager in Top 2000"},{cls:"p1",idx:1,base:"👑 Hoger",sub:"Hoger in Top 2000"}]
    :[{cls:"p1",idx:0,base:"👑 1e",sub:""}];
  const root=$("#podIn");
  if(key!==lastPodKey){
   lastPodKey=key;lastPodStep=-1;
-  root.innerHTML=`<div class="bz-kicker">Ronde ${pod.round} · ${esc(pod.roundName||"")}</div><div class="bz-title">${esc(pod.label||"Podium")}</div><div class="bz-sub">Van laagst naar hoogst in de Top 2000</div><div class="pod-stage c${slots.length}">${slots.map(sl=>`<div class="pod-slot ${sl.cls} hidden-slot" data-pidx="${sl.idx}"><div class="pod-card"><div class="pod-q">?</div></div><div class="pod-base"><span>${sl.base}</span><small>${sl.sub}</small></div></div>`).join("")}</div>`;
+  root.innerHTML=`<div class="bz-kicker">Ronde ${pod.round} · ${esc(pod.roundName||"")}</div><div class="bz-title">${esc(pod.label||"Podium")}</div><div class="bz-sub">Onthulling van laagst (#2000) naar hoogst (#1) in de Top 2000</div><div class="pod-stage c${slots.length}">${slots.map(sl=>`<div class="pod-slot ${sl.cls} hidden-slot" data-pidx="${sl.idx}"><div class="pod-card"><div class="pod-q">?</div></div><div class="pod-base"><span>${sl.base}</span><small>${sl.sub}</small></div></div>`).join("")}</div>`;
  }
  if(step===lastPodStep)return;
  const prevStep=lastPodStep<0?0:lastPodStep;

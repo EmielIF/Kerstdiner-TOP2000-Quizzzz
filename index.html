@@ -78,6 +78,15 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .cd-bot{font-family:Anton,Impact,sans-serif;font-size:clamp(1.6rem,4.5vw,3.2rem);letter-spacing:.08em;text-transform:uppercase;color:#fff}
 .cdov.zero .cd-bot{color:#1a0508}
 
+/* Refrein / nummer-onthulling overlay op live scherm */
+.revov{position:fixed;inset:0;z-index:44;display:flex;align-items:center;justify-content:center;padding:28px 22px;background:radial-gradient(ellipse at 50% 15%,rgba(165,0,30,.95) 0,rgba(14,5,8,.98) 70%);backdrop-filter:blur(6px)}
+.revov.show{animation:bzfade .55s ease-out both}
+.rev-card{width:min(940px,100%);text-align:center;padding:clamp(26px,4.5vw,48px) clamp(20px,4vw,42px);border-radius:20px;background:var(--card);border:2px solid var(--gold);box-shadow:0 16px 50px rgba(0,0,0,.65),0 0 40px rgba(255,210,74,.2);animation:bzans .85s cubic-bezier(.16,1,.3,1) both}
+.rev-kicker{font-family:Oswald,sans-serif;font-size:clamp(1.05rem,2.4vw,1.55rem);letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.rev-tag{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--acc);color:#fff;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(.85rem,1.8vw,1.1rem);margin-bottom:18px}
+.rev-title{font-family:Anton,Impact,sans-serif;font-size:clamp(2.4rem,6.5vw,5rem);line-height:1.08;letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.rev-sub{margin-top:12px;font-family:Anton,Impact,sans-serif;font-size:clamp(1.9rem,5vw,3.9rem);line-height:1.1;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);overflow-wrap:anywhere}
+
 /* Buzzer hints-overlay op live scherm */
 .bzov{position:fixed;inset:0;z-index:45;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:28px 22px 64px;background:radial-gradient(ellipse at 50% -10%,rgba(110,12,30,.97) 0,rgba(14,5,8,.98) 65%);backdrop-filter:blur(6px)}
 .bzov.show{animation:bzfade .55s ease-out both}
@@ -103,7 +112,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .bh-row.vis{color:#fff;background:rgba(228,0,43,.22)}
 .bh-row.nxt{color:var(--gold)}
 .bh-row.hid{color:var(--mut);opacity:.65}
-@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.lr.bump{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.revov.show,.rev-card,.lr.bump{animation:none!important}}
 
 /* Muziekspeler, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -175,6 +184,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 <div id="teams"></div>
 <div id="msetup"></div>
 <div class="tabs" id="tabs"></div>
+<div id="revBanner"></div>
 <div id="round"></div>
 <div class="row" style="margin-top:20px">
  <button id="reset">Alles wissen</button>
@@ -207,6 +217,10 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 </div>
 <div id="livev" hidden></div>
 </main>
+
+<div class="revov" id="revov" hidden>
+ <div class="rev-card" id="revCard"></div>
+</div>
 
 <div class="bzov" id="bzov" hidden>
  <div class="bz-in" id="bzIn"></div>
@@ -266,7 +280,7 @@ const cleanHints=t=>(t?.hints||[]).map(x=>x.trim()).filter(Boolean);
 // =========================================================================
 // STATE, PINCODE & FIREBASE SYNC
 // =========================================================================
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null};
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null,rev:null};
 let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false,unlocked=false;
 try{unlocked=localStorage.getItem("t2k_pin_ok")===HOST_PIN}catch(e){}
 try{
@@ -277,6 +291,7 @@ try{
   if(p.tracks){S.tracks=normTracks(p.tracks);S.tracksSaved=!!p.tracksSaved}
   if(p.cd)S.cd=p.cd;
   if(p.buzz)S.buzz=p.buzz;
+  if(p.rev)S.rev=p.rev;
  }
 }catch(e){}
 
@@ -284,7 +299,7 @@ const fbOn=!!FB_URL;
 let viewLive=false,dbT=null,pending=false,seq=0,wakeLock=null,clockOffset=0;
 const canHost=()=>!viewLive&&unlocked;
 const serverNow=()=>Date.now()+clockOffset;
-const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null});
+const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null,rev:S.rev||null});
 const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(payload()))}catch(e){}};
 const save=(imm=false)=>{saveLocal();if(fbOn&&canHost()){seq++;pending=true;clearTimeout(dbT);if(imm)pushFb();else dbT=setTimeout(pushFb,400)}};
 const fbU=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH+".json";
@@ -315,7 +330,8 @@ function fbPoll(){
    tracks:hasT?normTracks(d.tracks):S.tracks,
    tracksSaved:hasT?true:S.tracksSaved,
    cd:d.cd||null,
-   buzz:d.buzz||null
+   buzz:d.buzz||null,
+   rev:d.rev||null
   };
   if(canon(n)!==canon(payload())){
    S=n;saveLocal();
@@ -396,8 +412,15 @@ const stp=(i,k,mx)=>`<span class="st"><button data-st="${i}:${k}:-1:${mx}">−</
 const sg=(i,k,opts)=>`<div class="sgs">${opts.map(([v,l])=>`<button class="sg ${+g(i,k)===v?"on":""}" data-sg="${i}:${k}:${v}">${l}</button>`).join("")}</div>`;
 
 // =========================================================================
-// BUZZER HINTS LIVE-BEDIENING (RONDE 6)
+// REFREIN-ONTHULLING & BUZZER HINTS LIVE-BEDIENING
 // =========================================================================
+function syncRevBanner(){
+ const el=$("#revBanner");if(!el)return;
+ if(!S.rev){el.innerHTML="";return}
+ el.innerHTML=`<div class="card buzz-ctrl" style="padding:8px 12px"><div class="row" style="margin:0"><b class="g" style="color:var(--gold)">📺 IN BEELD OP LIVE SCHERM: ${esc(S.rev.title)} (R${S.rev.round} · ${esc(S.rev.sub)})</b><button class="sm" id="revCloseBtn">✕ Terug naar scorebord</button></div></div>`;
+ $("#revCloseBtn").onclick=()=>{S.rev=null;save(true);syncRevBanner()};
+}
+
 function buildBuzzObj(t,idx,shown,reveal){
  const hs=cleanHints(t);
  const s=Math.max(0,Math.min(hs.length,shown));
@@ -406,6 +429,7 @@ function buildBuzzObj(t,idx,shown,reveal){
 function startBuzzer(id){
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
  const t=list[idx],hs=cleanHints(t);
+ S.rev=null;syncRevBanner();
  S.buzz=buildBuzzObj(t,idx,hs.length?1:0,false);
  save(true);round();
 }
@@ -606,7 +630,17 @@ async function startTrack(roundNr,id,asChorus=false){
  P.track={...t,round:roundNr,idx};P.isChorus=asChorus;
  const startSec=asChorus?(t.chorus??t.start??0):(t.start??0);
  P.pos=startSec;P.stopAt=(!asChorus&&P.auto&&t.end!=null&&t.end>startSec)?t.end:null;
- if(roundNr!==3||asChorus||P.stopAt==null){if(S.cd){S.cd=null;save(true)}}
+ let stateDirty=false;
+ if(roundNr!==3||asChorus||P.stopAt==null){if(S.cd){S.cd=null;stateDirty=true}}
+ if(asChorus&&roundNr!==6){
+  const rObj=R[roundNr-1],gr=GRP[roundNr];
+  const sub=gr?`${gr.l} ${Math.floor(idx/gr.n)+1} · #${(idx%gr.n)+1}`:`#${idx+1}`;
+  S.rev={id:t.id,round:roundNr,roundName:rObj?rObj.t:"",sub,title:t.title||"Naamloos nummer",ts:Date.now()};
+  stateDirty=true;syncRevBanner();
+ }else if(!asChorus&&S.rev){
+  S.rev=null;stateDirty=true;syncRevBanner();
+ }
+ if(stateDirty)save(true);
 
  if(P.engine==="local"){
   const url=findLocalUrl(t);
@@ -623,8 +657,11 @@ async function startTrack(roundNr,id,asChorus=false){
 }
 async function stopNow(withFade=true,isAuto=false){
  if(!P.track)return;playGen++;P.playing=false;
- if(!isAuto&&S.cd){S.cd=null;save(true)}
+ let stateDirty=false;
+ if(!isAuto&&S.cd){S.cd=null;stateDirty=true}
  else if(isAuto&&S.cd){const ts=S.cd.stopAtTs;setTimeout(()=>{if(S.cd&&S.cd.stopAtTs===ts){S.cd=null;save(true)}},4500)}
+ if(S.rev){S.rev=null;stateDirty=true;syncRevBanner()}
+ if(stateDirty)save(true);
  if(P.engine==="local"){if(withFade&&!aud.paused)await fadeOutLocal(550);else{cancelFade();aud.pause()}}
  else{
   try{
@@ -736,6 +773,7 @@ function updateTrackField(rNr,id,field,val){
  else t[field]=val;
  S.tracksSaved=true;
  if(rNr===6&&S.buzz&&S.buzz.id===id)S.buzz=buildBuzzObj(t,idx,S.buzz.shown,S.buzz.reveal);
+ if(S.rev&&S.rev.id===id&&field==="title"){S.rev.title=t.title||"Naamloos nummer";syncRevBanner()}
  save();
  if(P.track&&P.track.id===id){
   P.track={...t,round:rNr,idx};
@@ -801,8 +839,8 @@ function renderTracksBlock(rNr){
     <span class="tn">${dispNr}</span>
     <div class="ti"><span class="dot ${ok?"ok":""}"></span><b>${esc(t.title||(isR6?"Naamloos raadsel":"Naamloos nummer"))}</b><small>${span}${!isR6&&t.chorus!=null?` · refrein ${fmt(t.chorus)}`:""}</small></div>
     ${isR6?`<button class="sm ${isLiveBuzz?"gold":"p"}" data-bzstart="${esc(t.id)}">${isLiveBuzz?"📺 Live":"📺 Op scherm"}</button>`:""}
-    ${(!isR6||hasSource(t))?`<button class="sm ${isR6?"":"p"}" data-play="${rNr}:${esc(t.id)}">▶ Start</button>`:""}
-    ${t.chorus!=null?`<button class="sm" data-chorus="${rNr}:${esc(t.id)}">🎤 Refrein</button>`:""}
+    ${!isR6?`<button class="sm p" data-play="${rNr}:${esc(t.id)}">▶ Start</button>`:""}
+    ${!isR6&&t.chorus!=null?`<button class="sm" data-chorus="${rNr}:${esc(t.id)}">🎤 Refrein</button>`:""}
    </div>`;
   });
   return (isR6?renderBuzzerControl():"")+`<div class="card"><div class="row" style="margin:0"><b class="g">${isR6?"🔔 Raadsels Ronde 6":`🎵 Muziek Ronde ${rNr} (${P.engine==="spotify"?"Spotify":"Lokaal"})`}</b><button class="sm" data-enter-design="1">✏ Bewerken</button><button class="sm" data-ttrk="1">${showTracks?"Verberg":"Toon"} (${list.length})</button></div>${showTracks?`<div class="trk-list">${body}</div>`:""}</div>`;
@@ -850,7 +888,7 @@ Hint 3: Staat bijna elk jaar op nummer 1..." data-df="${rNr}:${esc(t.id)}:hints"
 }
 
 // =========================================================================
-// RONDES, LIVE SCHERM (SOEPELE FLIP-ANIMATIES), BUZZER & KARAOKE
+// RONDES, LIVE SCHERM (SOEPELE FLIP-ANIMATIES), REFREIN, BUZZER & KARAOKE
 // =========================================================================
 function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
@@ -906,7 +944,7 @@ function round(){
  });
  el.querySelectorAll("[data-deltrk]").forEach(b=>b.onclick=()=>{
   const [rn,id]=b.dataset.deltrk.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id);
-  if(i>=0){l.splice(i,1);if(+rn===6&&S.buzz&&S.buzz.id===id)S.buzz=null;S.tracksSaved=true;save(true);round()}
+  if(i>=0){l.splice(i,1);if(+rn===6&&S.buzz&&S.buzz.id===id)S.buzz=null;if(S.rev&&S.rev.id===id){S.rev=null;syncRevBanner()}S.tracksSaved=true;save(true);round()}
  });
  el.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [rn,id,dir]=b.dataset.mv.split(":");const l=roundTracks(+rn),i=l.findIndex(x=>x.id===id),ni=i+ +dir;if(i>=0&&ni>=0&&ni<l.length){[l[i],l[ni]]=[l[ni],l[i]];S.tracksSaved=true;save();round()}});
  el.querySelectorAll("[data-exptrk]").forEach(b=>b.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.tracks,null,2)],{type:"application/json"}));a.download="top2000-nummers.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
@@ -975,6 +1013,25 @@ function renderLive(){
    r._zt=setTimeout(()=>{r.style.transition="";r.style.zIndex=""},1200);
   }));
  }
+}
+
+let lastRevSig="";
+function renderReveal(){
+ const ov=$("#revov"),rv=S.rev;
+ if(!viewLive||!rv||S.buzz){ov.hidden=true;ov.classList.remove("show");lastRevSig="";return}
+ const wasHidden=ov.hidden;
+ ov.hidden=false;
+ if(wasHidden){ov.classList.remove("show");void ov.offsetWidth;ov.classList.add("show")}
+ const sig=JSON.stringify([rv.id,rv.round,rv.sub,rv.title,rv.ts]);
+ if(sig===lastRevSig)return;
+ lastRevSig=sig;
+ const parts=String(rv.title||"").split(/\s+[-–—]\s+/);
+ const titleHtml=parts.length===2
+  ?`<div class="rev-title">${esc(parts[0])}</div><div class="rev-sub">${esc(parts[1])}</div>`
+  :`<div class="rev-title">${esc(rv.title||"")}</div>`;
+ const card=$("#revCard");
+ card.style.animation="none";void card.offsetWidth;card.style.animation="";
+ card.innerHTML=`<div class="rev-kicker">Ronde ${rv.round} · ${esc(rv.roundName||"")} · ${esc(rv.sub||"")}</div><div class="rev-tag">🎤 Antwoord</div>${titleHtml}`;
 }
 
 let lastBuzzSig="",lastBuzzId="",lastBuzzShown=0;
@@ -1104,9 +1161,9 @@ function render(){
  $("#designb").classList.toggle("gold",designMode);
  document.querySelector(".sub").textContent=viewLive?"Live score":"Kerstdiner quiz";
  syncFsUI();manageWakeLock(viewLive);
- if(viewLive){renderLive();renderBuzzer();renderCountdown()}
- else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;board();round();teamsUI();musicSetupUI();syncPlayerUI()}
- else{$("#cdov").hidden=true;$("#bzov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
+ if(viewLive){renderLive();renderReveal();renderBuzzer();renderCountdown()}
+ else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;board();syncRevBanner();round();teamsUI();musicSetupUI();syncPlayerUI()}
+ else{$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
 }
 
 // Knoppen koppelen
@@ -1122,7 +1179,7 @@ $("#livebtn").onclick=()=>window.open(location.pathname+"#live","t2k_live");
 $("#copylive").onclick=async e=>{const u=location.origin+location.pathname+"#live";try{await navigator.clipboard.writeText(u);e.target.textContent="Live-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer live-link",2000)}catch{prompt("Kopieer deze live-link:",u)}};
 $("#fs").onclick=()=>{try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)}catch(e){}};
 $("#reset").onclick=e=>{
- if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null};save(true);board();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}
+ if(e.target.dataset.a){S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null,rev:null};save(true);board();syncRevBanner();round();e.target.textContent="Alles wissen";delete e.target.dataset.a}
  else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)"}
 };
 $("#impTracksFile").onchange=async e=>{

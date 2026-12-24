@@ -383,8 +383,8 @@ const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(payload
 const save=(imm=false)=>{saveLocal();if(fbOn&&canHost()){seq++;pending=true;clearTimeout(dbT);if(imm)pushFb();else dbT=setTimeout(pushFb,400)}};
 const fbBase=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH;
 const fbU=()=>fbBase()+".json";
-const fbAnsU=(sub="")=>fbBase()+"_ans"+(sub?"/"+sub:"")+".json";
-const fbBuzzU=(key,sub="")=>fbBase()+"_buzz"+(key?"/"+encodeURIComponent(key):"")+(sub?"/"+sub:"")+".json";
+const fbAnsU=(sub="")=>fbBase()+"/_ans"+(sub?"/"+sub:"")+".json";
+const fbBuzzU=(key,sub="")=>fbBase()+"/_buzz"+(key?"/"+encodeURIComponent(key):"")+(sub?"/"+sub:"")+".json";
 const normO=o=>Array.isArray(o)?Object.fromEntries(o.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(o||{});
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 
@@ -395,8 +395,10 @@ function syncClock(){
   .then(r=>r.ok?r.json():null).then(ts=>{if(typeof ts==="number")clockOffset=ts-Math.round((t0+Date.now())/2)}).catch(()=>{});
 }
 function pushFb(){
- const q=seq;
- fetch(fbU(),{method:"PUT",cache:"no-store",body:JSON.stringify(payload())}).then(r=>{
+ const q=seq,p=payload();
+ if(!Object.keys(p.v).length)p.v=null;
+ if(!Object.keys(p.pub).length)p.pub=null;
+ fetch(fbU(),{method:"PATCH",cache:"no-store",body:JSON.stringify(p)}).then(r=>{
   if(!r.ok)throw 0;if(q===seq)pending=false;$("#sync").textContent="Gesynchroniseerd met het live scherm";
  }).catch(()=>{pending=false;$("#sync").textContent="Online opslaan mislukt, controleer internet en instellingen"});
 }

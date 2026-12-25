@@ -76,6 +76,43 @@ main.live-wide .lr .rk{font-size:2.1rem}
 main.live-wide .lr .nm{font-size:1.75rem}
 main.live-wide .lr .pt{font-size:2.75rem}
 
+/* Subtiele Wild-diner easter eggs (alleen op #live) */
+.wild-layer{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.wild-actor{position:fixed;color:rgba(255,210,74,.42);filter:drop-shadow(0 0 7px rgba(255,210,74,.22));will-change:transform,opacity}
+.wild-actor svg{display:block;overflow:visible}
+.wild-actor.flip .wild-flip{transform:scaleX(-1)}
+.wild-deer{bottom:22px;left:0;width:58px;animation:wDeerWalk 16s linear forwards}
+.wild-deer.rev{animation-name:wDeerWalkRev}
+.wild-deer .w-body{animation:wBob .68s ease-in-out infinite}
+.wild-deer .w-la{transform-origin:34px 39px;animation:wLegA .68s ease-in-out infinite}
+.wild-deer .w-lb{transform-origin:34px 39px;animation:wLegB .68s ease-in-out infinite}
+.wild-deer.paused .w-body,.wild-deer.paused .w-la,.wild-deer.paused .w-lb{animation:none}
+.wild-deer .w-head{transform-origin:50px 28px;transition:transform .55s ease}
+.wild-deer.paused .w-head{transform:rotate(-8deg)}
+@keyframes wDeerWalk{0%{transform:translateX(-90px);opacity:0}4%{opacity:1}38%{transform:translateX(38vw)}52%{transform:translateX(38vw)}95%{opacity:1}100%{transform:translateX(calc(100vw + 90px));opacity:0}}
+@keyframes wDeerWalkRev{0%{transform:translateX(calc(100vw + 90px));opacity:0}4%{opacity:1}38%{transform:translateX(56vw)}52%{transform:translateX(56vw)}95%{opacity:1}100%{transform:translateX(-90px);opacity:0}}
+@keyframes wBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes wLegA{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+@keyframes wLegB{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}
+
+.wild-boar{bottom:22px;left:0;width:46px;animation:wBoarRun 10.5s linear forwards}
+.wild-boar.rev{animation-name:wBoarRunRev}
+.wild-boar .w-body{animation:wBob .34s ease-in-out infinite}
+.wild-boar .w-la{transform-origin:35px 33px;animation:wLegA .34s ease-in-out infinite}
+.wild-boar .w-lb{transform-origin:35px 33px;animation:wLegB .34s ease-in-out infinite}
+@keyframes wBoarRun{0%{transform:translateX(-80px);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translateX(calc(100vw + 80px));opacity:0}}
+@keyframes wBoarRunRev{0%{transform:translateX(calc(100vw + 80px));opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translateX(-80px);opacity:0}}
+
+.wild-duck{left:0;width:54px;color:rgba(255,210,74,.34);animation:wDuckFly 12.5s linear forwards}
+.wild-duck.rev{animation-name:wDuckFlyRev}
+.wild-duck .w-wing{transform-origin:38px 24px;animation:wFlap .58s ease-in-out infinite}
+@keyframes wDuckFly{0%{transform:translate(-90px,22px);opacity:0}7%{opacity:1}50%{transform:translate(50vw,-14px)}93%{opacity:1}100%{transform:translate(calc(100vw + 90px),-32px);opacity:0}}
+@keyframes wDuckFlyRev{0%{transform:translate(calc(100vw + 90px),22px);opacity:0}7%{opacity:1}50%{transform:translate(50vw,-14px)}93%{opacity:1}100%{transform:translate(-90px,-32px);opacity:0}}
+@keyframes wFlap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.65)}}
+
+.wild-shroom{bottom:20px;width:44px;transform-origin:50% 100%;animation:wShroom 9s ease-in-out forwards}
+@keyframes wShroom{0%{transform:scale(.1) translateY(18px);opacity:0}18%{transform:scale(1.04) translateY(0);opacity:1}24%,76%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.15) translateY(16px);opacity:0}}
+
 /* Pincode-scherm */
 .lock-card{max-width:400px;margin:28px auto;text-align:center;padding:22px 18px}
 .lock-card h2{border:none;padding:0;margin:0 0 8px;font-size:1.5rem}
@@ -173,7 +210,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
 .buzz-btn:disabled:not(.done){background:#3a2228;border-color:#5a3740;color:#997d83;box-shadow:0 6px 0 #241317;opacity:1}
 .buzz-btn small{font-family:Oswald,sans-serif;font-size:1rem;letter-spacing:.15em;margin-top:4px}
 
-@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.revov.show,.rev-card,.podov.show,.pod-slot.pop,.lr.bump{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.revov.show,.rev-card,.podov.show,.pod-slot.pop,.lr.bump{animation:none!important}.wild-layer{display:none!important}}
 
 /* Muziekspeler, volumeregelaar, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -307,6 +344,8 @@ main.live-wide .lr .pt{font-size:2.75rem}
 <div id="playv" hidden></div>
 </main>
 
+<div class="wild-layer" id="wildLayer" hidden></div>
+
 <div class="revov" id="revov" hidden>
  <div class="rev-card" id="revCard"></div>
 </div>
@@ -346,7 +385,7 @@ const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.
 const FB_PATH="quiz-2f03c98b5fea";
 const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
 const DEFAULT_BGM_FILE="achtergrond.mp3";
-const DEFAULT_BUZZER_FILE="buzzer.MP3";
+const DEFAULT_BUZZER_FILE="buzzer.mp3";
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
@@ -546,6 +585,69 @@ function stopBgmIfOn(){
  S.bgm.on=false;syncBgmPlayback();if(showMusicSetup)musicSetupUI();
  return true;
 }
+
+// =========================================================================
+// SUBTIELE WILD-DINER EASTER EGGS (ALLEEN OP #LIVE — TOETS 'W' OM TE TESTEN)
+// =========================================================================
+const WILD_SVGS={
+ deer:`<svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><g class="w-body"><g class="w-la" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M22,38 L19,50 L21,61"/><path d="M46,38 L50,50 L49,61"/></g><g class="w-lb" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M26,39 L29,50 L27,61"/><path d="M43,39 L40,50 L42,61"/></g><path d="M17,34 C14,32 14,29 17,31 C21,29 31,29 45,30 C49,31 51,36 49,39 C46,42 38,42 30,42 C22,42 18,39 17,34 Z"/><g class="w-head"><path d="M44,32 C48,26 51,21 54,16 L52,11 L56,14 C58,14 60,15 62,17 L68,19 C69,20 68,22 66,22 L60,22 C58,26 55,31 50,36 Z"/><path d="M56,15 C55,10 52,6 48,4 M53,9 L57,6 M59,15 C61,10 64,7 68,5 M62,10 L60,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></g></g></svg>`,
+ boar:`<svg viewBox="0 0 76 48" fill="currentColor" aria-hidden="true"><g class="w-body"><g class="w-la" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M20,32 L17,44"/><path d="M50,33 L54,44"/></g><g class="w-lb" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M25,33 L27,44"/><path d="M45,33 L42,44"/></g><path d="M12,26 C12,17 24,11 40,12 C51,12 58,16 63,21 L71,23 C72,24 72,27 70,28 L63,29 C59,33 50,35 36,35 C22,35 13,32 12,26 Z"/><path d="M50,14 L53,7 L57,15 Z"/><path d="M12,23 C7,22 6,17 10,17 C12,17 12,20 9,20 M64,28 Q67,27 66,24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></g></svg>`,
+ duck:`<svg viewBox="0 0 80 48" fill="currentColor" aria-hidden="true"><path d="M10,27 L24,24 C32,22 44,22 52,23 L66,20 C69,19 72,20 74,21 L79,22 L73,24 C70,25 66,24 62,25 L50,29 C40,32 26,31 10,27 Z"/><g class="w-wing"><path d="M35,24 C31,14 25,7 17,5 C27,9 37,14 45,23 Z"/><path d="M40,24 C42,16 45,10 49,8 C48,14 46,19 45,24 Z" opacity=".7"/></g></svg>`,
+ shroom:`<svg viewBox="0 0 56 48" fill="currentColor" aria-hidden="true"><path d="M18,45 C18,36 19,30 19,26 L25,26 C25,30 26,36 26,45 Z"/><path d="M6,27 C6,14 14,8 22,8 C30,8 38,14 38,27 C32,29 12,29 6,27 Z"/><circle cx="15" cy="18" r="2" fill="#1d0b10" opacity=".6"/><circle cx="23" cy="14" r="2.2" fill="#1d0b10" opacity=".6"/><circle cx="29" cy="20" r="1.7" fill="#1d0b10" opacity=".6"/><path d="M39,45 C39,40 40,37 40,35 L43,35 C43,37 44,40 44,45 Z"/><path d="M33,36 C33,29 37,26 41.5,26 C46,26 50,29 50,36 C47,37 36,37 33,36 Z"/></svg>`
+};
+let wildBag=[],wildTimer=null,wildActive=false;
+function nextWildKind(){
+ if(!wildBag.length){
+  wildBag=["deer","duck","shroom","boar"];
+  for(let i=wildBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wildBag[i],wildBag[j]]=[wildBag[j],wildBag[i]]}
+ }
+ return wildBag.pop();
+}
+function clearWild(){
+ const wl=$("#wildLayer");
+ if(wl)wl.innerHTML="";
+ wildActive=false;
+}
+function scheduleWild(first=false){
+ clearTimeout(wildTimer);
+ if(!isLive()||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const delay=first?(85000+Math.random()*55000):(150000+Math.random()*120000);
+ wildTimer=setTimeout(()=>spawnWildEgg(false),delay);
+}
+function spawnWildEgg(force=false){
+ if(!isLive()||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const busy=!$("#revov").hidden||!$("#podov").hidden||!$("#bzov").hidden||!$("#cdov").hidden;
+ if(!force&&(wildActive||busy||document.visibilityState!=="visible")){scheduleWild(false);return}
+ const wl=$("#wildLayer");if(!wl)return;
+ if(force)clearWild();
+ wildActive=true;
+ const kind=nextWildKind(),rev=Math.random()<0.5;
+ const el=document.createElement("div");
+ el.className=`wild-actor wild-${kind}${rev?" rev flip":""}`;
+ el.innerHTML=`<div class="wild-flip">${WILD_SVGS[kind]}</div>`;
+ let dur=12500;
+ if(kind==="deer"){
+  dur=16000;
+  setTimeout(()=>{if(el.isConnected)el.classList.add("paused")},6050);
+  setTimeout(()=>{if(el.isConnected)el.classList.remove("paused")},8300);
+ }else if(kind==="boar"){
+  dur=10500;
+ }else if(kind==="duck"){
+  dur=12500;
+  el.style.top=(13+Math.random()*15)+"%";
+ }else if(kind==="shroom"){
+  dur=9000;
+  el.classList.remove("rev","flip");
+  if(rev)el.style.right=(28+Math.random()*36)+"px";
+  else el.style.left=(28+Math.random()*36)+"px";
+ }
+ wl.appendChild(el);
+ setTimeout(()=>{el.remove();if(!wl.children.length)wildActive=false},dur+300);
+ scheduleWild(false);
+}
+document.addEventListener("keydown",e=>{
+ if(isLive()&&(e.key==="w"||e.key==="W")&&!e.ctrlKey&&!e.metaKey&&!e.altKey)spawnWildEgg(true);
+});
 
 // =========================================================================
 // STATE, PINCODE & FIREBASE SYNC
@@ -1741,14 +1843,20 @@ function resolveMode(){
 function render(){
  const showLock=mode==="host"&&!unlocked,showHost=canHost();
  $("#lock").hidden=!showLock;$("#host").hidden=!showHost;$("#livev").hidden=!isLive();$("#playv").hidden=!isPlay();
+ $("#wildLayer").hidden=!isLive();
  $("#main").classList.toggle("live-wide",isLive());
  $("#designb").classList.toggle("gold",designMode);
  document.querySelector(".sub").textContent=isLive()?"Live score":(isPlay()?"Buzzer":"Kerstdiner quiz");
  manageWakeLock(isLive());syncBgmPlayback();
- if(isLive()){renderLive();renderReveal();renderPodium();renderBuzzer();renderCountdown()}
- else if(isPlay()){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;loadPlSession();renderPlayer()}
- else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;board();syncRevBanner();round();teamsUI();musicSetupUI();syncPlayerUI()}
- else{$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
+ if(isLive()){
+  renderLive();renderReveal();renderPodium();renderBuzzer();renderCountdown();
+  if(!wildTimer)scheduleWild(true);
+ }else{
+  clearTimeout(wildTimer);wildTimer=null;clearWild();
+  if(isPlay()){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;loadPlSession();renderPlayer()}
+  else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;board();syncRevBanner();round();teamsUI();musicSetupUI();syncPlayerUI()}
+  else{$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
+ }
 }
 
 // Knoppen koppelen

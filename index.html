@@ -57,8 +57,6 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .lr .nm{font-family:Anton,Impact,sans-serif;font-size:2rem;letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
 .lr .rs{color:var(--mut);font-size:.95rem;letter-spacing:.05em}
 .lr .pt{font-family:Anton,Impact,sans-serif;font-size:3.4rem;color:var(--gold);line-height:1}.lr .pt small{font-size:1rem;color:var(--mut);margin-left:4px;font-family:Oswald,sans-serif}
-.live-dock{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;opacity:.65}
-.live-dock:hover{opacity:1}
 
 /* Pincode-scherm */
 .lock-card{max-width:400px;margin:28px auto;text-align:center;padding:22px 18px}
@@ -310,10 +308,6 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
  <div class="cd-bot" id="cdBot">Hou de maat vast...</div>
 </div>
 
-<div class="live-dock" id="liveDock" hidden>
- <button class="sm" id="liveSndBtn">🔊 Geluid: AAN</button>
- <button class="sm" id="fs">Volledig scherm</button>
-</div>
 <audio id="aud" preload="auto"></audio>
 <audio id="bgmAud" loop preload="auto"></audio>
 <audio id="buzzAud" preload="auto"></audio>
@@ -333,8 +327,8 @@ const HOST_PIN="2000"; // <-- Pas hier je eigen quizmaster-pincode aan
 const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
 const FB_PATH="quiz-2f03c98b5fea";
 const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
-const DEFAULT_BGM_FILE="achtergrond.mp3"; // Bestand in GitHub naast index.html
-const DEFAULT_BUZZER_FILE="buzzer.MP3";   // Bestand in GitHub naast index.html
+const DEFAULT_BGM_FILE="achtergrond.mp3";
+const DEFAULT_BUZZER_FILE="buzzer.mp3";
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
@@ -382,7 +376,7 @@ const cleanHints=t=>(t?.hints||[]).map(x=>x.trim()).filter(Boolean);
 // =========================================================================
 let audioCtx=null;
 let hostSndOn=localStorage.getItem("t2k_hsnd")!=="0";
-let liveSndOn=localStorage.getItem("t2k_lsnd")!=="0";
+const liveSndOn=true;
 
 const bgmAud=$("#bgmAud"),buzzAud=$("#buzzAud");
 let bgmLocalUrl=null,bgmLocalName="",bgmFadeId=0,bgmBlocked=false,buzzBlocked=false;
@@ -399,13 +393,11 @@ document.addEventListener("pointerdown",()=>{
  unlockAudio();
  if(bgmBlocked){bgmBlocked=false;syncBgmPlayback()}
  if(buzzBlocked)buzzBlocked=false;
- syncLiveSndUI();
 },{passive:true});
 document.addEventListener("keydown",()=>{
  unlockAudio();
  if(bgmBlocked){bgmBlocked=false;syncBgmPlayback()}
  if(buzzBlocked)buzzBlocked=false;
- syncLiveSndUI();
 },{passive:true});
 
 function playFallbackBeep(vol){
@@ -437,9 +429,9 @@ function playBuzzerSound(){
  try{buzzAud.currentTime=0}catch(e){}
  buzzAud.volume=vol;
  buzzAud.play().then(()=>{
-  buzzBlocked=false;syncLiveSndUI();
+  buzzBlocked=false;
  }).catch(e=>{
-  if(e?.name==="NotAllowedError"){buzzBlocked=true;syncLiveSndUI();return}
+  if(e?.name==="NotAllowedError"){buzzBlocked=true;return}
   if(canHost())setPMsg(`Kan "${DEFAULT_BUZZER_FILE}" nog niet laden — fallback-toon gebruikt.`);
   playFallbackBeep(vol);
  });
@@ -510,9 +502,9 @@ function syncBgmPlayback(){
  if(bgmAud.paused){
   bgmAud.volume=Math.min(0.01,bgm.vol);
   bgmAud.play().then(()=>{
-   bgmBlocked=false;fadeBgm(bgm.vol,700,false);syncLiveSndUI();
+   bgmBlocked=false;fadeBgm(bgm.vol,700,false);
   }).catch(e=>{
-   if(e?.name==="NotAllowedError"){bgmBlocked=true;syncLiveSndUI()}
+   if(e?.name==="NotAllowedError"){bgmBlocked=true}
    else if(canHost()){
     S.bgm.on=false;save(true);syncBgmUI();
     setPMsg(`Kan "${bgmLocalName||DEFAULT_BGM_FILE}" niet afspelen. Upload achtergrond.mp3 naar GitHub of kies een MP3 bij Muziekbron.`);
@@ -535,13 +527,6 @@ function stopBgmIfOn(){
  if(!S.bgm?.on)return false;
  S.bgm.on=false;syncBgmPlayback();if(showMusicSetup)musicSetupUI();
  return true;
-}
-
-function syncLiveSndUI(){
- const b=$("#liveSndBtn");if(!b)return;
- const needTap=liveSndOn&&(bgmBlocked||buzzBlocked||!audioCtx||audioCtx.state==="suspended");
- b.textContent=!liveSndOn?"🔇 Geluid: UIT":(needTap?"🔇 Tik voor geluid":"🔊 Geluid: AAN");
- b.classList.toggle("gold",needTap);
 }
 
 // =========================================================================
@@ -578,6 +563,10 @@ const fbBuzzU=(key,sub="")=>fbBase()+"/_buzz"+(key?"/"+encodeURIComponent(key):"
 const normO=o=>Array.isArray(o)?Object.fromEntries(o.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(o||{});
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 
+const currentBuzzKey=()=>S.buzz?`${S.buzz.id}_${S.buzz.buzzSeq||1}`:"";
+const nextBuzzSeq=()=>Math.max(Date.now(),(S.buzz?.buzzSeq||0)+1);
+let lastBuzzPressKey="",lastBuzzPressSig="",buzzedSoundKey="",buzzPollInit=false;
+
 function syncClock(){
  if(!fbOn)return;
  const t0=Date.now();
@@ -608,7 +597,12 @@ function fbPoll(){
    buzzVol:d.buzzVol!=null?normVol(d.buzzVol,0.85):normVol(S.buzzVol,0.85)
   };
   if(canon(n)!==canon(payload())){
+   const prevBk=currentBuzzKey();
    S=n;saveLocal();
+   const newBk=currentBuzzKey();
+   if(newBk!==prevBk){
+    buzzList=[];lastBuzzPressKey=newBk;lastBuzzPressSig="";buzzedSoundKey="";
+   }
    syncBgmPlayback();
    if(isPlay()){updatePlayerDynamic()}
    else{
@@ -620,8 +614,6 @@ function fbPoll(){
  }).catch(()=>{if(!isLive()&&!isPlay())$("#sync").textContent="Geen verbinding met de online opslag"});
 }
 
-const currentBuzzKey=()=>S.buzz?`${S.buzz.id}_${S.buzz.buzzSeq||1}`:"";
-let lastBuzzPressKey="",lastBuzzPressSig="",buzzedSoundKey="",buzzPollInit=false;
 function pollBuzzPresses(){
  const key=currentBuzzKey();
  if(!fbOn||!key){
@@ -769,42 +761,48 @@ function stopPodium(){
  S.podium=null;save(true);round();
 }
 
-function buildBuzzObj(t,idx,shown,reveal,buzzSeq=1){
+function buildBuzzObj(t,idx,shown,reveal,buzzSeq){
  const hs=cleanHints(t),s=Math.max(0,Math.min(hs.length,shown));
- return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):"",buzzSeq};
+ return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):"",buzzSeq:buzzSeq||nextBuzzSeq()};
 }
 function startBuzzer(id){
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
  const t=list[idx],hs=cleanHints(t);
- const nextSeq=(S.buzz&&S.buzz.id===id)?((S.buzz.buzzSeq||1)+1):1;
+ const oldKey=currentBuzzKey(),seqId=nextBuzzSeq();
  S.rev=null;S.podium=null;syncRevBanner();
- S.buzz=buildBuzzObj(t,idx,hs.length?1:0,false,nextSeq);
+ S.buzz=buildBuzzObj(t,idx,hs.length?1:0,false,seqId);
  buzzList=[];lastBuzzPressKey=currentBuzzKey();lastBuzzPressSig="";buzzedSoundKey="";
+ if(fbOn&&oldKey)fetch(fbBuzzU(oldKey),{method:"DELETE"}).catch(()=>{});
  save(true);round();
 }
 function stepBuzzer(delta){
  if(!S.buzz)return;
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);if(idx<0)return;
- S.buzz=buildBuzzObj(list[idx],idx,(S.buzz.shown||0)+delta,S.buzz.reveal,S.buzz.buzzSeq||1);
+ S.buzz=buildBuzzObj(list[idx],idx,(S.buzz.shown||0)+delta,S.buzz.reveal,S.buzz.buzzSeq);
  save(true);round();
 }
 function resetBuzzerQueue(){
  if(!S.buzz)return;
- S.buzz.buzzSeq=(S.buzz.buzzSeq||1)+1;
+ const oldKey=currentBuzzKey();
+ S.buzz.buzzSeq=nextBuzzSeq();
  buzzList=[];lastBuzzPressKey=currentBuzzKey();lastBuzzPressSig="";buzzedSoundKey="";
+ if(fbOn&&oldKey)fetch(fbBuzzU(oldKey),{method:"DELETE"}).catch(()=>{});
  save(true);round();
 }
 function toggleBuzzAnswer(){
  if(!S.buzz)return;
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===S.buzz.id);if(idx<0)return;
  const t=list[idx],nextRev=!S.buzz.reveal;
- S.buzz=buildBuzzObj(t,idx,S.buzz.shown,nextRev,S.buzz.buzzSeq||1);
+ S.buzz=buildBuzzObj(t,idx,S.buzz.shown,nextRev,S.buzz.buzzSeq);
  save(true);round();
  if(nextRev&&hasSource(t))startTrack(6,t.id,t.chorus!=null);
 }
 function stopBuzzer(){
  if(!S.buzz)return;
- S.buzz=null;buzzList=[];save(true);round();
+ const oldKey=currentBuzzKey();
+ S.buzz=null;buzzList=[];lastBuzzPressKey="";lastBuzzPressSig="";buzzedSoundKey="";
+ if(fbOn&&oldKey)fetch(fbBuzzU(oldKey),{method:"DELETE"}).catch(()=>{});
+ save(true);round();
 }
 
 // =========================================================================
@@ -1179,7 +1177,7 @@ function updateTrackField(rNr,id,field,val){
  else if(field==="hints")t.hints=String(val).split(/\r?\n/);
  else t[field]=val;
  S.tracksSaved=true;
- if(rNr===6&&S.buzz&&S.buzz.id===id)S.buzz=buildBuzzObj(t,idx,S.buzz.shown,S.buzz.reveal,S.buzz.buzzSeq||1);
+ if(rNr===6&&S.buzz&&S.buzz.id===id)S.buzz=buildBuzzObj(t,idx,S.buzz.shown,S.buzz.reveal,S.buzz.buzzSeq);
  if(S.rev&&S.rev.id===id&&field==="title"){S.rev.title=t.title||"Naamloos nummer";syncRevBanner()}
  if(S.podium&&S.podium.round===rNr&&(field==="rank"||field==="title")){
   const {items,hasRanks}=buildPodiumItems(rNr,S.podium.groupIdx);
@@ -1700,10 +1698,8 @@ function renderPlayerBuzzArea(){
 }
 
 // =========================================================================
-// VOLLEDIG SCHERM, WAKE LOCK, PINCODE & ROUTING
+// WAKE LOCK, PINCODE & ROUTING
 // =========================================================================
-const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-const syncFsUI=()=>{$("#liveDock").hidden=!isLive();$("#fs").textContent=isFs()?"Sluit volledig scherm":"Volledig scherm";syncLiveSndUI()};
 async function manageWakeLock(on){
  try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.onrelease=()=>{wakeLock=null}}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}
 }
@@ -1730,7 +1726,7 @@ function render(){
  $("#main").classList.toggle("live-wide",isLive());
  $("#designb").classList.toggle("gold",designMode);
  document.querySelector(".sub").textContent=isLive()?"Live score":(isPlay()?"Buzzer":"Kerstdiner quiz");
- syncFsUI();manageWakeLock(isLive());syncBgmPlayback();
+ manageWakeLock(isLive());syncBgmPlayback();
  if(isLive()){renderLive();renderReveal();renderPodium();renderBuzzer();renderCountdown()}
  else if(isPlay()){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;loadPlSession();renderPlayer()}
  else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;board();syncRevBanner();round();teamsUI();musicSetupUI();syncPlayerUI()}
@@ -1750,19 +1746,11 @@ $("#musicb").onclick=()=>{showMusicSetup=!showMusicSetup;musicSetupUI();if(showM
 $("#livebtn").onclick=()=>window.open(location.pathname+"#live","t2k_live");
 $("#copylive").onclick=async e=>{const u=location.origin+location.pathname+"#live";try{await navigator.clipboard.writeText(u);e.target.textContent="Live-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer live-link",2000)}catch{prompt("Kopieer deze live-link:",u)}};
 $("#copyplay").onclick=async e=>{const u=location.origin+location.pathname+"#buzzer";try{await navigator.clipboard.writeText(u);e.target.textContent="Buzzer-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer buzzer-link",2000)}catch{prompt("Kopieer deze buzzer-link:",u)}};
-$("#liveSndBtn").onclick=()=>{
- const ctx=unlockAudio();
- const wasBlocked=bgmBlocked||buzzBlocked||(ctx&&ctx.state==="suspended");
- if(liveSndOn&&wasBlocked){bgmBlocked=false;buzzBlocked=false;syncBgmPlayback();syncLiveSndUI();return}
- liveSndOn=!liveSndOn;localStorage.setItem("t2k_lsnd",liveSndOn?"1":"0");
- if(liveSndOn)playBuzzerSound();
- syncBgmPlayback();syncLiveSndUI();
-};
-$("#fs").onclick=()=>{try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)}catch(e){}};
 $("#reset").onclick=e=>{
  if(e.target.dataset.a){
   S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm({...S.bgm,on:false}),buzzVol:normVol(S.buzzVol,0.85)};
-  buzzList=[];save(true);syncBgmPlayback();
+  buzzList=[];lastBuzzPressKey="";lastBuzzPressSig="";buzzedSoundKey="";
+  save(true);syncBgmPlayback();
   if(fbOn)fetch(fbBuzzU(""),{method:"DELETE"}).catch(()=>{});
   board();syncRevBanner();round();e.target.textContent="Alles wissen";delete e.target.dataset.a;
  }else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)"}
@@ -1784,8 +1772,6 @@ $("#pBuzzVol").oninput=e=>setBuzzVol(e.target.value);
 $("#pBuzzTest").onclick=playBuzzerSound;
 $("#pSeek").oninput=e=>{P.seeking=true;$("#pTime").textContent=fmt(+e.target.value)};
 $("#pSeek").onchange=e=>{P.seeking=false;seekTo(+e.target.value)};
-document.addEventListener("fullscreenchange",syncFsUI);
-document.addEventListener("webkitfullscreenchange",syncFsUI);
 
 async function init(){
  buzzAud.dataset.srcKey=DEFAULT_BUZZER_FILE;
@@ -1800,7 +1786,7 @@ async function init(){
   if(!isLive()&&!isPlay())$("#sync").textContent="Verbinden met het live scherm...";
   syncClock();fbPoll();pollBuzzPresses();
   let t=0;
-  setInterval(()=>{t++;if(isLive()||t%2===0)fbPoll()},1000);
+  setInterval(()=>{t++;if(isLive()||isPlay()||t%2===0)fbPoll()},1000);
   setInterval(()=>{if(S.buzz)pollBuzzPresses()},350);
  }else if(!isLive()&&!isPlay()){$("#sync").textContent="Alleen opgeslagen op dit apparaat"}
  render();

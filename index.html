@@ -49,6 +49,36 @@ hr.sep{border:none;border-top:1px solid var(--bd);margin:12px 0}
 .pdf-tbtn .pn{display:block;font-size:1rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdf-tbtn .ps{display:block;font-size:.82rem;color:var(--gold);font-weight:400}
 
+/* TV-scherm bedieningspaneel (host) */
+.scr-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.scr-cbtn{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 11px;background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--acc);border-radius:10px}
+.scr-cbtn.on{border-color:var(--gold);border-left-color:var(--gold);background:linear-gradient(90deg,rgba(228,0,43,.32),var(--bg))}
+.scr-cbtn .cn{font-family:Anton,Impact,sans-serif;font-size:1.3rem;color:var(--gold);min-width:22px;text-align:center}
+.scr-cbtn .ci{flex:1;min-width:0}
+.scr-cbtn .ct{display:block;font-size:.96rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr-cbtn .cs{display:block;font-size:.78rem;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Extra TV-schermen op #live (Welkom / Gangen / Menu / Eigen tekst) */
+.scr-stage{margin-top:10px;animation:bzans .65s cubic-bezier(.16,1,.3,1) both}
+.scr-hero{text-align:center;padding:clamp(26px,4.5vw,50px) clamp(20px,4vw,44px);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(228,0,43,.42),var(--card) 72%);border:2px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.58),0 0 34px rgba(255,210,74,.16)}
+.scr-tag{display:inline-block;padding:4px 18px;border-radius:999px;background:var(--acc);color:#fff;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:clamp(.88rem,1.5vw,1.15rem);margin-bottom:14px;box-shadow:0 4px 14px rgba(228,0,43,.4)}
+.scr-title{font-family:Anton,Impact,sans-serif;font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:1.06;letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.55);overflow-wrap:anywhere}
+.scr-sub{margin-top:12px;font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(1.2rem,2.4vw,1.95rem);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);overflow-wrap:anywhere}
+.scr-meta{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,210,74,.28);font-family:Oswald,sans-serif;font-size:clamp(.92rem,1.5vw,1.18rem);letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.scr-dots{display:flex;justify-content:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,210,74,.25);flex-wrap:wrap}
+.scr-dot{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--bd);background:rgba(14,5,8,.55);color:var(--mut);font-size:.88rem;letter-spacing:.08em;text-transform:uppercase}
+.scr-dot.done{color:rgba(255,210,74,.72);border-color:rgba(255,210,74,.32)}
+.scr-dot.cur{background:var(--gold);color:#1a0508;border-color:var(--gold);font-weight:600;box-shadow:0 0 18px rgba(255,210,74,.4)}
+.scr-menu{padding:clamp(16px,2.4vw,24px) clamp(18px,3vw,30px);border-radius:18px;background:linear-gradient(180deg,rgba(228,0,43,.24),var(--card) 42%);border:2px solid var(--gold);box-shadow:0 12px 36px rgba(0,0,0,.58)}
+.scr-mhead{text-align:center;margin-bottom:12px}
+.scr-mhead .scr-tag{margin-bottom:6px;font-size:.85rem;padding:3px 14px}
+.scr-mhead h3{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(1.7rem,3vw,2.4rem);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.scr-mlist{display:flex;flex-direction:column;gap:8px}
+.scr-mrow{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;padding:8px 14px;border-radius:12px;background:rgba(14,5,8,.62);border:1px solid var(--bd);border-left:6px solid var(--acc)}
+.scr-mrow .mn{font-family:Anton,Impact,sans-serif;font-size:1.7rem;color:var(--gold);text-align:center;line-height:1}
+.scr-mrow .mt{font-family:Anton,Impact,sans-serif;font-size:clamp(1.2rem,2.1vw,1.65rem);letter-spacing:.03em;text-transform:uppercase;color:#fff;line-height:1.12}
+.scr-mrow .ms{font-family:Oswald,sans-serif;font-size:clamp(.9rem,1.4vw,1.1rem);color:var(--gold);letter-spacing:.06em;margin-top:1px}
+
 th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
 .tabs button{text-transform:uppercase;letter-spacing:.05em}
 .hero{text-align:center;padding:2px 0 8px}
@@ -221,7 +251,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
 .buzz-btn:disabled:not(.done){background:#3a2228;border-color:#5a3740;color:#997d83;box-shadow:0 6px 0 #241317;opacity:1}
 .buzz-btn small{font-family:Oswald,sans-serif;font-size:1rem;letter-spacing:.15em;margin-top:4px}
 
-@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.revov.show,.rev-card,.podov.show,.pod-slot.pop,.lr.bump{animation:none!important}.wild-layer{display:none!important}}
+@media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.revov.show,.rev-card,.podov.show,.pod-slot.pop,.lr.bump,.scr-stage{animation:none!important}.wild-layer{display:none!important}}
 
 /* Muziekspeler, volumeregelaar, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -260,7 +290,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
 .pmsg{font-size:.82rem;color:var(--gold);margin-top:3px;min-height:1.1em}
 @media(max-width:640px){
  .lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}
- .dgrid,.pvols,.pdf-grid{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:225px}
+ .dgrid,.pvols,.pdf-grid,.scr-cgrid{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:225px}
  .bz-hint{padding:12px 14px;gap:12px}
  .pl-pick{grid-template-columns:1fr}
  .pod-stage.c3,.pod-stage.c2{grid-template-columns:1fr;gap:12px}
@@ -291,8 +321,10 @@ main.live-wide .lr .pt{font-size:2.75rem}
 
 <div id="host" hidden>
 <div id="sync" class="mut" style="text-align:center"></div>
+<div id="scrBanner"></div>
 <div id="board"></div>
 <div class="row">
+ <button id="scrb">📺 TV-scherm</button>
  <button id="big">Grote weergave</button>
  <button id="teamsb">Teams beheren</button>
  <button id="designb">Quiz ontwerpen</button>
@@ -301,6 +333,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
  <button id="copylive">Kopieer live-link</button>
  <button class="gold" id="copyplay">Kopieer buzzer-link</button>
 </div>
+<div id="scrsetup"></div>
 <div id="teams"></div>
 <div id="msetup"></div>
 <div class="tabs" id="tabs"></div>
@@ -345,7 +378,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
     <input type="range" class="vol-sl" id="pBuzzVol" min="0" max="100" value="85">
     <span class="vpct" id="pBuzzVolLbl">85%</span>
     <button class="xs" id="pBuzzTest" title="Test buzzer">Test</button>
-  </div>
+   </div>
   </div>
   <div class="pmsg" id="pMsg"></div>
  </div>
@@ -353,6 +386,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
 </div>
 
 <div id="livev" hidden></div>
+<div id="scrv" hidden></div>
 <div id="playv" hidden></div>
 </main>
 
@@ -408,6 +442,13 @@ const DEFAULT_TRACKS={
  ],
  r2:[],r3:[],r4:[],r5:[],r6:[]
 };
+const DEFAULT_MENU=[
+ {title:"Toast met wildpaté en vijg",sub:"op brioche"},
+ {title:"Romige paddenstoelensoep",sub:""},
+ {title:"Eendenborst met kruidensalade",sub:""},
+ {title:"Hertenstoof",sub:"met pistache-sinaasappelsalsa"},
+ {title:"Bramen in gebakken room",sub:""}
+];
 
 const normNumOrNull=v=>{if(v===""||v==null)return null;const n=+String(v).replace(",",".");return Number.isFinite(n)?Math.max(0,Math.round(n*10)/10):null};
 const normRank=v=>{if(v===""||v==null)return null;const n=Math.round(+String(v).replace(/[^0-9]/g,""));return Number.isFinite(n)&&n>0?Math.min(2000,n):null};
@@ -424,6 +465,18 @@ const normBgm=b=>({
  vol:normVol(b?.vol,0.35),
  target:b?.target==="live"?"live":"host"
 });
+const normMenu=arr=>{
+ if(!Array.isArray(arr)||!arr.length)return DEFAULT_MENU.map(x=>({...x}));
+ return arr.filter(Boolean).map(x=>({title:String(x.title??""),sub:String(x.sub??"")}));
+};
+const normScreen=sc=>{
+ if(!sc||typeof sc!=="object"||!sc.type)return null;
+ if(sc.type==="welcome")return {type:"welcome"};
+ if(sc.type==="menu")return {type:"menu"};
+ if(sc.type==="course")return {type:"course",idx:Math.max(0,Math.floor(+sc.idx||0))};
+ if(sc.type==="custom")return {type:"custom",tag:String(sc.tag??""),title:String(sc.title??""),sub:String(sc.sub??"")};
+ return null;
+};
 
 function normTracks(raw){
  const out={};
@@ -664,9 +717,10 @@ document.addEventListener("keydown",e=>{
 // =========================================================================
 // STATE, PINCODE & FIREBASE SYNC
 // =========================================================================
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm(null),buzzVol:0.85};
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm(null),buzzVol:0.85,screen:null,menu:normMenu(DEFAULT_MENU)};
 let buzzList=[];
-let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,showVolPanel=false,designMode=false,unlocked=false;
+let cur=1,showTeams=false,showMusicSetup=false,showScrSetup=false,showMenuEdit=false,showTracks=true,showVolPanel=false,designMode=false,unlocked=false;
+let customDraft={tag:"PAUZE",title:"Even uitbuiken!",sub:"De volgende ronde begint zo"};
 try{unlocked=localStorage.getItem("t2k_pin_ok")===HOST_PIN}catch(e){}
 try{
  const x=localStorage.getItem("t2k_board");
@@ -678,6 +732,8 @@ try{
   if(p.cd)S.cd=p.cd;if(p.buzz)S.buzz=p.buzz;if(p.rev)S.rev=p.rev;if(p.podium)S.podium=p.podium;
   if(p.bgm)S.bgm=normBgm(p.bgm);
   if(p.buzzVol!=null)S.buzzVol=normVol(p.buzzVol,0.85);
+  if(p.screen)S.screen=normScreen(p.screen);
+  if(p.menu)S.menu=normMenu(p.menu);
  }
 }catch(e){}
 
@@ -686,7 +742,7 @@ let mode="host";
 let dbT=null,pending=false,seq=0,wakeLock=null,clockOffset=0;
 const isLive=()=>mode==="live",isPlay=()=>mode==="play",canHost=()=>mode==="host"&&unlocked;
 const serverNow=()=>Date.now()+clockOffset;
-const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null,rev:S.rev||null,podium:S.podium||null,bgm:normBgm(S.bgm),buzzVol:normVol(S.buzzVol,0.85)});
+const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null,rev:S.rev||null,podium:S.podium||null,bgm:normBgm(S.bgm),buzzVol:normVol(S.buzzVol,0.85),screen:S.screen||null,menu:normMenu(S.menu)});
 const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(payload()))}catch(e){}};
 const save=(imm=false)=>{saveLocal();if(fbOn&&canHost()){seq++;pending=true;clearTimeout(dbT);if(imm)pushFb();else dbT=setTimeout(pushFb,400)}};
 const fbBase=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH;
@@ -726,7 +782,9 @@ function fbPoll(){
    tracksSaved:hasT?true:S.tracksSaved,
    cd:d.cd||null,buzz:d.buzz||null,rev:d.rev||null,podium:d.podium||null,
    bgm:d.bgm?normBgm(d.bgm):normBgm(S.bgm),
-   buzzVol:d.buzzVol!=null?normVol(d.buzzVol,0.85):normVol(S.buzzVol,0.85)
+   buzzVol:d.buzzVol!=null?normVol(d.buzzVol,0.85):normVol(S.buzzVol,0.85),
+   screen:normScreen(d.screen),
+   menu:d.menu?normMenu(d.menu):normMenu(S.menu)
   };
   if(canon(n)!==canon(payload())){
    const prevBk=currentBuzzKey();
@@ -821,6 +879,130 @@ function board(){
 }
 
 // =========================================================================
+// TV-SCHERM BEDIENING (WELKOM / MENU / GANGEN / EIGEN TEKST)
+// =========================================================================
+function setScreen(sc){
+ S.screen=normScreen(sc);
+ save(true);
+ syncScrBanner();
+ scrSetupUI();
+}
+function screenLabel(sc){
+ if(!sc)return "Scorebord";
+ if(sc.type==="welcome")return "🎄 Welkom / Vooraf (teams verborgen)";
+ if(sc.type==="menu")return "🍽 Volledig Wild-menu";
+ if(sc.type==="course"){
+  const m=normMenu(S.menu),i=Math.min(m.length-1,Math.max(0,sc.idx||0));
+  return `🍲 Gang ${i+1}: ${m[i]?.title||""}`;
+ }
+ if(sc.type==="custom")return `💬 ${sc.title||sc.tag||"Eigen tekst"}`;
+ return "Speciaal scherm";
+}
+function syncScrBanner(){
+ const el=$("#scrBanner"),btn=$("#scrb");
+ if(btn)btn.classList.toggle("gold",!!S.screen||showScrSetup);
+ if(!el)return;
+ if(!S.screen){el.innerHTML="";return}
+ const m=normMenu(S.menu);
+ const isC=S.screen.type==="course",ci=isC?Math.min(m.length-1,Math.max(0,S.screen.idx||0)):0;
+ el.innerHTML=`<div class="card buzz-ctrl" style="padding:8px 12px"><div class="row" style="margin:0">
+  <b class="g" style="color:var(--gold)">📺 NU OP DE TV: ${esc(screenLabel(S.screen))}</b>
+  ${isC?`<button class="sm" id="scrPrev" ${ci<=0?"disabled":""}>←</button><button class="sm p" id="scrNext" ${ci>=m.length-1?"disabled":""}>Volgende gang →</button>`:""}
+  <button class="sm" id="scrToBoard">✕ Terug naar scorebord</button>
+ </div></div>`;
+ $("#scrToBoard").onclick=()=>setScreen(null);
+ if($("#scrPrev"))$("#scrPrev").onclick=()=>setScreen({type:"course",idx:ci-1});
+ if($("#scrNext"))$("#scrNext").onclick=()=>setScreen({type:"course",idx:ci+1});
+}
+function scrSetupUI(){
+ const el=$("#scrsetup");if(!el)return;
+ if(!showScrSetup){el.innerHTML="";return}
+ const sc=S.screen,m=normMenu(S.menu);
+ if(sc?.type==="custom")customDraft={tag:sc.tag||"",title:sc.title||"",sub:sc.sub||""};
+ el.innerHTML=`<div class="card design-card">
+  <div class="row" style="margin:0"><h2 class="g" style="margin:0">📺 TV-scherm kiezen</h2><button class="sm" id="scrEditMenuBtn">${showMenuEdit?"✓ Gerechten klaar":"✏ Gangen bewerken"}</button></div>
+  <p class="mut" style="margin:4px 0 8px">Bepaal wat er op het live tv-scherm staat. Kies <b>Welkom / Vooraf</b> zolang je de teams nog geheim wilt houden.</p>
+  <div class="row">
+   <button class="${!sc?"on":""}" data-scr="board">📊 Scorebord (teams)</button>
+   <button class="${sc?.type==="welcome"?"gold":""}" data-scr="welcome">🎄 Welkom / Vooraf</button>
+   <button class="${sc?.type==="menu"?"gold":""}" data-scr="menu">🍽 Volledig menu</button>
+  </div>
+  <div class="mut" style="margin-top:10px;text-transform:uppercase;letter-spacing:.08em;font-size:.82rem">Gangen één voor één op de TV:</div>
+  <div class="scr-cgrid">${m.map((c,i)=>{
+   const on=sc?.type==="course"&&sc.idx===i;
+   return `<button class="scr-cbtn ${on?"on":""}" data-scrc="${i}"><span class="cn">${i+1}</span><span class="ci"><span class="ct">${esc(c.title||"Gang "+(i+1))}</span>${c.sub?`<span class="cs">${esc(c.sub)}</span>`:""}</span></button>`;
+  }).join("")}</div>
+  ${showMenuEdit?`<hr class="sep"><div class="mut" style="margin-bottom:6px">Pas de gangen aan (wijzigingen worden direct opgeslagen):</div>${m.map((c,i)=>`<div class="row"><span style="font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:20px">${i+1}.</span><input class="g" placeholder="Gerecht" value="${esc(c.title)}" data-mf="${i}:title"><input class="g" placeholder="Toevoeging (optioneel)" value="${esc(c.sub)}" data-mf="${i}:sub"></div>`).join("")}`:""}
+  <hr class="sep">
+  <div class="mut" style="margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em;font-size:.82rem">💬 Eigen tekst op de TV:</div>
+  <div class="row">
+   <input style="width:140px" id="custTag" placeholder="Badge (bijv. PAUZE)" value="${esc(customDraft.tag)}">
+   <input class="g" id="custTitle" placeholder="Grote tekst op scherm" value="${esc(customDraft.title)}">
+  </div>
+  <div class="row">
+   <input class="g" id="custSub" placeholder="Ondertitel (optioneel)" value="${esc(customDraft.sub)}">
+   <button class="${sc?.type==="custom"?"gold":"p"}" id="custShowBtn">📺 Toon tekst op TV</button>
+  </div>
+ </div>`;
+ el.querySelectorAll("[data-scr]").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.scr;
+  setScreen(v==="board"?null:{type:v});
+ });
+ el.querySelectorAll("[data-scrc]").forEach(b=>b.onclick=()=>setScreen({type:"course",idx:+b.dataset.scrc}));
+ $("#scrEditMenuBtn").onclick=()=>{showMenuEdit=!showMenuEdit;scrSetupUI()};
+ el.querySelectorAll("[data-mf]").forEach(inp=>inp.oninput=()=>{
+  const [idx,fld]=inp.dataset.mf.split(":");
+  S.menu=normMenu(S.menu);
+  if(S.menu[+idx]){S.menu[+idx][fld]=inp.value;save();syncScrBanner()}
+ });
+ $("#custTag").oninput=e=>customDraft.tag=e.target.value;
+ $("#custTitle").oninput=e=>customDraft.title=e.target.value;
+ $("#custSub").oninput=e=>customDraft.sub=e.target.value;
+ $("#custShowBtn").onclick=()=>{
+  const t=customDraft.title.trim()||"Fijne Kerst!";
+  setScreen({type:"custom",tag:customDraft.tag.trim(),title:t,sub:customDraft.sub.trim()});
+ };
+}
+
+let lastScrSig="";
+function renderLiveScreen(){
+ const el=$("#scrv"),sc=S.screen;
+ if(!isLive()||!sc){el.hidden=true;el.innerHTML="";lastScrSig="";return}
+ el.hidden=false;
+ const m=normMenu(S.menu);
+ const sig=JSON.stringify([sc,m]);
+ if(sig===lastScrSig)return;
+ lastScrSig=sig;
+ if(sc.type==="welcome"){
+  el.innerHTML=`<div class="scr-stage"><div class="scr-hero">
+   <div class="scr-tag">🎄 Kerstdiner 2026</div>
+   <div class="scr-title">Welkom & Fijne Kerst!</div>
+   <div class="scr-sub">Geniet van het Wild-kerstdiner</div>
+   <div class="scr-meta">★   5-gangen menu   ·   Top 2000 Muziekquiz   ★</div>
+  </div></div>`;
+ }else if(sc.type==="menu"){
+  el.innerHTML=`<div class="scr-stage"><div class="scr-menu">
+   <div class="scr-mhead"><div class="scr-tag">🎄 Kerstdiner 2026</div><h3>Wild-Kerstmenu</h3></div>
+   <div class="scr-mlist">${m.map((c,i)=>`<div class="scr-mrow"><div class="mn">${i+1}</div><div><div class="mt">${esc(c.title)}</div>${c.sub?`<div class="ms">${esc(c.sub)}</div>`:""}</div></div>`).join("")}</div>
+  </div></div>`;
+ }else if(sc.type==="course"){
+  const i=Math.min(m.length-1,Math.max(0,sc.idx||0)),c=m[i]||{title:"",sub:""};
+  el.innerHTML=`<div class="scr-stage"><div class="scr-hero">
+   <div class="scr-tag">🍽 Gang ${i+1} van ${m.length}</div>
+   <div class="scr-title">${esc(c.title||"Gang "+(i+1))}</div>
+   ${c.sub?`<div class="scr-sub">${esc(c.sub)}</div>`:""}
+   <div class="scr-dots">${m.map((_,k)=>`<span class="scr-dot ${k<i?"done":k===i?"cur":""}">${k<i?"✓ ":""}Gang ${k+1}</span>`).join("")}</div>
+  </div></div>`;
+ }else if(sc.type==="custom"){
+  el.innerHTML=`<div class="scr-stage"><div class="scr-hero">
+   ${sc.tag?`<div class="scr-tag">${esc(sc.tag)}</div>`:""}
+   <div class="scr-title">${esc(sc.title||"Fijne Kerst!")}</div>
+   ${sc.sub?`<div class="scr-sub">${esc(sc.sub)}</div>`:""}
+  </div></div>`;
+ }
+}
+
+// =========================================================================
 // EINDSTAND & PERSOONLIJKE TEAM-OORKONDES (PDF)
 // =========================================================================
 const pdfTxt=s=>String(s??"")
@@ -890,9 +1072,7 @@ async function ensureJsPdf(){
 }
 
 function drawPdfHeader(doc,subtitleText,dt){
- // Donker kerst-bordeaux header binnen het kader
  doc.setFillColor(29,11,16);doc.rect(10.5,10.5,189,37,"F");
- // Kerstlampjes bovenaan
  const lCols=[[228,0,43],[255,210,74],[47,191,91],[77,182,255]];
  doc.setDrawColor(65,40,46);doc.setLineWidth(0.35);doc.line(12,14.5,198,14.5);
  for(let x=18,k=0;x<=192;x+=12.4,k++){
@@ -900,37 +1080,30 @@ function drawPdfHeader(doc,subtitleText,dt){
   doc.setFillColor(c[0],c[1],c[2]);
   doc.circle(x,15.3,1.25,"F");
  }
- // Subtiele sterretjes rechtsboven
  doc.setFillColor(255,210,74);
  [[183,24,1.1],[191,31,0.8],[177,36,0.7]].forEach(([sx,sy,sr])=>doc.circle(sx,sy,sr,"F"));
- // TOP 2000 bloklogo
  doc.setFillColor(255,255,255);doc.rect(17,22,20,13.5,"F");
  doc.setFillColor(228,0,43);doc.rect(37,22,25,13.5,"F");
  doc.setFont("helvetica","bold");doc.setFontSize(14);
  doc.setTextColor(228,0,43);doc.text("TOP",27,31,{align:"center"});
  doc.setTextColor(255,255,255);doc.text("2000",49.5,31,{align:"center"});
- // Titel + datum
  doc.setFontSize(16.5);doc.setTextColor(255,255,255);
  doc.text(pdfTxt(subtitleText),69,29);
  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(255,210,74);
  doc.text(pdfTxt("KERSTDINER QUIZ  |  "+dt),69,35.5);
- // Gouden balk eronder
  doc.setFillColor(255,210,74);doc.rect(10.5,47.5,189,1.8,"F");
 }
 
 function drawMedal(doc,cx,cy,rank,meta){
- // Lintjes onder de medaille
  doc.setFillColor(...meta.ribbon);
  doc.triangle(cx-7.5,cy+6,cx-1.5,cy+6,cx-10.5,cy+21,"F");
  doc.triangle(cx-1.5,cy+6,cx-10.5,cy+21,cx-3.8,cy+18.5,"F");
  doc.triangle(cx+1.5,cy+6,cx+7.5,cy+6,cx+10.5,cy+21,"F");
  doc.triangle(cx+1.5,cy+6,cx+10.5,cy+21,cx+3.8,cy+18.5,"F");
- // Medaille-cirkels
  doc.setFillColor(...meta.accent);doc.circle(cx,cy,12.2,"F");
  doc.setDrawColor(...meta.accentDark);doc.setLineWidth(0.7);doc.circle(cx,cy,12.2,"S");
  doc.setFillColor(255,255,255);doc.circle(cx,cy,9.6,"F");
  doc.setFillColor(...meta.accent);doc.circle(cx,cy,8.6,"F");
- // Positie in de medaille
  doc.setFont("helvetica","bold");doc.setFontSize(15);doc.setTextColor(255,255,255);
  doc.text(`#${rank}`,cx,cy+2.1,{align:"center"});
  doc.setFontSize(5.8);
@@ -949,13 +1122,11 @@ async function exportTeamPdf(teamIdx,btn){
   const meta=rankMeta(me.rank,me.tied,rows.length);
   const maxAll=R.reduce((s,r)=>s+r.max,0);
 
-  // Feestelijke oorkonde-randen
   doc.setFillColor(255,253,249);doc.rect(0,0,210,297,"F");
   doc.setDrawColor(218,165,32);doc.setLineWidth(0.95);doc.rect(8,8,194,281);
   doc.setDrawColor(232,202,126);doc.setLineWidth(0.3);doc.rect(10.5,10.5,189,276);
   drawPdfHeader(doc,"OFFICIELE TEAM-OORKONDE",dt);
 
-  // Hero-kaart met medaille, uitslag & teamnaam
   const nm=pdfTxt(S.teams[teamIdx])||`Team ${teamIdx+1}`;
   doc.setFont("helvetica","bold");doc.setFontSize(18);
   const nmLines=doc.splitTextToSize(nm,126);
@@ -968,20 +1139,17 @@ async function exportTeamPdf(teamIdx,btn){
   doc.setFillColor(...meta.accent);doc.rect(16,heroY,3.2,heroH,"F");
   drawMedal(doc,36,heroY+heroH/2-2.5,me.rank,meta);
 
-  // Badge-pil (1E PLEK - WINNAAR! etc.)
   doc.setFont("helvetica","bold");doc.setFontSize(9);
   const bTxt=pdfTxt(meta.badge),bW=Math.min(126,doc.getTextWidth(bTxt)+10);
   doc.setFillColor(...meta.accent);doc.roundedRect(57,heroY+7,bW,6.8,2,2,"F");
   doc.setTextColor(255,255,255);doc.text(bTxt,57+bW/2,heroY+11.6,{align:"center"});
 
-  // Teamnaam + tekst
   doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(29,11,16);
   doc.text(nmLines,57,heroY+22);
   const subY=heroY+22+(nmLines.length-1)*7.2+6.2;
   doc.setFont("helvetica","normal");doc.setFontSize(9.8);doc.setTextColor(92,68,74);
   doc.text(subLines,57,subY);
 
-  // Drie hoogtepunt-kaarten
   const statY=heroY+heroH+6,statH=21;
   const pct=Math.max(0,Math.round((me.tot/maxAll)*100));
   let gapLbl="";
@@ -1012,7 +1180,6 @@ async function exportTeamPdf(teamIdx,btn){
    doc.text(pdfTxt(st.s),sx+28,statY+17.5,{align:"center"});
   });
 
-  // Visueel ronde-overzicht met balkjes
   let y=statY+statH+9;
   doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(29,11,16);
   doc.text("JULLIE SCORE PER RONDE",16,y);
@@ -1027,7 +1194,6 @@ async function exportTeamPdf(teamIdx,btn){
    const ratio=Math.max(0,Math.min(1,p/r.max));
    doc.setFont("helvetica","bold");doc.setFontSize(9.2);doc.setTextColor(29,11,16);
    doc.text(`R${r.n}  ${pdfTxt(r.t)}`,16,y);
-   // Achtergrond-balk
    doc.setFillColor(238,230,232);doc.roundedRect(62,y-3.4,84,4.2,1.6,1.6,"F");
    if(ratio>0){
     const bw=Math.max(2.6,84*ratio);
@@ -1045,7 +1211,6 @@ async function exportTeamPdf(teamIdx,btn){
    y+=rStep;
   });
 
-  // Compacte volledige eindstand onderaan
   y+=5;
   doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(29,11,16);
   doc.text("VOLLEDIGE EINDSTAND",16,y);
@@ -1084,7 +1249,6 @@ async function exportTeamPdf(teamIdx,btn){
    y+=rh;
   });
 
-  // Footer
   doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(138,118,124);
   doc.text(pdfTxt(`Top 2000 Kerstdiner Quiz  |  Uitgereikt op ${dt}`),105,283.5,{align:"center"});
   doc.save(`top2000-${me.rank}e-${pdfSlug(S.teams[teamIdx])}.pdf`);
@@ -2232,19 +2396,24 @@ function resolveMode(){
 
 function render(){
  const showLock=mode==="host"&&!unlocked,showHost=canHost();
- $("#lock").hidden=!showLock;$("#host").hidden=!showHost;$("#livev").hidden=!isLive();$("#playv").hidden=!isPlay();
+ const liveAlt=isLive()&&!!S.screen;
+ $("#lock").hidden=!showLock;$("#host").hidden=!showHost;$("#livev").hidden=!isLive()||liveAlt;$("#scrv").hidden=!liveAlt;$("#playv").hidden=!isPlay();
  $("#wildLayer").hidden=!isLive();
  $("#main").classList.toggle("live-wide",isLive());
  $("#designb").classList.toggle("gold",designMode);
- document.querySelector(".sub").textContent=isLive()?"Live score":(isPlay()?"Buzzer":"Kerstdiner quiz");
+ const subTxt=isLive()
+  ?(S.screen?(S.screen.type==="welcome"?"Kerstdiner":(S.screen.type==="menu"||S.screen.type==="course"?"Wild-kerstmenu":"Kerstdiner quiz")):"Live score")
+  :(isPlay()?"Buzzer":"Kerstdiner quiz");
+ document.querySelector(".sub").textContent=subTxt;
  manageWakeLock(isLive());syncBgmPlayback();
  if(isLive()){
-  renderLive();renderReveal();renderPodium();renderBuzzer();renderCountdown();
+  if(liveAlt)renderLiveScreen();else renderLive();
+  renderReveal();renderPodium();renderBuzzer();renderCountdown();
   if(!wildTimer)scheduleWild(true);
  }else{
   clearTimeout(wildTimer);wildTimer=null;clearWild();
   if(isPlay()){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;loadPlSession();renderPlayer()}
-  else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;board();syncRevBanner();round();teamsUI();musicSetupUI();syncPlayerUI()}
+  else if(showHost){$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;syncScrBanner();board();syncRevBanner();round();scrSetupUI();teamsUI();musicSetupUI();syncPlayerUI()}
   else{$("#cdov").hidden=true;$("#bzov").hidden=true;$("#revov").hidden=true;$("#podov").hidden=true;setTimeout(()=>$("#pinIn")?.focus(),50)}
  }
 }
@@ -2255,6 +2424,7 @@ $("#pinIn").onkeydown=e=>{if(e.key==="Enter")tryUnlock()};
 $("#pinLive").onclick=()=>{location.hash="live"};
 $("#pinPlay").onclick=()=>{location.hash="buzzer"};
 $("#lockbtn").onclick=()=>{unlocked=false;try{localStorage.removeItem("t2k_pin_ok")}catch(e){}render()};
+$("#scrb").onclick=()=>{showScrSetup=!showScrSetup;syncScrBanner();scrSetupUI()};
 $("#big").onclick=()=>{document.body.classList.toggle("big");$("#big").classList.toggle("on")};
 $("#teamsb").onclick=()=>{showTeams=!showTeams;teamsUI()};
 $("#designb").onclick=()=>{designMode=!designMode;$("#designb").classList.toggle("gold",designMode);round()};
@@ -2264,11 +2434,11 @@ $("#copylive").onclick=async e=>{const u=location.origin+location.pathname+"#liv
 $("#copyplay").onclick=async e=>{const u=location.origin+location.pathname+"#buzzer";try{await navigator.clipboard.writeText(u);e.target.textContent="Buzzer-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer buzzer-link",2000)}catch{prompt("Kopieer deze buzzer-link:",u)}};
 $("#reset").onclick=e=>{
  if(e.target.dataset.a){
-  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm({...S.bgm,on:false}),buzzVol:normVol(S.buzzVol,0.85)};
+  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm({...S.bgm,on:false}),buzzVol:normVol(S.buzzVol,0.85),screen:null,menu:normMenu(S.menu)};
   buzzList=[];lastBuzzPressKey="";lastBuzzPressSig="";buzzedSoundKey="";
   save(true);syncBgmPlayback();
   if(fbOn)fetch(fbBuzzU(""),{method:"DELETE"}).catch(()=>{});
-  board();syncRevBanner();round();e.target.textContent="Alles wissen";delete e.target.dataset.a;
+  syncScrBanner();scrSetupUI();board();syncRevBanner();round();e.target.textContent="Alles wissen";delete e.target.dataset.a;
  }else{e.target.dataset.a=1;e.target.textContent="Zeker weten? Scores weg (nummers blijven)"}
 };
 $("#impTracksFile").onchange=async e=>{

@@ -611,7 +611,7 @@ function clearWild(){
 function scheduleWild(first=false){
  clearTimeout(wildTimer);
  if(!isLive()||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const delay=first?(85000+Math.random()*55000):(150000+Math.random()*120000);
+const delay=first?(30000+Math.random()*30000):(60000+Math.random()*60000);
  wildTimer=setTimeout(()=>spawnWildEgg(false),delay);
 }
 function spawnWildEgg(force=false){

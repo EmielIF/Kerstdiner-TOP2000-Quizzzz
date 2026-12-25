@@ -38,6 +38,17 @@ td.n,th.n{text-align:center}.tot{font-family:Anton,Impact,sans-serif;font-weight
 .ghost{position:fixed;pointer-events:none;z-index:99;opacity:.9;margin:0}.pal{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
 hr.sep{border:none;border-top:1px solid var(--bd);margin:12px 0}
 
+/* Team PDF knoppen */
+.pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pdf-tbtn{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;background:var(--bg);border:1px solid var(--bd);border-left:5px solid var(--acc);border-radius:10px}
+.pdf-tbtn.r1{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(255,210,74,.14),var(--bg))}
+.pdf-tbtn.r2{border-left-color:#cfd6e0}
+.pdf-tbtn.r3{border-left-color:#d0864b}
+.pdf-tbtn .pm{font-size:1.45rem;line-height:1;min-width:26px;text-align:center}
+.pdf-tbtn .pi{flex:1;min-width:0}
+.pdf-tbtn .pn{display:block;font-size:1rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdf-tbtn .ps{display:block;font-size:.82rem;color:var(--gold);font-weight:400}
+
 th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
 .tabs button{text-transform:uppercase;letter-spacing:.05em}
 .hero{text-align:center;padding:2px 0 8px}
@@ -249,7 +260,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
 .pmsg{font-size:.82rem;color:var(--gold);margin-top:3px;min-height:1.1em}
 @media(max-width:640px){
  .lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}
- .dgrid,.pvols{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:225px}
+ .dgrid,.pvols,.pdf-grid{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:225px}
  .bz-hint{padding:12px 14px;gap:12px}
  .pl-pick{grid-template-columns:1fr}
  .pod-stage.c3,.pod-stage.c2{grid-template-columns:1fr;gap:12px}
@@ -295,6 +306,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
 <div class="tabs" id="tabs"></div>
 <div id="revBanner"></div>
 <div id="round"></div>
+<div id="pdfBox"></div>
 <div class="row" style="margin-top:20px">
  <button id="reset">Alles wissen</button>
  <button id="lockbtn">🔒 Vergrendel beheer</button>
@@ -333,7 +345,7 @@ main.live-wide .lr .pt{font-size:2.75rem}
     <input type="range" class="vol-sl" id="pBuzzVol" min="0" max="100" value="85">
     <span class="vpct" id="pBuzzVolLbl">85%</span>
     <button class="xs" id="pBuzzTest" title="Test buzzer">Test</button>
-   </div>
+  </div>
   </div>
   <div class="pmsg" id="pMsg"></div>
  </div>
@@ -380,12 +392,12 @@ const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(
 // =========================================================================
 // CONFIGURATIE: PINCODE, FIREBASE, SPOTIFY & AUDIO-BESTANDEN
 // =========================================================================
-const HOST_PIN="2000"; // <-- Pas hier je eigen quizmaster-pincode aan
+const HOST_PIN="2000"; // <-- Pas hier eventueel je eigen quizmaster-pincode aan
 const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
 const FB_PATH="quiz-2f03c98b5fea";
 const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
 const DEFAULT_BGM_FILE="achtergrond.mp3";
-const DEFAULT_BUZZER_FILE="buzzer.MP3";
+const DEFAULT_BUZZER_FILE="buzzer.mp3"; // <-- Let op exacte hoofdletters (bijv. buzzer.MP3)
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
@@ -429,7 +441,7 @@ function normTracks(raw){
 const cleanHints=t=>(t?.hints||[]).map(x=>x.trim()).filter(Boolean);
 
 // =========================================================================
-// BUZZER (buzzer.mp3) & ACHTERGRONDMUZIEK (achtergrond.mp3) + VOLUMES
+// BUZZER & ACHTERGRONDMUZIEK + VOLUMES
 // =========================================================================
 let audioCtx=null;
 let hostSndOn=localStorage.getItem("t2k_hsnd")!=="0";
@@ -611,7 +623,7 @@ function clearWild(){
 function scheduleWild(first=false){
  clearTimeout(wildTimer);
  if(!isLive()||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-const delay=first?(30000+Math.random()*30000):(60000+Math.random()*60000);
+ const delay=first?(30000+Math.random()*30000):(60000+Math.random()*60000);
  wildTimer=setTimeout(()=>spawnWildEgg(false),delay);
 }
 function spawnWildEgg(force=false){
@@ -772,11 +784,23 @@ function pts(i,r){
  if(r===3)return num(g(i,"3a"),10)+num(g(i,"3b"),10);
  if(r===4)return 3*num(g(i,"4a"),4)+6*num(g(i,"4b"),4)+9*num(g(i,"4c"),4)+15*num(g(i,"4d"),4);
  if(r===5)return 2*(num(g(i,"5a"),6)+num(g(i,"5t"),6));
- if(r===6)return 4*num(g(i,"6"),10);
+ if(r===6)return 4*num(g(i,"6"),10)-num(g(i,"6f"),30);
 }
 const total=i=>R.reduce((s,r)=>s+pts(i,r.n),0);
 const pubRounds=()=>R.filter(r=>S.pub[r.n]);
 const totalPub=i=>pubRounds().reduce((s,r)=>s+pts(i,r.n),0);
+
+function getStandings(){
+ const ord=S.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a));
+ let rk=0,prev=null;
+ const rows=ord.map((idx,pos)=>{
+  const tot=total(idx);
+  if(tot!==prev){rk=pos+1;prev=tot}
+  return {idx,pos,rank:rk,tot};
+ });
+ rows.forEach(r=>{r.tied=rows.filter(x=>x.rank===r.rank).length>1});
+ return rows;
+}
 
 function board(){
  const order=S.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a));
@@ -785,6 +809,7 @@ function board(){
  $("#board").querySelectorAll("tr[data-ti]").forEach(tr=>oldTop.set(+tr.dataset.ti,tr.getBoundingClientRect().top));
  $("#board").innerHTML=`<div class="card wrap"><table><tr><th>Team</th>${R.map(r=>`<th class="n">${r.n}${S.pub[r.n]?" \u{1F441}":""}</th>`).join("")}<th class="n">Totaal</th></tr>`+
  order.map(i=>`<tr data-ti="${i}" class="${total(i)===top&&top>0?"lead":""}"><td>${esc(S.teams[i])}</td>${R.map(r=>`<td class="n">${pts(i,r.n)}</td>`).join("")}<td class="n tot">${total(i)}</td></tr>`).join("")+`</table></div>`;
+ renderPdfBox();
  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!oldTop.size)return;
  const mv=[];
  $("#board").querySelectorAll("tr[data-ti]").forEach(tr=>{
@@ -794,6 +819,371 @@ function board(){
  });
  if(mv.length){void $("#board").offsetHeight;requestAnimationFrame(()=>mv.forEach(tr=>{tr.style.transition="transform .9s cubic-bezier(.16,1,.3,1)";tr.style.transform=""}))}
 }
+
+// =========================================================================
+// EINDSTAND & PERSOONLIJKE TEAM-OORKONDES (PDF)
+// =========================================================================
+const pdfTxt=s=>String(s??"")
+ .replace(/[\u2013\u2014\u2212]/g,"-")
+ .replace(/[\u2018\u2019]/g,"'")
+ .replace(/[\u201C\u201D]/g,'"')
+ .replace(/[^\x20-\xFF]/g,"")
+ .trim();
+const pdfSlug=s=>pdfTxt(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,36)||"team";
+
+function rankMeta(rank,tied,totalTeams){
+ if(rank===1)return {
+  emoji:"🏆",cls:"r1",short:tied?"1e (gedeeld winnaar)":"1e · Winnaar!",
+  badge:tied?"1E PLEK - GEDEELD WINNAAR!":"1E PLEK - WINNAAR!",
+  sub:tied?"Samen bovenaan de Top 2000-lijst!":"De onbetwiste Top 2000-kampioenen van de avond!",
+  accent:[218,165,32],accentDark:[158,108,8],soft:[255,248,225],ribbon:[228,0,43]
+ };
+ if(rank===2)return {
+  emoji:"🥈",cls:"r2",short:tied?"2e (gedeeld zilver)":"2e plek · Zilver",
+  badge:tied?"2E PLEK - GEDEELD ZILVER!":"2E PLEK - ZILVER!",
+  sub:"IJzersterke tweede plaats - net achter de koppositie!",
+  accent:[150,160,175],accentDark:[92,102,116],soft:[244,246,249],ribbon:[185,20,48]
+ };
+ if(rank===3)return {
+  emoji:"🥉",cls:"r3",short:tied?"3e (gedeeld brons)":"3e plek · Brons",
+  badge:tied?"3E PLEK - GEDEELD BRONS!":"3E PLEK - BRONS!",
+  sub:"Een dikverdiende podiumplek op de kerstlijst!",
+  accent:[196,124,68],accentDark:[130,74,30],soft:[252,245,238],ribbon:[165,28,45]
+ };
+ const isLast=rank>=totalTeams;
+ return {
+  emoji:"🎄",cls:"r4",short:`${rank}e plek`,
+  badge:isLast?`${rank}E PLEK - DE SFEERMAKERS!`:`${rank}E PLEK!`,
+  sub:isLast?"De poedelprijs met een gouden randje - meedoen was goud waard!":"Mooi meegespeeld in een spannende Top 2000-strijd!",
+  accent:[228,0,43],accentDark:[145,14,38],soft:[252,242,244],ribbon:[218,165,32]
+ };
+}
+
+function renderPdfBox(){
+ const box=$("#pdfBox");if(!box)return;
+ const rows=getStandings();
+ if(!rows.length){box.innerHTML="";return}
+ box.innerHTML=`<div class="card buzz-ctrl" style="margin-top:18px">
+  <div class="row" style="margin:0">
+   <b class="g" style="color:var(--gold)">🏆 Eindstand & Team-oorkondes (PDF)</b>
+   <button class="sm gold" id="pdfAllBtn">📄 Volledige eindstand</button>
+  </div>
+  <p class="mut" style="margin:4px 0 0">Tik op een team voor een eigen Top 2000-oorkonde met hun eindplek, scorebalkjes en ranglijst — klaar voor in de familie-app.</p>
+  <div class="pdf-grid">${rows.map(r=>{
+   const m=rankMeta(r.rank,r.tied,rows.length);
+   return `<button class="pdf-tbtn ${m.cls}" data-pdft="${r.idx}"><span class="pm">${m.emoji}</span><span class="pi"><span class="pn">${esc(S.teams[r.idx])}</span><span class="ps">${esc(m.short)} · ${r.tot} pt</span></span><span class="badge">PDF</span></button>`;
+  }).join("")}</div>
+ </div>`;
+ $("#pdfAllBtn").onclick=e=>exportScorePdf(e.currentTarget);
+ box.querySelectorAll("[data-pdft]").forEach(b=>b.onclick=()=>exportTeamPdf(+b.dataset.pdft,b));
+}
+
+async function ensureJsPdf(){
+ if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;
+ await new Promise((res,rej)=>{
+  const s=document.createElement("script");
+  s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+  s.onload=res;s.onerror=()=>rej(new Error("Kan PDF-bibliotheek niet laden (controleer internet)."));
+  document.head.appendChild(s);
+ });
+ return window.jspdf.jsPDF;
+}
+
+function drawPdfHeader(doc,subtitleText,dt){
+ // Donker kerst-bordeaux header binnen het kader
+ doc.setFillColor(29,11,16);doc.rect(10.5,10.5,189,37,"F");
+ // Kerstlampjes bovenaan
+ const lCols=[[228,0,43],[255,210,74],[47,191,91],[77,182,255]];
+ doc.setDrawColor(65,40,46);doc.setLineWidth(0.35);doc.line(12,14.5,198,14.5);
+ for(let x=18,k=0;x<=192;x+=12.4,k++){
+  const c=lCols[k%4];
+  doc.setFillColor(c[0],c[1],c[2]);
+  doc.circle(x,15.3,1.25,"F");
+ }
+ // Subtiele sterretjes rechtsboven
+ doc.setFillColor(255,210,74);
+ [[183,24,1.1],[191,31,0.8],[177,36,0.7]].forEach(([sx,sy,sr])=>doc.circle(sx,sy,sr,"F"));
+ // TOP 2000 bloklogo
+ doc.setFillColor(255,255,255);doc.rect(17,22,20,13.5,"F");
+ doc.setFillColor(228,0,43);doc.rect(37,22,25,13.5,"F");
+ doc.setFont("helvetica","bold");doc.setFontSize(14);
+ doc.setTextColor(228,0,43);doc.text("TOP",27,31,{align:"center"});
+ doc.setTextColor(255,255,255);doc.text("2000",49.5,31,{align:"center"});
+ // Titel + datum
+ doc.setFontSize(16.5);doc.setTextColor(255,255,255);
+ doc.text(pdfTxt(subtitleText),69,29);
+ doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(255,210,74);
+ doc.text(pdfTxt("KERSTDINER QUIZ  |  "+dt),69,35.5);
+ // Gouden balk eronder
+ doc.setFillColor(255,210,74);doc.rect(10.5,47.5,189,1.8,"F");
+}
+
+function drawMedal(doc,cx,cy,rank,meta){
+ // Lintjes onder de medaille
+ doc.setFillColor(...meta.ribbon);
+ doc.triangle(cx-7.5,cy+6,cx-1.5,cy+6,cx-10.5,cy+21,"F");
+ doc.triangle(cx-1.5,cy+6,cx-10.5,cy+21,cx-3.8,cy+18.5,"F");
+ doc.triangle(cx+1.5,cy+6,cx+7.5,cy+6,cx+10.5,cy+21,"F");
+ doc.triangle(cx+1.5,cy+6,cx+10.5,cy+21,cx+3.8,cy+18.5,"F");
+ // Medaille-cirkels
+ doc.setFillColor(...meta.accent);doc.circle(cx,cy,12.2,"F");
+ doc.setDrawColor(...meta.accentDark);doc.setLineWidth(0.7);doc.circle(cx,cy,12.2,"S");
+ doc.setFillColor(255,255,255);doc.circle(cx,cy,9.6,"F");
+ doc.setFillColor(...meta.accent);doc.circle(cx,cy,8.6,"F");
+ // Positie in de medaille
+ doc.setFont("helvetica","bold");doc.setFontSize(15);doc.setTextColor(255,255,255);
+ doc.text(`#${rank}`,cx,cy+2.1,{align:"center"});
+ doc.setFontSize(5.8);
+ doc.text(rank===1?"WINNAAR":"PLEK",cx,cy+6.1,{align:"center"});
+}
+
+async function exportTeamPdf(teamIdx,btn){
+ const rows=getStandings(),me=rows.find(r=>r.idx===teamIdx);
+ if(!me)return;
+ const oldHtml=btn.innerHTML;
+ btn.disabled=true;btn.querySelector(".badge")&&(btn.querySelector(".badge").textContent="...");
+ try{
+  const jsPDF=await ensureJsPdf();
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const dt=new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"});
+  const meta=rankMeta(me.rank,me.tied,rows.length);
+  const maxAll=R.reduce((s,r)=>s+r.max,0);
+
+  // Feestelijke oorkonde-randen
+  doc.setFillColor(255,253,249);doc.rect(0,0,210,297,"F");
+  doc.setDrawColor(218,165,32);doc.setLineWidth(0.95);doc.rect(8,8,194,281);
+  doc.setDrawColor(232,202,126);doc.setLineWidth(0.3);doc.rect(10.5,10.5,189,276);
+  drawPdfHeader(doc,"OFFICIELE TEAM-OORKONDE",dt);
+
+  // Hero-kaart met medaille, uitslag & teamnaam
+  const nm=pdfTxt(S.teams[teamIdx])||`Team ${teamIdx+1}`;
+  doc.setFont("helvetica","bold");doc.setFontSize(18);
+  const nmLines=doc.splitTextToSize(nm,126);
+  doc.setFont("helvetica","normal");doc.setFontSize(9.8);
+  const subLines=doc.splitTextToSize(pdfTxt(meta.sub),126);
+  const heroY=55,heroH=Math.max(46,24+nmLines.length*7.2+subLines.length*4.6);
+
+  doc.setFillColor(...meta.soft);doc.setDrawColor(...meta.accent);doc.setLineWidth(0.55);
+  doc.roundedRect(16,heroY,178,heroH,3,3,"FD");
+  doc.setFillColor(...meta.accent);doc.rect(16,heroY,3.2,heroH,"F");
+  drawMedal(doc,36,heroY+heroH/2-2.5,me.rank,meta);
+
+  // Badge-pil (1E PLEK - WINNAAR! etc.)
+  doc.setFont("helvetica","bold");doc.setFontSize(9);
+  const bTxt=pdfTxt(meta.badge),bW=Math.min(126,doc.getTextWidth(bTxt)+10);
+  doc.setFillColor(...meta.accent);doc.roundedRect(57,heroY+7,bW,6.8,2,2,"F");
+  doc.setTextColor(255,255,255);doc.text(bTxt,57+bW/2,heroY+11.6,{align:"center"});
+
+  // Teamnaam + tekst
+  doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(29,11,16);
+  doc.text(nmLines,57,heroY+22);
+  const subY=heroY+22+(nmLines.length-1)*7.2+6.2;
+  doc.setFont("helvetica","normal");doc.setFontSize(9.8);doc.setTextColor(92,68,74);
+  doc.text(subLines,57,subY);
+
+  // Drie hoogtepunt-kaarten
+  const statY=heroY+heroH+6,statH=21;
+  const pct=Math.max(0,Math.round((me.tot/maxAll)*100));
+  let gapLbl="";
+  if(rows.length<=1)gapLbl="Solo-deelname";
+  else if(me.rank===1&&me.tied)gapLbl="Gedeelde koppositie";
+  else if(me.rank===1){const runner=rows.find(x=>x.rank>1);gapLbl=runner?`Voorsprong op #2: +${me.tot-runner.tot} pt`:"Ongeslagen op kop"}
+  else gapLbl=`Op ${rows[0].tot-me.tot} pt van #1`;
+
+  let bestR=R[0],bestPts=pts(teamIdx,R[0].n),bestRatio=-999;
+  R.forEach(r=>{
+   const p=pts(teamIdx,r.n),rt=p/r.max;
+   if(rt>bestRatio||(rt===bestRatio&&p>bestPts)){bestRatio=rt;bestPts=p;bestR=r}
+  });
+  const stats=[
+   {k:"TOTAALSCORE",v:`${me.tot} pt`,s:`${pct}% van max ${maxAll} pt`},
+   {k:"EINDPOSITIE",v:`#${me.rank} van ${rows.length}`,s:gapLbl},
+   {k:"STERKSTE RONDE",v:`R${bestR.n} ${pdfTxt(bestR.t)}`,s:`${bestPts} / ${bestR.max} punten`}
+  ];
+  stats.forEach((st,idx)=>{
+   const sx=16+idx*61;
+   doc.setFillColor(255,255,255);doc.setDrawColor(224,208,212);doc.setLineWidth(0.35);
+   doc.roundedRect(sx,statY,56,statH,2.2,2.2,"FD");
+   doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(145,24,46);
+   doc.text(st.k,sx+28,statY+5.5,{align:"center"});
+   doc.setFont("helvetica","bold");doc.setFontSize(12.5);doc.setTextColor(29,11,16);
+   doc.text(pdfTxt(st.v),sx+28,statY+12.3,{align:"center"});
+   doc.setFont("helvetica","normal");doc.setFontSize(7.8);doc.setTextColor(110,92,96);
+   doc.text(pdfTxt(st.s),sx+28,statY+17.5,{align:"center"});
+  });
+
+  // Visueel ronde-overzicht met balkjes
+  let y=statY+statH+9;
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(29,11,16);
+  doc.text("JULLIE SCORE PER RONDE",16,y);
+  y+=2.4;doc.setDrawColor(228,0,43);doc.setLineWidth(0.6);doc.line(16,y,194,y);
+  y+=6.5;
+
+  const rStep=rows.length>5?7.6:8.6;
+  R.forEach(r=>{
+   const p=pts(teamIdx,r.n);
+   const rBest=Math.max(...S.teams.map((_,i)=>pts(i,r.n)));
+   const isTop=p===rBest&&p>0;
+   const ratio=Math.max(0,Math.min(1,p/r.max));
+   doc.setFont("helvetica","bold");doc.setFontSize(9.2);doc.setTextColor(29,11,16);
+   doc.text(`R${r.n}  ${pdfTxt(r.t)}`,16,y);
+   // Achtergrond-balk
+   doc.setFillColor(238,230,232);doc.roundedRect(62,y-3.4,84,4.2,1.6,1.6,"F");
+   if(ratio>0){
+    const bw=Math.max(2.6,84*ratio);
+    if(isTop)doc.setFillColor(218,165,32);else doc.setFillColor(228,0,43);
+    doc.roundedRect(62,y-3.4,bw,4.2,1.6,1.6,"F");
+   }
+   doc.setFont("helvetica","bold");doc.setFontSize(9);
+   doc.setTextColor(p<0?200:29,p<0?0:11,p<0?30:16);
+   doc.text(`${p} / ${r.max} pt`,174,y,{align:"right"});
+   if(isTop){
+    doc.setFillColor(255,210,74);doc.roundedRect(178,y-3.6,16,4.6,1.2,1.2,"F");
+    doc.setFont("helvetica","bold");doc.setFontSize(6.6);doc.setTextColor(29,11,16);
+    doc.text("TOP!",186,y-0.5,{align:"center"});
+   }
+   y+=rStep;
+  });
+
+  // Compacte volledige eindstand onderaan
+  y+=5;
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(29,11,16);
+  doc.text("VOLLEDIGE EINDSTAND",16,y);
+  y+=3;
+  const cols=[104,116,128,140,152,164];
+  doc.setFillColor(29,11,16);doc.rect(16,y,178,7.6,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(255,210,74);
+  doc.text("#",21.5,y+5.2,{align:"center"});
+  doc.text("TEAM",28,y+5.2);
+  R.forEach((r,k)=>doc.text("R"+r.n,cols[k],y+5.2,{align:"center"}));
+  doc.text("TOTAAL",190,y+5.2,{align:"right"});
+  y+=7.6;
+
+  const baseRh=rows.length>5?7.2:8.6;
+  rows.forEach((r,pos)=>{
+   const isMe=r.idx===teamIdx;
+   const tLines=doc.splitTextToSize(pdfTxt(S.teams[r.idx]),68);
+   const rh=Math.max(baseRh,tLines.length*4.2+3.6);
+   if(y+rh>279){doc.addPage();y=18}
+   if(isMe)doc.setFillColor(255,244,208);
+   else if(pos%2===1)doc.setFillColor(246,242,243);
+   else doc.setFillColor(255,255,255);
+   doc.rect(16,y,178,rh,"F");
+   if(isMe){doc.setFillColor(228,0,43);doc.rect(16,y,2.2,rh,"F")}
+   doc.setDrawColor(225,214,218);doc.setLineWidth(0.2);doc.line(16,y+rh,194,y+rh);
+   const mid=y+rh/2+1.3;
+   doc.setFont("helvetica","bold");doc.setFontSize(9.2);
+   doc.setTextColor(r.rank===1||isMe?228:85,r.rank===1||isMe?0:65,r.rank===1||isMe?43:70);
+   doc.text(String(r.rank),21.5,mid,{align:"center"});
+   doc.setFont("helvetica",isMe?"bold":"normal");doc.setFontSize(9);doc.setTextColor(29,11,16);
+   doc.text(tLines,28,y+5.1);
+   doc.setFont("helvetica","normal");doc.setFontSize(8.6);doc.setTextColor(65,50,55);
+   R.forEach((rd,k)=>doc.text(String(pts(r.idx,rd.n)),cols[k],mid,{align:"center"}));
+   doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(228,0,43);
+   doc.text(String(r.tot),190,mid,{align:"right"});
+   y+=rh;
+  });
+
+  // Footer
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(138,118,124);
+  doc.text(pdfTxt(`Top 2000 Kerstdiner Quiz  |  Uitgereikt op ${dt}`),105,283.5,{align:"center"});
+  doc.save(`top2000-${me.rank}e-${pdfSlug(S.teams[teamIdx])}.pdf`);
+  setPMsg(`Oorkonde gedownload voor ${S.teams[teamIdx]} (${me.rank}e plek)`);
+ }catch(e){
+  setPMsg("PDF maken mislukt: "+(e?.message||"onbekende fout"));
+ }finally{
+  btn.disabled=false;btn.innerHTML=oldHtml;
+ }
+}
+
+async function exportScorePdf(btn){
+ const rows=getStandings();
+ if(!rows.length){setPMsg("Geen teams om te exporteren.");return}
+ const oldTxt=btn.textContent;
+ btn.disabled=true;btn.textContent="PDF maken...";
+ try{
+  const jsPDF=await ensureJsPdf();
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const dt=new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"});
+  const top=rows[0].tot,winners=rows.filter(r=>r.rank===1);
+
+  doc.setFillColor(255,253,249);doc.rect(0,0,210,297,"F");
+  doc.setDrawColor(218,165,32);doc.setLineWidth(0.95);doc.rect(8,8,194,281);
+  doc.setDrawColor(232,202,126);doc.setLineWidth(0.3);doc.rect(10.5,10.5,189,276);
+  drawPdfHeader(doc,"VOLLEDIGE EINDSTAND",dt);
+
+  const winNames=pdfTxt(winners.map(r=>S.teams[r.idx]).join(" & "));
+  const winLines=doc.splitTextToSize(winNames,124);
+  const boxH=Math.max(22,14+winLines.length*6);
+  doc.setFillColor(255,248,225);doc.setDrawColor(218,165,32);doc.setLineWidth(0.5);
+  doc.roundedRect(16,56,178,boxH,2.5,2.5,"FD");
+  doc.setFillColor(228,0,43);doc.rect(16,56,3.2,boxH,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(150,20,40);
+  doc.text(winners.length>1?"GEDEELDE WINNAARS":"WINNAAR VAN DE AVOND",24,63);
+  doc.setFontSize(14.5);doc.setTextColor(25,10,14);
+  doc.text(winLines,24,70);
+  doc.setFontSize(19);doc.setTextColor(228,0,43);
+  doc.text(`${top} pt`,189,56+boxH/2+2.5,{align:"right"});
+
+  let y=64+boxH;
+  const cols=[104,116,128,140,152,164];
+  doc.setFillColor(29,11,16);doc.rect(16,y,178,9.5,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(255,210,74);
+  doc.text("#",21.5,y+6.5,{align:"center"});
+  doc.text("TEAM",28,y+6.5);
+  R.forEach((r,k)=>doc.text("R"+r.n,cols[k],y+6.5,{align:"center"}));
+  doc.text("TOTAAL",190,y+6.5,{align:"right"});
+  y+=9.5;
+
+  rows.forEach((r,pos)=>{
+   const nmLines=doc.splitTextToSize(pdfTxt(S.teams[r.idx]),68);
+   const rh=Math.max(10.5,nmLines.length*5+5);
+   if(r.rank===1)doc.setFillColor(255,248,225);
+   else if(pos%2===1)doc.setFillColor(246,242,243);
+   else doc.setFillColor(255,255,255);
+   doc.rect(16,y,178,rh,"F");
+   doc.setDrawColor(225,214,218);doc.setLineWidth(0.2);doc.line(16,y+rh,194,y+rh);
+   const mid=y+rh/2+1.5;
+   doc.setFont("helvetica","bold");doc.setFontSize(10.5);
+   doc.setTextColor(r.rank===1?228:90,r.rank===1?0:70,r.rank===1?43:75);
+   doc.text(String(r.rank),21.5,mid,{align:"center"});
+   doc.setFont("helvetica",r.rank===1?"bold":"normal");doc.setFontSize(10);doc.setTextColor(25,10,14);
+   doc.text(nmLines,28,y+6.4);
+   doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(60,45,50);
+   R.forEach((rd,k)=>doc.text(String(pts(r.idx,rd.n)),cols[k],mid,{align:"center"}));
+   doc.setFont("helvetica","bold");doc.setFontSize(11.5);doc.setTextColor(228,0,43);
+   doc.text(String(r.tot),190,mid,{align:"right"});
+   y+=rh;
+  });
+
+  y+=12;
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(29,11,16);
+  doc.text("OVERZICHT PER RONDE",16,y);
+  y+=2.6;doc.setDrawColor(228,0,43);doc.setLineWidth(0.6);doc.line(16,y,194,y);
+  y+=7;
+  doc.setFontSize(9.2);
+  R.forEach(r=>{
+   const best=Math.max(...S.teams.map((_,i)=>pts(i,r.n)));
+   const rWin=S.teams.map((t,i)=>({t,p:pts(i,r.n)})).filter(x=>x.p===best).map(x=>pdfTxt(x.t));
+   doc.setFont("helvetica","bold");doc.setTextColor(228,0,43);
+   doc.text(`R${r.n} - ${pdfTxt(r.t)}`,16,y);
+   doc.setFont("helvetica","normal");doc.setTextColor(70,55,60);
+   const infoLines=doc.splitTextToSize(`max ${r.max} pt  |  Hoogste score: ${best} pt (${rWin.join(" & ")})`,130);
+   doc.text(infoLines,62,y);
+   y+=Math.max(6.5,infoLines.length*4.8+2);
+  });
+
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(138,118,124);
+  doc.text(pdfTxt(`Top 2000 Kerstdiner Quiz  |  ${dt}`),105,283.5,{align:"center"});
+  doc.save("top2000-eindstand.pdf");
+  setPMsg("Volledige eindstand gedownload als PDF");
+ }catch(e){
+  setPMsg("PDF maken mislukt: "+(e?.message||"onbekende fout"));
+ }finally{
+  btn.disabled=false;btn.textContent=oldTxt;
+ }
+}
+
 function teamsUI(){
  const el=$("#teams");if(!showTeams){el.innerHTML="";return}
  el.innerHTML=`<div class="card"><h2 style="margin-top:0">Teams</h2>`+
@@ -1460,7 +1850,7 @@ function round(){
  $("#tabs").innerHTML=R.map(r=>`<button data-r="${r.n}" class="${r.n===cur?"on":""}">${r.n}. ${r.t}${S.pub[r.n]?" \u{1F441}":""}</button>`).join("");
  $("#tabs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cur=+b.dataset.r;round()});
  const r=R[cur-1];
- const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",2:"Per setje (3 nummers): volgorde 3 pt (alles goed), 1 pt (één goed), anders 0. Bonus: goede nummers (max 12). Gebruik 'Podium op scherm' om van laagst (#2000) naar hoogst (#1) te onthullen.",3:"Geef per beurt een cijfer (max 10 per beurt, 20 totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik blok → team). Gebruik 'Podium op scherm' per duel om Lager (#2000-kant) → Hoger (#1-kant) te onthullen.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",6:"Aantal goed geraden raadsels (max 10). 4 punten per raadsel. Klik op 'Op scherm' om hints te tonen en de buzzer te openen."}[cur];
+ const hint={1:"Aantal goede artiesten en titels (elk max 10). 1 punt per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",2:"Per setje (3 nummers): volgorde 3 pt (alles goed), 1 pt (één goed), anders 0. Bonus: goede nummers (max 12). Gebruik 'Podium op scherm' om van laagst (#2000) naar hoogst (#1) te onthullen.",3:"Geef per beurt een cijfer (max 10 per beurt, 20 totaal). In Auto-modus telt het live scherm de laatste 5 seconden af naar 0.",4:"Sleep een blok naar een team (of tik blok → team). Gebruik 'Podium op scherm' per duel om Lager (#2000-kant) → Hoger (#1-kant) te onthullen.",5:"Aantal goede artiesten en titels (elk max 6). 2 punten per goed antwoord. 'Refrein' toont het antwoord op het live scherm.",6:"Goed geraden raadsel = +4 pt (max 10), fout gedrukt = −1 pt (score kan negatief worden). Klik op 'Op scherm' om hints te tonen en de buzzer te openen."}[cur];
  let h=`<h2>Ronde ${r.n}: ${r.t} (max ${r.max})</h2><p class="mut">${hint}</p>`;
  h+=`<div class="row"><button class="${S.pub[cur]?"on":""}" data-pub="1">${S.pub[cur]?"\u{1F441} Zichtbaar op live scherm":"Verborgen op live scherm (tik om te tonen)"}</button>`;
  if(S.buzz&&cur!==6)h+=`<button class="gold sm" data-bzstop="1">📺 Buzzer actief — sluit op live scherm</button>`;
@@ -1476,7 +1866,7 @@ function round(){
    if(cur===3)h+=`<div class="row"><span class="g">Beurt 1</span></div>${sg(i,"3a",Array.from({length:11},(_,v)=>[v,v]))}<div class="row"><span class="g">Beurt 2</span></div>${sg(i,"3b",Array.from({length:11},(_,v)=>[v,v]))}`;
    if(cur===4){const ch=T.map(([k,n,p])=>Array.from({length:num(g(i,k),4)},()=>`<button class="chip pl" data-rm="${i}:${k}">${n} (+${p}) ✕</button>`).join("")).join("");h+=`<div>${ch||'<span class="mut">Sleep hier een blok naartoe</span>'}</div>`}
    if(cur===5)h+=`<div class="row"><span class="g">Artiesten goed</span>${stp(i,"5a",6)}</div><div class="row"><span class="g">Titels goed</span>${stp(i,"5t",6)}</div>`;
-   if(cur===6)h+=`<div class="row"><span class="g">Goede raadsels</span>${stp(i,"6",10)}</div>`;
+   if(cur===6)h+=`<div class="row"><span class="g">Goede raadsels (+4)</span>${stp(i,"6",10)}</div><div class="row"><span class="g">Fout gedrukt (−1)</span>${stp(i,"6f",30)}</div>`;
    h+=`</div>`});
  }
  const el=$("#round");el.innerHTML=h;if(!designMode&&cur===4)bind4();
@@ -1723,7 +2113,7 @@ function renderCountdown(){
 setInterval(()=>{if(isLive())renderCountdown()},50);
 
 // =========================================================================
-// BUZZER SPELERSSCHERM (#buzzer / #play) — ZONDER TEAM-PINCODE
+// BUZZER SPELERSSCHERM (#buzzer / #play)
 // =========================================================================
 let plTeam=null,plBuzzedKeys=new Set();
 function loadPlSession(){

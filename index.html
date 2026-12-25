@@ -11,7 +11,7 @@
 body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a0a16 0,var(--bg) 60%) fixed;color:var(--fg);font:16px/1.4 Oswald,system-ui,sans-serif}
 main{max-width:820px;margin:0 auto;padding:0 14px 20px;position:relative;z-index:2}
 main.live-wide{max-width:1120px}
-#host{padding-bottom:175px}
+#host{padding-bottom:185px}
 h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:1.25rem;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 6px;padding-left:10px;border-left:6px solid var(--acc)}
 .card{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;padding:12px;margin:10px 0}
 .card.design-card,.card.buzz-ctrl{border-top-color:var(--gold)}
@@ -159,7 +159,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 
 @media(prefers-reduced-motion:reduce){.snow,.lights,.bz-hint.new,.bz-ans,.bzov.show,.revov.show,.rev-card,.podov.show,.pod-slot.pop,.lr.bump{animation:none!important}}
 
-/* Muziekspeler, groepen & ontwerpmodus */
+/* Muziekspeler, volumeregelaar, groepen & ontwerpmodus */
 .trk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .tgrp{border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:10px;padding:8px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:6px}
 .tgrp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:Anton,Impact,sans-serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-size:1rem;padding:0 2px}
@@ -185,14 +185,18 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 .badge{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--bd);color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
 .badge.auto{background:var(--acc);color:#fff}.badge.man{background:#3a2a12;color:var(--gold)}
 .pprog{display:flex;align-items:center;gap:8px;margin:5px 0}
-.pprog input[type=range],.vol-sl{flex:1;accent-color:var(--acc);padding:0;height:6px;border:none;background:transparent}
+.pprog input[type=range],.vol-sl{flex:1;accent-color:var(--acc);padding:0;height:6px;border:none;background:transparent;min-width:90px}
 .ptime{font-variant-numeric:tabular-nums;font-size:.88rem;color:var(--mut);min-width:86px;text-align:right}
 .pctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pctrl button{padding:7px 10px;font-size:.92rem}
+.pvols{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.pvol-item{display:flex;align-items:center;gap:8px}
+.pvol-item .vlbl{font-size:.85rem;color:var(--mut);white-space:nowrap;min-width:92px}
+.pvol-item .vpct{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--gold);min-width:34px;text-align:right}
 .pmsg{font-size:.82rem;color:var(--gold);margin-top:3px;min-height:1.1em}
 @media(max-width:640px){
  .lr{grid-template-columns:44px 1fr auto;padding:10px}.lr .nm{font-size:1.4rem}.lr .pt{font-size:2.4rem}.lr .rk{font-size:1.8rem}
- .dgrid{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:215px}
+ .dgrid,.pvols{grid-template-columns:1fr}.ptitle{max-width:100%}#host{padding-bottom:225px}
  .bz-hint{padding:12px 14px;gap:12px}
  .pl-pick{grid-template-columns:1fr}
  .pod-stage.c3,.pod-stage.c2{grid-template-columns:1fr;gap:12px}
@@ -263,6 +267,20 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
    <button id="pCont" disabled>∞ Door laten lopen</button>
    <button id="pChorus" disabled>🎤 Refrein</button>
    <button id="pBgm">🎵 Achtergrond</button>
+   <button id="pVolBtn">🎚 Volume</button>
+  </div>
+  <div class="pvols" id="pVolPanel" hidden>
+   <div class="pvol-item">
+    <span class="vlbl">🎵 Achtergrond</span>
+    <input type="range" class="vol-sl" id="pBgmVol" min="0" max="100" value="35">
+    <span class="vpct" id="pBgmVolLbl">35%</span>
+   </div>
+   <div class="pvol-item">
+    <span class="vlbl">🔔 Buzzer</span>
+    <input type="range" class="vol-sl" id="pBuzzVol" min="0" max="100" value="85">
+    <span class="vpct" id="pBuzzVolLbl">85%</span>
+    <button class="xs" id="pBuzzTest" title="Test buzzer">Test</button>
+   </div>
   </div>
   <div class="pmsg" id="pMsg"></div>
  </div>
@@ -298,6 +316,7 @@ th{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;text
 </div>
 <audio id="aud" preload="auto"></audio>
 <audio id="bgmAud" loop preload="auto"></audio>
+<audio id="buzzAud" preload="auto"></audio>
 <datalist id="localFilesList"></datalist>
 <input type="file" id="impTracksFile" accept="application/json,.json" hidden>
 <script>
@@ -308,17 +327,17 @@ const fmt=s=>{if(!Number.isFinite(s)||s<0)return "0:00";const m=Math.floor(s/60)
 const uid=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
 
 // =========================================================================
-// CONFIGURATIE: PINCODE, FIREBASE, SPOTIFY & ACHTERGRONDMUZIEK
+// CONFIGURATIE: PINCODE, FIREBASE, SPOTIFY & AUDIO-BESTANDEN
 // =========================================================================
 const HOST_PIN="2000"; // <-- Pas hier je eigen quizmaster-pincode aan
 const FB_URL="https://kerst-top-2000-default-rtdb.europe-west1.firebasedatabase.app";
 const FB_PATH="quiz-2f03c98b5fea";
 const DEFAULT_SPOTIFY_CLIENT_ID="553ac53f913a49e9b0bed125c479ebaf";
-const DEFAULT_BGM_FILE="achtergrond.mp3"; // Upload dit bestand naast index.html in GitHub
+const DEFAULT_BGM_FILE="achtergrond.mp3"; // Bestand in GitHub naast index.html
+const DEFAULT_BUZZER_FILE="buzzer.MP3";   // Bestand in GitHub naast index.html
 
 const R=[{n:1,t:"Intro's",max:20},{n:2,t:"Volgorde",max:24},{n:3,t:"Karaoke",max:20},{n:4,t:"Hoger/Lager",max:33},{n:5,t:"Vertalen",max:24},{n:6,t:"Buzzer",max:40}];
 const GRP={2:{n:3,l:"Setje"},4:{n:2,l:"Duel"}};
-const BUZZ_STYLES=[["quiz","TV-quiz (di-DING)"],["bel","Baliebel"],["knop","Show-knop"],["hoorn","Quiz-toeter"]];
 const DEFAULT_TRACKS={
  r1:[
   {id:"d1_1",title:"Queen - Bohemian Rhapsody",uri:"spotify:track:4u7EnebtmKWzUH433cf5Qv",file:"r1-01.mp3",start:0,end:12,chorus:55,rank:null,hints:[]},
@@ -329,6 +348,7 @@ const DEFAULT_TRACKS={
 
 const normNumOrNull=v=>{if(v===""||v==null)return null;const n=+String(v).replace(",",".");return Number.isFinite(n)?Math.max(0,Math.round(n*10)/10):null};
 const normRank=v=>{if(v===""||v==null)return null;const n=Math.round(+String(v).replace(/[^0-9]/g,""));return Number.isFinite(n)&&n>0?Math.min(2000,n):null};
+const normVol=(v,def)=>Number.isFinite(+v)?Math.max(0,Math.min(1,Math.round(+v*100)/100)):def;
 const getTrackRank=t=>{
  const r=normRank(t?.rank);
  if(r!=null)return r;
@@ -338,7 +358,7 @@ const getTrackRank=t=>{
 const stripRankTag=s=>String(s||"").replace(/\s*\(\s*#\s*\d{1,4}\s*\)\s*/g," ").replace(/\s+#\s*\d{1,4}\b/g,"").trim();
 const normBgm=b=>({
  on:!!b?.on,
- vol:Number.isFinite(+b?.vol)?Math.max(0.05,Math.min(1,+b.vol)):0.35,
+ vol:normVol(b?.vol,0.35),
  target:b?.target==="live"?"live":"host"
 });
 
@@ -358,72 +378,71 @@ function normTracks(raw){
 const cleanHints=t=>(t?.hints||[]).map(x=>x.trim()).filter(Boolean);
 
 // =========================================================================
-// BUZZER GELUIDEN (WEB AUDIO API) & ACHTERGRONDMUZIEK (MP3 MET FADE)
+// BUZZER (buzzer.mp3) & ACHTERGRONDMUZIEK (achtergrond.mp3) + VOLUMES
 // =========================================================================
 let audioCtx=null;
 let hostSndOn=localStorage.getItem("t2k_hsnd")!=="0";
 let liveSndOn=localStorage.getItem("t2k_lsnd")!=="0";
-let buzzStyle=localStorage.getItem("t2k_bstyle")||"quiz";
 
-const bgmAud=$("#bgmAud");
-let bgmLocalUrl=null,bgmLocalName="",bgmFadeId=0,bgmBlocked=false;
+const bgmAud=$("#bgmAud"),buzzAud=$("#buzzAud");
+let bgmLocalUrl=null,bgmLocalName="",bgmFadeId=0,bgmBlocked=false,buzzBlocked=false;
 
 function unlockAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)return null;
- if(!audioCtx)audioCtx=new AC();
- if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+ if(AC){
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+ }
  return audioCtx;
 }
-document.addEventListener("pointerdown",()=>{unlockAudio();if(bgmBlocked){bgmBlocked=false;syncBgmPlayback()}syncLiveSndUI()},{passive:true});
-document.addEventListener("keydown",()=>{unlockAudio();if(bgmBlocked){bgmBlocked=false;syncBgmPlayback()}syncLiveSndUI()},{passive:true});
+document.addEventListener("pointerdown",()=>{
+ unlockAudio();
+ if(bgmBlocked){bgmBlocked=false;syncBgmPlayback()}
+ if(buzzBlocked)buzzBlocked=false;
+ syncLiveSndUI();
+},{passive:true});
+document.addEventListener("keydown",()=>{
+ unlockAudio();
+ if(bgmBlocked){bgmBlocked=false;syncBgmPlayback()}
+ if(buzzBlocked)buzzBlocked=false;
+ syncLiveSndUI();
+},{passive:true});
 
-function playBuzzerSound(forceStyle=null){
- const ctx=unlockAudio();
- if(!ctx)return;
- const st=forceStyle||S.buzz?.style||buzzStyle;
+function playFallbackBeep(vol){
+ const ctx=unlockAudio();if(!ctx)return;
  const go=()=>{
   const now=ctx.currentTime;
-  const tone=(freq,type,t0,dur,vol,endFreq=null)=>{
+  const tone=(f,tp,t0,d,v)=>{
    const o=ctx.createOscillator(),g=ctx.createGain();
-   o.type=type;
-   o.frequency.setValueAtTime(freq,t0);
-   if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,t0+Math.min(0.08,dur));
-   g.gain.setValueAtTime(0.001,t0);
-   g.gain.linearRampToValueAtTime(vol,t0+0.008);
-   g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
-   o.connect(g);g.connect(ctx.destination);
-   o.start(t0);o.stop(t0+dur+0.03);
+   o.type=tp;o.frequency.setValueAtTime(f,t0);
+   g.gain.setValueAtTime(0.001,t0);g.gain.linearRampToValueAtTime(v*vol,t0+0.008);
+   g.gain.exponentialRampToValueAtTime(0.001,t0+d);
+   o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+d+0.03);
   };
-
-  if(st==="bel"){
-   [[1180,0.42,0.95],[2360,0.22,0.65],[3256,0.16,0.42],[4820,0.08,0.22]].forEach(([f,v,d])=>tone(f,"sine",now,d,v));
-   tone(2600,"triangle",now,0.03,0.2);
-  }else if(st==="knop"){
-   tone(160,"sine",now,0.12,0.45,75);
-   [[523.25,0.28],[659.25,0.22],[783.99,0.22],[1046.5,0.18]].forEach(([f,v])=>tone(f,"triangle",now+0.01,0.48,v));
-  }else if(st==="hoorn"){
-   const f=ctx.createBiquadFilter(),m=ctx.createGain();
-   f.type="lowpass";f.frequency.setValueAtTime(2200,now);f.Q.value=2.5;
-   m.gain.setValueAtTime(0.001,now);m.gain.linearRampToValueAtTime(0.38,now+0.02);
-   m.gain.setValueAtTime(0.34,now+0.26);m.gain.exponentialRampToValueAtTime(0.001,now+0.38);
-   f.connect(m);m.connect(ctx.destination);
-   [392,395,587.33].forEach((fr,i)=>{
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.type="sawtooth";o.frequency.setValueAtTime(fr*0.88,now);
-    o.frequency.exponentialRampToValueAtTime(fr,now+0.05);
-    g.gain.value=i===2?0.25:0.45;o.connect(g);g.connect(f);o.start(now);o.stop(now+0.4);
-   });
-  }else{
-   tone(783.99,"triangle",now,0.16,0.38);
-   tone(1567.98,"sine",now,0.14,0.18);
-   tone(1046.5,"triangle",now+0.075,0.58,0.42);
-   tone(1318.5,"sine",now+0.075,0.52,0.24);
-   tone(2093.0,"sine",now+0.075,0.36,0.16);
-  }
+  tone(783.99,"triangle",now,0.16,0.42);
+  tone(1046.5,"triangle",now+0.075,0.52,0.46);
  };
  if(ctx.state==="suspended")ctx.resume().then(go).catch(()=>{});
  else go();
+}
+
+function playBuzzerSound(){
+ const vol=normVol(S.buzzVol,0.85);
+ if(vol<=0)return;
+ if(buzzAud.dataset.srcKey!==DEFAULT_BUZZER_FILE){
+  buzzAud.dataset.srcKey=DEFAULT_BUZZER_FILE;
+  buzzAud.src=DEFAULT_BUZZER_FILE;
+ }
+ buzzAud.pause();
+ try{buzzAud.currentTime=0}catch(e){}
+ buzzAud.volume=vol;
+ buzzAud.play().then(()=>{
+  buzzBlocked=false;syncLiveSndUI();
+ }).catch(e=>{
+  if(e?.name==="NotAllowedError"){buzzBlocked=true;syncLiveSndUI();return}
+  if(canHost())setPMsg(`Kan "${DEFAULT_BUZZER_FILE}" nog niet laden — fallback-toon gebruikt.`);
+  playFallbackBeep(vol);
+ });
 }
 
 function fadeBgm(toVol,ms=650,pauseAfter=false){
@@ -445,10 +464,39 @@ function syncBgmUI(){
   b.textContent=on?"🎵 Achtergrond: AAN":"🎵 Achtergrond";
  }
 }
+function syncVolUI(){
+ const bgmPct=Math.round(normVol(S.bgm?.vol,0.35)*100);
+ const buzzPct=Math.round(normVol(S.buzzVol,0.85)*100);
+ [["#pBgmVol","#pBgmVolLbl"],["#bgmVol","#bgmVolLbl"]].forEach(([s,l])=>{
+  const sl=$(s),lb=$(l);
+  if(sl&&document.activeElement!==sl)sl.value=bgmPct;
+  if(lb)lb.textContent=bgmPct+"%";
+ });
+ [["#pBuzzVol","#pBuzzVolLbl"],["#mBuzzVol","#mBuzzVolLbl"],["[data-rbuzzvol]","[data-rbuzzvollbl]"]].forEach(([s,l])=>{
+  const sl=$(s),lb=$(l);
+  if(sl&&document.activeElement!==sl)sl.value=buzzPct;
+  if(lb)lb.textContent=buzzPct+"%";
+ });
+}
+function setBgmVol(pct){
+ const v=normVol((+pct)/100,0.35);
+ S.bgm=normBgm({...S.bgm,vol:v});
+ if(!bgmAud.paused){bgmFadeId++;bgmAud.volume=v}
+ syncVolUI();
+ save();
+}
+function setBuzzVol(pct){
+ const v=normVol((+pct)/100,0.85);
+ S.buzzVol=v;
+ buzzAud.volume=v;
+ syncVolUI();
+ save();
+}
 function syncBgmPlayback(){
  const bgm=normBgm(S.bgm);
  const shouldPlay=bgm.on&&((bgm.target==="live"&&isLive()&&liveSndOn)||(bgm.target==="host"&&canHost()));
  syncBgmUI();
+ syncVolUI();
  if(!shouldPlay){
   bgmBlocked=false;
   if(!bgmAud.paused)fadeBgm(0,550,true);
@@ -460,7 +508,7 @@ function syncBgmPlayback(){
   bgmAud.src=wantedSrc;
  }
  if(bgmAud.paused){
-  bgmAud.volume=0.01;
+  bgmAud.volume=Math.min(0.01,bgm.vol);
   bgmAud.play().then(()=>{
    bgmBlocked=false;fadeBgm(bgm.vol,700,false);syncLiveSndUI();
   }).catch(e=>{
@@ -491,7 +539,7 @@ function stopBgmIfOn(){
 
 function syncLiveSndUI(){
  const b=$("#liveSndBtn");if(!b)return;
- const needTap=liveSndOn&&(bgmBlocked||!audioCtx||audioCtx.state==="suspended");
+ const needTap=liveSndOn&&(bgmBlocked||buzzBlocked||!audioCtx||audioCtx.state==="suspended");
  b.textContent=!liveSndOn?"🔇 Geluid: UIT":(needTap?"🔇 Tik voor geluid":"🔊 Geluid: AAN");
  b.classList.toggle("gold",needTap);
 }
@@ -499,9 +547,9 @@ function syncLiveSndUI(){
 // =========================================================================
 // STATE, PINCODE & FIREBASE SYNC
 // =========================================================================
-let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm(null)};
+let S={teams:["Team 1","Team 2","Team 3","Team 4"],v:{},pub:{},tracks:normTracks(DEFAULT_TRACKS),tracksSaved:false,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm(null),buzzVol:0.85};
 let buzzList=[];
-let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,designMode=false,unlocked=false;
+let cur=1,showTeams=false,showMusicSetup=false,showTracks=true,showVolPanel=false,designMode=false,unlocked=false;
 try{unlocked=localStorage.getItem("t2k_pin_ok")===HOST_PIN}catch(e){}
 try{
  const x=localStorage.getItem("t2k_board");
@@ -512,6 +560,7 @@ try{
   if(p.tracks){S.tracks=normTracks(p.tracks);S.tracksSaved=!!p.tracksSaved}
   if(p.cd)S.cd=p.cd;if(p.buzz)S.buzz=p.buzz;if(p.rev)S.rev=p.rev;if(p.podium)S.podium=p.podium;
   if(p.bgm)S.bgm=normBgm(p.bgm);
+  if(p.buzzVol!=null)S.buzzVol=normVol(p.buzzVol,0.85);
  }
 }catch(e){}
 
@@ -520,7 +569,7 @@ let mode="host";
 let dbT=null,pending=false,seq=0,wakeLock=null,clockOffset=0;
 const isLive=()=>mode==="live",isPlay=()=>mode==="play",canHost=()=>mode==="host"&&unlocked;
 const serverNow=()=>Date.now()+clockOffset;
-const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null,rev:S.rev||null,podium:S.podium||null,bgm:normBgm(S.bgm)});
+const payload=()=>({teams:S.teams,v:S.v,pub:S.pub,tracks:S.tracks,tracksSaved:S.tracksSaved,cd:S.cd||null,buzz:S.buzz||null,rev:S.rev||null,podium:S.podium||null,bgm:normBgm(S.bgm),buzzVol:normVol(S.buzzVol,0.85)});
 const saveLocal=()=>{try{localStorage.setItem("t2k_board",JSON.stringify(payload()))}catch(e){}};
 const save=(imm=false)=>{saveLocal();if(fbOn&&canHost()){seq++;pending=true;clearTimeout(dbT);if(imm)pushFb();else dbT=setTimeout(pushFb,400)}};
 const fbBase=()=>FB_URL.replace(/\/+$/,"")+"/"+FB_PATH;
@@ -555,7 +604,8 @@ function fbPoll(){
    tracks:hasT?normTracks(d.tracks):S.tracks,
    tracksSaved:hasT?true:S.tracksSaved,
    cd:d.cd||null,buzz:d.buzz||null,rev:d.rev||null,podium:d.podium||null,
-   bgm:d.bgm?normBgm(d.bgm):normBgm(S.bgm)
+   bgm:d.bgm?normBgm(d.bgm):normBgm(S.bgm),
+   buzzVol:d.buzzVol!=null?normVol(d.buzzVol,0.85):normVol(S.buzzVol,0.85)
   };
   if(canon(n)!==canon(payload())){
    S=n;saveLocal();
@@ -721,7 +771,7 @@ function stopPodium(){
 
 function buildBuzzObj(t,idx,shown,reveal,buzzSeq=1){
  const hs=cleanHints(t),s=Math.max(0,Math.min(hs.length,shown));
- return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):"",buzzSeq,style:buzzStyle};
+ return {id:t.id,nr:idx+1,shown:s,total:hs.length,hints:hs.slice(0,s),reveal:!!reveal,answer:reveal?(t.title||""):"",buzzSeq};
 }
 function startBuzzer(id){
  const list=roundTracks(6),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
@@ -1034,14 +1084,17 @@ function syncPlayerUI(){
  $("#pPlay").disabled=!has;$("#pPlay").textContent=P.playing?"⏸":"▶";
  $("#pStop").disabled=!has||!P.playing;$("#pExt").disabled=!has||P.stopAt==null;
  $("#pCont").disabled=!has||P.stopAt==null;$("#pChorus").disabled=!has||P.track.chorus==null;
+ $("#pVolPanel").hidden=!showVolPanel;
+ $("#pVolBtn").classList.toggle("gold",showVolPanel);
  syncBgmUI();
+ syncVolUI();
  updateTickUI();
 }
 const syncTrackHighlight=()=>document.querySelectorAll("[data-trkrow]").forEach(el=>el.classList.toggle("act",!!P.track&&el.dataset.trkrow===P.track.id));
 
 function musicSetupUI(){
  const el=$("#msetup");if(!showMusicSetup){el.innerHTML="";return}
- const spLogged=!!spAuth(),bgm=normBgm(S.bgm),volPct=Math.round(bgm.vol*100);
+ const spLogged=!!spAuth(),bgm=normBgm(S.bgm),bgmPct=Math.round(bgm.vol*100),buzzPct=Math.round(normVol(S.buzzVol,0.85)*100);
  el.innerHTML=`<div class="card"><h2 style="margin-top:0">Muziekbron instellen</h2>
   <div class="row"><button class="${P.engine==="spotify"?"on":""}" id="engSp">Spotify Connect</button><button class="${P.engine==="local"?"on":""}" id="engLoc">Lokale MP3's (offline)</button></div>
   ${P.engine==="spotify"?`
@@ -1053,21 +1106,27 @@ function musicSetupUI(){
    <input type="file" id="fFiles" accept="audio/*" multiple hidden><input type="file" id="fDir" webkitdirectory multiple hidden>
   `}
   <hr class="sep">
-  <h2 style="margin-top:0">🎵 Achtergrondmuziek (MP3)</h2>
-  <p class="mut" style="margin:0 0 6px">Bestand: <code>${esc(bgmLocalName||DEFAULT_BGM_FILE)}</code> — upload <code>achtergrond.mp3</code> naar GitHub (werkt dan overal), of kies hieronder een lokaal MP3-bestand.</p>
+  <h2 style="margin-top:0">🎵 Achtergrondmuziek & 🔔 Buzzer-volume</h2>
+  <p class="mut" style="margin:0 0 6px">Achtergrond: <code>${esc(bgmLocalName||DEFAULT_BGM_FILE)}</code> · Buzzer: <code>${esc(DEFAULT_BUZZER_FILE)}</code></p>
   <div class="row">
-   <span class="mut">Afspelen op:</span>
+   <span class="mut">Achtergrond afspelen op:</span>
    <button class="sm ${bgm.target==="host"?"on":""}" id="bgmTgtHost">Dit apparaat (beheer)</button>
    <button class="sm ${bgm.target==="live"?"on":""}" id="bgmTgtLive">Live scherm (tv/laptop)</button>
   </div>
   <div class="row">
-   <span class="mut">Volume:</span>
-   <input type="range" class="vol-sl" id="bgmVol" min="5" max="100" value="${volPct}">
-   <span class="mut" id="bgmVolLbl" style="min-width:38px;text-align:right">${volPct}%</span>
+   <span class="mut" style="min-width:120px">🎵 Achtergrond:</span>
+   <input type="range" class="vol-sl" id="bgmVol" min="0" max="100" value="${bgmPct}">
+   <span class="mut" id="bgmVolLbl" style="min-width:38px;text-align:right">${bgmPct}%</span>
+  </div>
+  <div class="row">
+   <span class="mut" style="min-width:120px">🔔 Buzzer:</span>
+   <input type="range" class="vol-sl" id="mBuzzVol" min="0" max="100" value="${buzzPct}">
+   <span class="mut" id="mBuzzVolLbl" style="min-width:38px;text-align:right">${buzzPct}%</span>
+   <button class="sm" id="mBuzzTest">🔔 Test</button>
   </div>
   <div class="row">
    <button class="sm ${bgm.on?"ok":"p"}" id="bgmToggleSetup">${bgm.on?"⏹ Stop achtergrondmuziek":"▶ Start achtergrondmuziek"}</button>
-   <button class="sm" id="bgmPickBtn">Kies eigen MP3</button>
+   <button class="sm" id="bgmPickBtn">Kies eigen achtergrond-MP3</button>
    ${bgmLocalUrl?`<button class="sm" id="bgmResetFile">Gebruik GitHub-bestand</button>`:""}
   </div>
   <input type="file" id="bgmFileIn" accept="audio/*" hidden>
@@ -1087,13 +1146,9 @@ function musicSetupUI(){
  }
  $("#bgmTgtHost").onclick=()=>{S.bgm=normBgm({...S.bgm,target:"host"});save(true);syncBgmPlayback();musicSetupUI()};
  $("#bgmTgtLive").onclick=()=>{S.bgm=normBgm({...S.bgm,target:"live"});save(true);syncBgmPlayback();musicSetupUI()};
- $("#bgmVol").oninput=e=>{
-  const v=(+e.target.value)/100;
-  S.bgm=normBgm({...S.bgm,vol:v});
-  $("#bgmVolLbl").textContent=e.target.value+"%";
-  if(!bgmAud.paused)bgmAud.volume=v;
-  save();
- };
+ $("#bgmVol").oninput=e=>setBgmVol(e.target.value);
+ $("#mBuzzVol").oninput=e=>setBuzzVol(e.target.value);
+ $("#mBuzzTest").onclick=playBuzzerSound;
  $("#bgmToggleSetup").onclick=toggleBgm;
  $("#bgmPickBtn").onclick=()=>$("#bgmFileIn").click();
  $("#bgmFileIn").onchange=e=>{
@@ -1190,7 +1245,10 @@ function renderHostBuzzPresses(){
   (buzzList.length>1?`<div class="mut" style="margin-top:3px">${buzzList.slice(1).map((x,i)=>`${i+2}e: ${esc(x.name||S.teams[x.team])} (+${((x.ts-t0)/1000).toFixed(2)}s)`).join(" · ")}</div>`:"");
 }
 
-const buzzSoundBar=()=>`<div class="row" style="margin:4px 0 0"><span class="mut">Buzzergeluid:</span><select class="sm" data-bzstyle="1">${BUZZ_STYLES.map(([v,l])=>`<option value="${v}" ${buzzStyle===v?"selected":""}>${l}</option>`).join("")}</select><button class="sm" data-bztest="1">🔔 Test</button><button class="sm ${hostSndOn?"on":""}" data-hsnd="1">${hostSndOn?"🔊 Geluid: AAN":"🔇 Geluid: UIT"}</button></div>`;
+const buzzSoundBar=()=>{
+ const pct=Math.round(normVol(S.buzzVol,0.85)*100);
+ return `<div class="row" style="margin:6px 0 0"><span class="mut">🔔 <code>${esc(DEFAULT_BUZZER_FILE)}</code>:</span><input type="range" class="vol-sl" style="max-width:170px" min="0" max="100" value="${pct}" data-rbuzzvol="1"><span class="mut" style="min-width:34px" data-rbuzzvollbl="1">${pct}%</span><button class="sm" data-bztest="1">🔔 Test</button><button class="sm ${hostSndOn?"on":""}" data-hsnd="1">${hostSndOn?"🔊 Geluid: AAN":"🔇 Geluid: UIT"}</button></div>`;
+};
 
 function renderBuzzerControl(){
  if(!S.buzz)return "";
@@ -1320,12 +1378,8 @@ function round(){
  el.querySelectorAll("[data-bzreset]").forEach(b=>b.onclick=resetBuzzerQueue);
  el.querySelectorAll("[data-bzstop]").forEach(b=>b.onclick=stopBuzzer);
  el.querySelectorAll("[data-hsnd]").forEach(b=>b.onclick=()=>{hostSndOn=!hostSndOn;localStorage.setItem("t2k_hsnd",hostSndOn?"1":"0");round()});
- el.querySelectorAll("[data-bztest]").forEach(b=>b.onclick=()=>playBuzzerSound(buzzStyle));
- el.querySelectorAll("[data-bzstyle]").forEach(sel=>sel.onchange=()=>{
-  buzzStyle=sel.value;localStorage.setItem("t2k_bstyle",buzzStyle);
-  if(S.buzz){S.buzz.style=buzzStyle;save(true)}
-  playBuzzerSound(buzzStyle);
- });
+ el.querySelectorAll("[data-bztest]").forEach(b=>b.onclick=playBuzzerSound);
+ el.querySelectorAll("[data-rbuzzvol]").forEach(sl=>sl.oninput=e=>setBuzzVol(e.target.value));
  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,k,d,mx]=b.dataset.st.split(":");set(+i,k,Math.max(0,Math.min(+mx,num(g(+i,k),+mx)+ +d)));round()});
  el.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const [i,k,v]=b.dataset.sg.split(":");set(+i,k,+v);round()});
  el.querySelectorAll("[data-df]").forEach(inp=>inp.oninput=()=>{
@@ -1698,8 +1752,8 @@ $("#copylive").onclick=async e=>{const u=location.origin+location.pathname+"#liv
 $("#copyplay").onclick=async e=>{const u=location.origin+location.pathname+"#buzzer";try{await navigator.clipboard.writeText(u);e.target.textContent="Buzzer-link gekopieerd ✓";setTimeout(()=>e.target.textContent="Kopieer buzzer-link",2000)}catch{prompt("Kopieer deze buzzer-link:",u)}};
 $("#liveSndBtn").onclick=()=>{
  const ctx=unlockAudio();
- const wasBlocked=bgmBlocked||(ctx&&ctx.state==="suspended");
- if(liveSndOn&&wasBlocked){bgmBlocked=false;syncBgmPlayback();syncLiveSndUI();return}
+ const wasBlocked=bgmBlocked||buzzBlocked||(ctx&&ctx.state==="suspended");
+ if(liveSndOn&&wasBlocked){bgmBlocked=false;buzzBlocked=false;syncBgmPlayback();syncLiveSndUI();return}
  liveSndOn=!liveSndOn;localStorage.setItem("t2k_lsnd",liveSndOn?"1":"0");
  if(liveSndOn)playBuzzerSound();
  syncBgmPlayback();syncLiveSndUI();
@@ -1707,7 +1761,7 @@ $("#liveSndBtn").onclick=()=>{
 $("#fs").onclick=()=>{try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)}catch(e){}};
 $("#reset").onclick=e=>{
  if(e.target.dataset.a){
-  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm({...S.bgm,on:false})};
+  S={teams:S.teams,v:{},pub:{},tracks:S.tracks,tracksSaved:S.tracksSaved,cd:null,buzz:null,rev:null,podium:null,bgm:normBgm({...S.bgm,on:false}),buzzVol:normVol(S.buzzVol,0.85)};
   buzzList=[];save(true);syncBgmPlayback();
   if(fbOn)fetch(fbBuzzU(""),{method:"DELETE"}).catch(()=>{});
   board();syncRevBanner();round();e.target.textContent="Alles wissen";delete e.target.dataset.a;
@@ -1718,18 +1772,25 @@ $("#impTracksFile").onchange=async e=>{
  try{S.tracks=normTracks(JSON.parse(await f.text()));S.tracksSaved=true;save();round();setPMsg("Nummers hersteld uit backup ✓")}catch{setPMsg("Ongeldig JSON-bestand.")}
 };
 
-// Spelerbalk
+// Spelerbalk & volumes
 $("#pMode").onclick=toggleAuto;$("#pPlay").onclick=togglePlay;$("#pStop").onclick=()=>stopNow(true,false);
 $("#pBack").onclick=()=>seekTo(P.pos-5);$("#pFwd").onclick=()=>seekTo(P.pos+5);
 $("#pExt").onclick=()=>extendStop(5);$("#pCont").onclick=letRun;
 $("#pChorus").onclick=()=>{if(P.track)startTrack(P.track.round,P.track.id,true)};
 $("#pBgm").onclick=toggleBgm;
+$("#pVolBtn").onclick=()=>{showVolPanel=!showVolPanel;syncPlayerUI()};
+$("#pBgmVol").oninput=e=>setBgmVol(e.target.value);
+$("#pBuzzVol").oninput=e=>setBuzzVol(e.target.value);
+$("#pBuzzTest").onclick=playBuzzerSound;
 $("#pSeek").oninput=e=>{P.seeking=true;$("#pTime").textContent=fmt(+e.target.value)};
 $("#pSeek").onchange=e=>{P.seeking=false;seekTo(+e.target.value)};
 document.addEventListener("fullscreenchange",syncFsUI);
 document.addEventListener("webkitfullscreenchange",syncFsUI);
 
 async function init(){
+ buzzAud.dataset.srcKey=DEFAULT_BUZZER_FILE;
+ buzzAud.src=DEFAULT_BUZZER_FILE;
+ buzzAud.load();
  resolveMode();
  window.addEventListener("hashchange",()=>{resolveMode();render()});
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&isLive())manageWakeLock(true)});
